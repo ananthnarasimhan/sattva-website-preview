@@ -156,3 +156,8 @@ prior run's commit SHA + artifact recorded here at deploy time.
   record: `docs/qa/deployed-preview.md`. Unblocking steps are
   listed there; steps 5–7 of the sequence above apply unchanged
   once Pages can be enabled.
+- **Closing update (user decision 2026-12-05, stay local-only):**
+  do not upgrade, do not go public, no alternative host. The deploy
+  job is now gated on the repository variable `ENABLE_PAGES`
+  (unset by default → job skipped, runs stay green on validate);
+  see `docs/qa/deployed-preview.md` closing note.

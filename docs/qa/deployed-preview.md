@@ -112,3 +112,18 @@ SHA or revert-and-push on `main`. No DNS/CNAME exists to roll back.
    real `page_url` here, and run the deferred deployed-host smoke
    check above. Local build evidence (ST-026) already supports the
    exact `site/dist` the workflow will rebuild in CI via `npm ci`.
+
+## Closing note (2026-12-05, user decision: stay local-only)
+
+The user decided **not** to upgrade the plan, **not** to make the
+repository public, and **not** to use an alternative host. Review
+is local-only (`cd site && npm run preview`, or the built `dist/`);
+the private repo holds code + CI validate only, and Pages
+deployment remains blocked by plan (API 422 above) and
+intentionally not pursued. Revisit only on explicit user
+instruction. Accordingly the workflow's deploy job is now gated
+on the repository variable `ENABLE_PAGES` (unset by default →
+deploy skipped, validate still runs green): set it to `"true"`
+(Settings → Secrets and variables → Actions → Variables) only
+after a plan/public decision actually allows Pages. No live
+preview URL exists or is claimed anywhere in this record.

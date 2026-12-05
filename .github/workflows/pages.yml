@@ -73,7 +73,13 @@ jobs:
     needs: validate
     # Never deploy from a pull request (including forks). Push-to-main
     # and explicit workflow_dispatch runs only.
-    if: github.event_name != 'pull_request'
+    # Local-only closing (2026-12-05, user decision): Pages is NOT
+    # entitled on the current plan for this private repo, so this job
+    # stays SKIPPED (green run, validate still runs) until the repo
+    # variable ENABLE_PAGES is set to "true" (Settings → Secrets and
+    # variables → Actions → Variables) — only after a plan/public
+    # decision actually allows Pages. Unset by default.
+    if: vars.ENABLE_PAGES == 'true' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: read

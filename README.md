@@ -57,12 +57,12 @@ exactly once. Never hard-code a deployed URL in code or docs.
 
 ## Deployed status
 
-- **Status (2026-12-05): build complete; deployment blocked.** The
-  code is pushed to the private repository, but GitHub Pages could
-  not be enabled: the account plan does not support Pages for
-  private repositories (API HTTP 422 — see
-  `docs/qa/deployed-preview.md`). The repository was **not** made
-  public. There is **no live preview URL** yet.
+- **Status: Local-only review (user decision 2026-12-05).** Private
+  repo holds code + CI validate; GitHub Pages NOT enabled (free plan
+  does not support private-repo Pages — API 422 recorded in
+  `docs/qa/deployed-preview.md`). There is **no live preview URL**.
+  To publish later: upgrade plan or approve public visibility, set
+  `ENABLE_PAGES=true` (repo variable), push/dispatch.
 - **Preview URL:** *(none — recorded here only from real
   workflow/Pages output once deployment is unblocked, never guessed)*
 - **Repository:** private — <https://github.com/ananthnarasimhan/sattva-website-preview>

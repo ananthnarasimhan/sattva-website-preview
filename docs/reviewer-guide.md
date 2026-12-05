@@ -11,6 +11,11 @@ copy for verified current business information. Read this first:
 - **Bold red = a human decision is still needed.** See §2 below.
 - Nothing in the app collects, sends, or stores data. The hosting
   provider's own server logs are outside the app's control (see §4).
+- **Hosting status: local-only (user decision 2026-12-05).** There is
+  no hosted preview URL: review locally (`cd site && npm run preview`)
+  or from a clone of the private repository. GitHub Pages is not
+  enabled (free plan does not support private-repo Pages); do not
+  expect or share any `github.io` link for this preview.
 
 ## 1. Guided test path
 
