@@ -148,8 +148,10 @@ prior run's commit SHA + artifact recorded here at deploy time.
   unchanged (`checkout v7.0.1`, `setup-node v7.2.0`,
   `configure-pages v6.0.0`, `upload-pages-artifact v5.0.0`,
   `deploy-pages v5.0.1`).
-- Workflow runs were not watched (plan-blocked path per brief);
-  deployed-host curl smoke was **not** performed (no URL exists);
+- Workflow runs on both pushes: **validate job SUCCESS** on
+  GitHub runners, deploy job failure at Configure Pages (same
+  blocker; run IDs in `docs/qa/deployed-preview.md`).
+  Deployed-host curl smoke was **not** performed (no URL exists);
   rollback was **not** exercised (explicit limitation). Full
   record: `docs/qa/deployed-preview.md`. Unblocking steps are
   listed there; steps 5–7 of the sequence above apply unchanged

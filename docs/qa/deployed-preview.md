@@ -35,16 +35,24 @@ with CFG-04 content approval for any public exposure.
 | Branch | `main` (push `-u origin main` succeeded) |
 | Workflow pins re-verified | 2026-12-05 GitHub API latest releases unchanged: checkout `v7.0.1`, setup-node `v7.2.0`, configure-pages `v6.0.0`, upload-pages-artifact `v5.0.0`, deploy-pages `v5.0.1` — no workflow edit needed |
 
-## Workflow runs
+## Workflow runs (observed once each; no long-term watching)
 
-Per the ST-027 brief for the plan-blocked path, workflow runs were
-**not watched** and no deployment was attempted beyond the trigger
-inherent in pushing `main`. (A push to `main` can trigger the
-workflow's validate job and a deploy attempt that will fail at
-Pages configuration on this plan; that failure would be further
-evidence of the same blocker, not a successful deployment.)
-No run is claimed as successful. If/when Pages is enabled, watch
-with `gh run watch` and record run ID + conclusion here.
+Pushing `main` triggered the workflow as designed. Both runs:
+**validate job SUCCESS** (`npm ci` + typecheck + build from the
+lockfile, on GitHub's runners), **deploy job FAILURE at the
+"Configure Pages" step** — the same plan blocker as the API
+enable attempt above. No deployment succeeded at any point.
+
+| Run ID | Head SHA | Conclusion | Validate job | Deploy job |
+|---|---|---|---|---|
+| `47552816487` | `f3bd6dc…` (initial push) | failure | success | failure (Configure Pages) |
+| `47552880379` | `9d04f11…` (record commit) | failure | success | failure (Configure Pages) |
+
+A third run for the commit that corrects this section is expected
+to follow the identical pattern; its ID is recorded in the local
+ST-027 handoff record (`work-status/ST-027.md`, not published).
+When Pages can be enabled, watch with `gh run watch` and record
+the successful run ID + real `page_url` here.
 
 ## Deployed-host smoke check
 
