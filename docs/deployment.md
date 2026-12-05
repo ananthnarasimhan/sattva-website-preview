@@ -129,3 +129,28 @@ revert-and-push on `main`), which rebuilds from that commit's
 No production DNS/CNAME is involved in this preview, so there is no
 DNS rollback and no production-domain change to undo. Keep the
 prior run's commit SHA + artifact recorded here at deploy time.
+
+## ST-027 outcome (2026-12-05) — deployment blocked, code pushed
+
+- Private repo created and verified `PRIVATE`:
+  `ananthnarasimhan/sattva-website-preview`. Initial commit
+  `f3bd6dc6a315d8764a808d5c8decfbe3dbe6d6b9` pushed to `main`
+  (allowlist-only staging; audit in `docs/qa/deployed-preview.md`).
+- Pages enable **failed**: `POST …/pages build_type=workflow` →
+  HTTP 422 "Your current plan does not support GitHub Pages for
+  this repository." (`gh api user` plan signal: `null`.)
+  Follow-up GET → 404 (no site). Repo was **not** made public.
+- Status wording per ST-027 AC6: **build complete; deployment
+  blocked** — missing input is a plan supporting private-repo
+  Pages (or an explicit user-approved alternative). No deployed
+  URL exists; none is guessed anywhere.
+- Workflow action pins re-verified 2026-12-05 via GitHub API —
+  unchanged (`checkout v7.0.1`, `setup-node v7.2.0`,
+  `configure-pages v6.0.0`, `upload-pages-artifact v5.0.0`,
+  `deploy-pages v5.0.1`).
+- Workflow runs were not watched (plan-blocked path per brief);
+  deployed-host curl smoke was **not** performed (no URL exists);
+  rollback was **not** exercised (explicit limitation). Full
+  record: `docs/qa/deployed-preview.md`. Unblocking steps are
+  listed there; steps 5–7 of the sequence above apply unchanged
+  once Pages can be enabled.

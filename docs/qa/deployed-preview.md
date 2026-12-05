@@ -1,0 +1,106 @@
+# Deployed Preview Record (ST-027, Agent F)
+
+Recorded 2026-12-05. This file is the deployment evidence record —
+it distinguishes what actually happened from what did not.
+
+## Outcome: deployment blocked (build complete; deployment blocked)
+
+The preview code is pushed to the **private** repository, but **no
+GitHub Pages site exists and no preview URL is live.** Exact blocker:
+
+- `POST /repos/ananthnarasimhan/sattva-website-preview/pages`
+  (`build_type=workflow`) →
+  **HTTP 422 — "Your current plan does not support GitHub Pages for
+  this repository."**
+  (`documentation_url: https://docs.github.com/rest/pages/pages#create-a-apiname-pages-site`)
+- Follow-up `GET .../pages` → **HTTP 404 Not Found** (no site configured).
+- Account plan signal (non-definitive via API token):
+  `gh api user` → `{"login": "ananthnarasimhan", "plan": null}`.
+
+GitHub Pages for **private** repositories requires a paid plan on
+personal accounts. Per user decision (CFG-02) the repository stays
+private: it was **never flipped public** by the agent. Missing input
+to unblock: a plan that supports private-repo Pages, **or** an
+explicit user decision for a different host / visibility change
+with CFG-04 content approval for any public exposure.
+
+## Repository + commits (real, from gh/git output)
+
+| Item | Value |
+|---|---|
+| Repository | https://github.com/ananthnarasimhan/sattva-website-preview |
+| Visibility | `PRIVATE` (verified via `gh repo view` after push) |
+| Initial commit | `f3bd6dc6a315d8764a808d5c8decfbe3dbe6d6b9` ("Initial private preview commit (ST-026 gate PASS, 2026-12-05)") |
+| Second commit | the commit that adds this record (see `git log` in repo; SHA recorded in work-status/ST-027.md locally) |
+| Branch | `main` (push `-u origin main` succeeded) |
+| Workflow pins re-verified | 2026-12-05 GitHub API latest releases unchanged: checkout `v7.0.1`, setup-node `v7.2.0`, configure-pages `v6.0.0`, upload-pages-artifact `v5.0.0`, deploy-pages `v5.0.1` — no workflow edit needed |
+
+## Workflow runs
+
+Per the ST-027 brief for the plan-blocked path, workflow runs were
+**not watched** and no deployment was attempted beyond the trigger
+inherent in pushing `main`. (A push to `main` can trigger the
+workflow's validate job and a deploy attempt that will fail at
+Pages configuration on this plan; that failure would be further
+evidence of the same blocker, not a successful deployment.)
+No run is claimed as successful. If/when Pages is enabled, watch
+with `gh run watch` and record run ID + conclusion here.
+
+## Deployed-host smoke check
+
+**Not performed — there is no deployed URL to check.** No curl
+results are claimed. The local (non-deployed) evidence remains the
+ST-026 gate (`docs/qa/release-checklist.md`: 31 pages, banner +
+noindex 31/31, markers, safety greps, root + `/preview-fixture/`
+base builds). Independent deployed-host verification (coordinator/Q
+or a later F pass once unblocked) must still cover: homepage,
+`/locations/bengaluru/`, `/tariffs/`, `/review/`, `/request-quote/`
+at 200; a nonsense path at the preview 404; banner + `noindex`
+present; a bold-red marker rendered; hrefs/assets prefixed with the
+real project base exactly once.
+
+## Rollback
+
+**Not exercised** (no deployment occurred — explicit limitation per
+ST-027 criterion 5). Procedure on record in `docs/deployment.md`:
+redeploy a prior known-good commit via `workflow_dispatch` at that
+SHA or revert-and-push on `main`. No DNS/CNAME exists to roll back.
+
+## Push audit (initial commit)
+
+- Staged by explicit allowlist only (never bare `git add .`):
+  `site/` (minus ignored), `.github/`, `docs/architecture.md`,
+  `docs/deployment.md`, `docs/asset-register.md`, `docs/qa/`,
+  `README.md`, `docs/reviewer-guide.md`, root `.gitignore`, and the
+  UX texts `DESIGN.md`/`EXPERIENCE.md`/`README.md` under
+  `docs/ux-designs/ux-sattva-2026-12-05/` (108 files total).
+- Pre-commit grep of those UX texts: hits were design-token names
+  (`margin-mobile`, …) and generic behaviour words (`tel:`/`mailto:`
+  as *described* actions) — **zero email addresses, zero phone
+  numbers, zero personal contacts**. Included on that evidence.
+- `git ls-files --cached` audit: **zero** of
+  `sattva-website-content.md`, `action_tobe_performed*.md`,
+  `stories.md`, `work-status/`, `node_modules/…`, `site/dist/…`.
+  Excluded by root `.gitignore` (also: `mockups/`, `.working/`,
+  `.decision-log.md` under ux-designs).
+- Secret/personal scan over staged files (email patterns,
+  `ghp_`/`github_pat_`/AKIA/private-key patterns, `+91` numbers,
+  `tel:`/`mailto:` links): **no tokens, no real email addresses, no
+  phone numbers**. All hits benign with context: schema-name
+  mentions in comments/docs, regex constants matching schemes, and
+  the deliberate demo hint `name@example.test` (EnquiryDemo +
+  reviewer guide quoting it). One source file is classified
+  "data" by `file` (ReviewRegister.astro); `grep -a` inspection
+  showed only a comment + a scheme-pattern constant — no secrets.
+
+## What unblocks deployment (next steps for the user/coordinator)
+
+1. Upgrade/confirm a GitHub plan that supports Pages for private
+   repositories on this account, **or** choose an approved
+   alternative host, **or** explicitly approve a visibility change
+   with CFG-04 content/assets approval. (Agent must not choose.)
+2. Then: `gh api …/pages -X POST -f build_type=workflow`, push or
+   `workflow_dispatch` the workflow, watch the run, capture the
+   real `page_url` here, and run the deferred deployed-host smoke
+   check above. Local build evidence (ST-026) already supports the
+   exact `site/dist` the workflow will rebuild in CI via `npm ci`.
