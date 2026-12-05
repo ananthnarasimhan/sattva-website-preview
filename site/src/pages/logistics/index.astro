@@ -1,0 +1,130 @@
+---
+/**
+ * ST-012 (Agent S) — logistics hub (/logistics/).
+ *
+ * There is no captured source hub page: this directory is built
+ * only from the four Agent L service records (§§6–9), like the
+ * detail pages. ServiceGrid order is CFS, ICD, 4PL, Parks by
+ * routeId (see servicePresentation). Location-candidate links go
+ * to the planned /locations/<slug>/ routes (Agent P, ST-013) and
+ * the tariff action to the planned /tariffs/ route (Agent T);
+ * route activation in navigation is F/U-owned and is not edited
+ * here. Rail, warehousing and transport Home descriptions are
+ * deliberately NOT listed as services on this hub — they appear
+ * only inside their true service contexts on the detail pages.
+ * No location count is published: candidates are preview records,
+ * not a certified terminal count.
+ */
+import PreviewLayout from "../../layouts/PreviewLayout.astro";
+import EvidenceText from "../../components/foundation/EvidenceText.astro";
+import ServiceGrid from "../../components/logistics/ServiceGrid.astro";
+import { FACILITY_CANDIDATES } from "../../content/facilities/candidates";
+import {
+  candidateHref,
+  getServiceGridServices,
+  sourceSectionsText,
+  tariffsHref,
+} from "../../components/logistics/servicePresentation";
+
+const services = getServiceGridServices();
+---
+
+<PreviewLayout
+  routeId="logistics"
+  title="Logistics Services — Sattva website preview"
+  description="Logistics service directory for the website preview, built only from the captured §§6–9 service records. Overviews are captured source descriptions; high-risk claims are shown as unresolved confirmation markers."
+>
+  <div class="logistics-hub">
+    <div class="page-intro">
+      <h1>Logistics Services</h1>
+      <p class="text-small logistics-hub__source-note">
+        Service directory — built only from the captured service records
+        (§6 4PL Logistics; §7 Container Freight Stations; §8 Inland Container
+        Depots; §9 Logistics Parks). There is no separate captured hub page;
+        rail, warehousing and transport descriptions from the captured Home
+        page appear only within their relevant service pages, not as
+        standalone services here.
+      </p>
+      <p class="lead">
+        Choose a service to read its captured overview. Each service page
+        shows where a higher-risk claim needs confirmation, links to the
+        geography-candidate records named in the captured source, and links
+        to the tariff source records.
+      </p>
+    </div>
+
+    <section aria-labelledby="logistics-services-heading">
+      <h2 id="logistics-services-heading">Services</h2>
+      <ServiceGrid services={services} />
+    </section>
+
+    <section aria-labelledby="logistics-candidates-heading">
+      <h2 id="logistics-candidates-heading">
+        Geography candidates in the captured source sections
+      </h2>
+      <p>
+        These are preview candidate records from the captured
+        Container Freight Station, Inland Container Depot and Logistics Park
+        sections — not a certified count of operational terminals. Follow a
+        candidate heading to its planned candidate page, where its identity
+        and specifications are shown as markers where they are unresolved.
+      </p>
+      <ul class="record-index">
+        {
+          FACILITY_CANDIDATES.map((candidate) => (
+            <li class="record-index__item">
+              <h3>
+                <a href={candidateHref(candidate)}>
+                  {candidate.label} (candidate)
+                </a>
+              </h3>
+              <p class="text-small logistics-hub__candidate-source">
+                Captured source: {sourceSectionsText(candidate.sourceRefs)}
+              </p>
+              <p>
+                <EvidenceText field={candidate.identity} />
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section
+      class="module logistics-hub__tariffs"
+      aria-labelledby="logistics-tariffs-heading"
+    >
+      <h2 id="logistics-tariffs-heading">Tariffs</h2>
+      <p>
+        Tariff source records are inventoried on the tariffs page of this
+        preview. A listed source record is not, by itself, proof of a current
+        approved rate.
+      </p>
+      <p>
+        <a class="action-link" href={tariffsHref()}>
+          View tariff source records
+        </a>
+      </p>
+    </section>
+  </div>
+</PreviewLayout>
+
+<style>
+  .logistics-hub {
+    display: grid;
+    gap: var(--space-6);
+    min-width: 0;
+  }
+
+  .logistics-hub__source-note {
+    color: var(--color-supporting-ink);
+  }
+
+  .logistics-hub__candidate-source {
+    color: var(--color-supporting-ink);
+  }
+
+  .logistics-hub__tariffs p:last-child {
+    margin-block-end: 0;
+  }
+</style>

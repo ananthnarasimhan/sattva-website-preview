@@ -1,0 +1,920 @@
+---
+/**
+ * ST-020 (Agent R) — ReviewRegister: the public-safe missing-data register
+ * behind `/review/` (routeId "review").
+ *
+ * Read-only deterministic aggregation. Every count on this page is derived
+ * from the live records at build time — nothing is hard-coded:
+ *  - issues come from `ALL_ISSUES` (lib/registry.ts, the ST-002 eager glob
+ *    over domain-owned `content/<domain>/issues.ts` files);
+ *  - each issue's domain is resolved from that domain's own `issues` array;
+ *  - exclusions are merged from the domain exclusion exports that exist
+ *    today (GLOBAL_ISSUE_EXCLUSIONS, facilityIssueExclusions,
+ *    alliedExclusions — the only three exclusion exports under
+ *    `src/content/`; company/logistics/tariffs/assets export none);
+ *  - marker references are collected by walking the domain evidence-field
+ *    collections (global/allied contextual fields, facility candidates,
+ *    logistics services + home descriptions, company records, tariff
+ *    records, asset records) for unresolved fields carrying an `issueId`;
+ *  - `validateIssueCoverage(ALL_ISSUES, markerIssueIds, exclusions)` from
+ *    lib/validation.ts is run at build time and its result (covered /
+ *    excluded / orphan counts) is shown honestly below. Orphans are
+ *    implementation defects for F/domain owners, never silent passes.
+ *
+ * Privacy (stories.md §3 public/private separation): only public-safe
+ * `DataIssue`/`IssueExclusion` fields are rendered — label, requestedInfo,
+ * status, requestedReviewerRole (a ROLE, never a person), priority,
+ * publicationBlocked, fieldPaths, affectedRoutes, and source references at
+ * SECTION level (document + section as stored; `sourceUrl` values are
+ * deliberately not rendered as links or text). A defensive pattern guard
+ * (email / phone-shaped digit runs / tel: / mailto:) omits any field that
+ * looks unsafe instead of rendering it; the build-time count of such
+ * omissions is shown only if non-zero. No withheld values, no personal
+ * contacts, no private evidence links, no upload/edit/approve control.
+ *
+ * No-JS contract: the complete register is plain HTML. Domain groups use
+ * native `<details open>` so every issue is visible with JavaScript off;
+ * status/route indexes are navigation aids (anchor links), not filters
+ * that hide the list. There is no script on this page at all.
+ *
+ * Deep links: each issue article carries `id="<issueId>"` (plus
+ * tabindex="-1") so point-of-use MissingData links to `/review/#<issueId>`
+ * land here once F/U enable the review route.
+ */
+import { ALL_ISSUES } from "../../lib/registry";
+import { validateIssueCoverage } from "../../lib/validation";
+import { sitePath } from "../../lib/base-path";
+import { getRouteById, ROUTE_MANIFEST } from "../../config/routes";
+import type { DataIssue, IssueExclusion } from "../../contracts/data-issue";
+import type { SourceRef } from "../../contracts/source-ref";
+
+import {
+  issues as alliedIssues,
+  alliedExclusions,
+  ALLIED_PARENT_ISSUE_IDS,
+} from "../../content/allied/issues";
+import { issues as assetsIssues } from "../../content/assets/issues";
+import { issues as companyIssues } from "../../content/company/issues";
+import {
+  issues as facilitiesIssues,
+  facilityIssueExclusions,
+} from "../../content/facilities/issues";
+import {
+  issues as globalIssues,
+  GLOBAL_ISSUE_EXCLUSIONS,
+  GLOBAL_PARENT_GROUP_BY_ISSUE_ID,
+} from "../../content/global/issues";
+import { issues as logisticsIssues } from "../../content/logistics/issues";
+import { issues as tariffsIssues } from "../../content/tariffs/issues";
+
+import { GLOBAL_EVIDENCE_FIELDS } from "../../content/global/global";
+import { ALLIED_EVIDENCE_FIELDS } from "../../content/allied/allied";
+import {
+  FACILITY_CANDIDATES,
+  LOCATION_COUNT_CLAIM,
+  PONDICHERRY_SUB_SITES,
+} from "../../content/facilities/candidates";
+import {
+  LOGISTICS_SERVICES,
+  HOME_LOGISTICS_DESCRIPTIONS,
+} from "../../content/logistics/services";
+import {
+  PHILOSOPHY,
+  PEOPLE,
+  MANAGEMENT_GROUPS,
+  AWARDS,
+  CORPORATE_OFFICE,
+} from "../../content/company/company";
+import { TARIFF_RECORDS } from "../../content/tariffs/tariffs";
+import { assets as ASSET_RECORDS } from "../../content/assets/assets";
+
+// ---------------------------------------------------------------- privacy
+
+const EMAIL_PATTERN = /\S+@\S+\.\S+/;
+const PHONE_PATTERN =
+  /(?:\+91|91|0)?[6-9]\d{4}[\s.-]?\d{5}|\+?\d[\d\s.-]{9,}\d|\b\d{10}\b/;
+const CONTACT_SCHEME_PATTERN = /mailto:|tel:/i;
+
+function isUnsafeText(value: string): boolean {
+  return (
+    EMAIL_PATTERN.test(value) ||
+    PHONE_PATTERN.test(value) ||
+    CONTACT_SCHEME_PATTERN.test(value)
+  );
+}
+
+/** Public-safe rendering of a text field; null means "omit this field". */
+function safeText(value: string | undefined): string | null {
+  if (typeof value !== "string" || value.trim() === "") return null;
+  return isUnsafeText(value) ? null : value;
+}
+
+// ------------------------------------------------------------ exclusions
+
+/** Merged domain exclusions (complete list of exclusion exports in content/). */
+const MERGED_EXCLUSIONS: IssueExclusion[] = [
+  ...GLOBAL_ISSUE_EXCLUSIONS,
+  ...facilityIssueExclusions,
+  ...alliedExclusions,
+];
+const EXCLUSION_BY_ID = new Map<string, IssueExclusion>(
+  MERGED_EXCLUSIONS.map((exclusion) => [exclusion.issueId, exclusion]),
+);
+
+// --------------------------------------------------- marker reference walk
+
+const UNRESOLVED_STATUSES = new Set([
+  "missing",
+  "conflicting",
+  "needs-confirmation",
+  "withheld",
+]);
+
+/**
+ * Collect issue IDs actually referenced by an unresolved EvidenceField in
+ * the domain content collections named above. This is the marker set the
+ * coverage validator checks issues against — derived from fields, never
+ * assumed from the issue list itself.
+ */
+function collectMarkerIssueIds(roots: readonly unknown[]): Set<string> {
+  const ids = new Set<string>();
+  const seen = new Set<object>();
+  const visit = (value: unknown): void => {
+    if (Array.isArray(value)) {
+      if (seen.has(value)) return;
+      seen.add(value);
+      value.forEach(visit);
+      return;
+    }
+    if (value !== null && typeof value === "object") {
+      if (seen.has(value)) return;
+      seen.add(value);
+      const record = value as Record<string, unknown>;
+      if (
+        typeof record.status === "string" &&
+        UNRESOLVED_STATUSES.has(record.status) &&
+        typeof record.issueId === "string" &&
+        record.issueId.trim() !== ""
+      ) {
+        ids.add(record.issueId);
+      }
+      Object.values(record).forEach(visit);
+    }
+  };
+  roots.forEach(visit);
+  return ids;
+}
+
+const MARKER_ISSUE_IDS = collectMarkerIssueIds([
+  GLOBAL_EVIDENCE_FIELDS,
+  ALLIED_EVIDENCE_FIELDS,
+  FACILITY_CANDIDATES,
+  LOCATION_COUNT_CLAIM,
+  PONDICHERRY_SUB_SITES,
+  LOGISTICS_SERVICES,
+  HOME_LOGISTICS_DESCRIPTIONS,
+  PHILOSOPHY,
+  PEOPLE,
+  MANAGEMENT_GROUPS,
+  AWARDS,
+  CORPORATE_OFFICE,
+  TARIFF_RECORDS,
+  ASSET_RECORDS,
+]);
+
+// ---------------------------------------------------------------- coverage
+
+const coverageErrors = validateIssueCoverage(
+  ALL_ISSUES,
+  MARKER_ISSUE_IDS,
+  MERGED_EXCLUSIONS,
+);
+const orphanIds = coverageErrors
+  .filter((error) => error.code === "orphan-issue")
+  .map((error) => error.issueId)
+  .filter((id): id is string => typeof id === "string")
+  .sort((a, b) => a.localeCompare(b));
+const otherCoverageErrors = coverageErrors.filter(
+  (error) => error.code !== "orphan-issue",
+);
+const ORPHAN_ID_SET = new Set(orphanIds);
+const markerReferencedCount = ALL_ISSUES.filter((issue) =>
+  MARKER_ISSUE_IDS.has(issue.id),
+).length;
+
+// ------------------------------------------------------------------ domains
+
+interface DomainGroup {
+  key: string;
+  label: string;
+  issues: DataIssue[];
+}
+
+const DOMAIN_DEFS: readonly { key: string; label: string; issues: DataIssue[] }[] = [
+  { key: "allied", label: "Allied services", issues: alliedIssues },
+  { key: "assets", label: "Assets and media", issues: assetsIssues },
+  { key: "company", label: "Company / About", issues: companyIssues },
+  { key: "facilities", label: "Facilities (location candidates)", issues: facilitiesIssues },
+  { key: "global", label: "Global / sitewide", issues: globalIssues },
+  { key: "logistics", label: "Logistics services", issues: logisticsIssues },
+  { key: "tariffs", label: "Tariffs", issues: tariffsIssues },
+];
+
+const DOMAIN_BY_ISSUE_ID = new Map<string, string>();
+for (const def of DOMAIN_DEFS) {
+  for (const issue of def.issues) DOMAIN_BY_ISSUE_ID.set(issue.id, def.key);
+}
+
+function domainLabelFor(issueId: string): string {
+  const key = DOMAIN_BY_ISSUE_ID.get(issueId);
+  return (
+    DOMAIN_DEFS.find((def) => def.key === key)?.label ?? "Other (registry)"
+  );
+}
+
+const sortedIssues = [...ALL_ISSUES].sort((a, b) => a.id.localeCompare(b.id));
+
+const domainGroups: DomainGroup[] = DOMAIN_DEFS.map((def) => ({
+  key: def.key,
+  label: def.label,
+  issues: sortedIssues.filter((issue) => DOMAIN_BY_ISSUE_ID.get(issue.id) === def.key),
+})).filter((group) => group.issues.length > 0);
+
+const ungroupedIssues = sortedIssues.filter(
+  (issue) => !DOMAIN_BY_ISSUE_ID.has(issue.id),
+);
+if (ungroupedIssues.length > 0) {
+  domainGroups.push({
+    key: "other",
+    label: "Other (registry)",
+    issues: ungroupedIssues,
+  });
+}
+
+// ------------------------------------------------------------------ indexes
+
+const STATUS_ORDER = [
+  "missing",
+  "conflicting",
+  "needs-confirmation",
+  "withheld",
+  "resolved",
+] as const;
+
+const STATUS_PREFIX: Record<string, string> = {
+  missing: "DATA REQUIRED",
+  conflicting: "CONFLICT",
+  "needs-confirmation": "CONFIRM BEFORE USE",
+  withheld: "WITHHELD PENDING PUBLICATION APPROVAL",
+  resolved: "RESOLVED",
+};
+
+function statusPrefix(status: string): string {
+  return STATUS_PREFIX[status] ?? "DATA REQUIRED";
+}
+
+const statusGroups = STATUS_ORDER.map((status) => ({
+  status,
+  prefix: statusPrefix(status),
+  issues: sortedIssues.filter((issue) => issue.status === status),
+})).filter((group) => group.issues.length > 0);
+
+// Any status outside the known list still gets indexed (honest grouping).
+const knownStatuses = new Set<string>(STATUS_ORDER);
+const extraStatusGroups = [...new Set(sortedIssues.map((i) => i.status))]
+  .filter((status) => !knownStatuses.has(status))
+  .sort((a, b) => a.localeCompare(b))
+  .map((status) => ({
+    status,
+    prefix: statusPrefix(status),
+    issues: sortedIssues.filter((issue) => issue.status === status),
+  }));
+
+const routeGroups = ROUTE_MANIFEST.map((route) => ({
+  routeId: route.routeId,
+  title: route.title,
+  href: sitePath(route.path),
+  issues: sortedIssues.filter((issue) =>
+    issue.affectedRoutes.includes(route.routeId),
+  ),
+})).filter((group) => group.issues.length > 0);
+
+const publicationBlockedCount = sortedIssues.filter(
+  (issue) => issue.publicationBlocked,
+).length;
+
+const priorityCounts = (["P0", "P1", "P2", "P3"] as const)
+  .map((priority) => ({
+    priority,
+    count: sortedIssues.filter((issue) => issue.priority === priority).length,
+  }))
+  .filter((entry) => entry.count > 0);
+
+// ------------------------------------------------------------- source refs
+
+/** Section-level source references as stored, de-duplicated per issue. */
+function dedupedSourceRefs(issue: DataIssue): SourceRef[] {
+  const seen = new Set<string>();
+  const result: SourceRef[] = [];
+  for (const ref of issue.sourceRefs ?? []) {
+    const key = `${ref.document} ${ref.section} ${ref.capturedAt ?? ""}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(ref);
+  }
+  return result;
+}
+
+const SOURCE_REFS_BY_ISSUE_ID = new Map<string, SourceRef[]>(
+  sortedIssues.map((issue) => [issue.id, dedupedSourceRefs(issue)]),
+);
+
+// Count fields the privacy guard would omit (shown on the page only if > 0).
+function countUnsafeFields(): number {
+  let count = 0;
+  const check = (value: string | undefined) => {
+    if (typeof value === "string" && value.trim() !== "" && isUnsafeText(value)) {
+      count += 1;
+    }
+  };
+  for (const issue of ALL_ISSUES) {
+    check(issue.label);
+    check(issue.requestedInfo);
+    check(issue.requestedReviewerRole);
+    for (const ref of issue.sourceRefs ?? []) {
+      check(ref.document);
+      check(ref.section);
+    }
+    for (const fieldPath of issue.fieldPaths ?? []) check(fieldPath);
+  }
+  for (const exclusion of MERGED_EXCLUSIONS) {
+    check(exclusion.reason);
+    check(exclusion.decidedByReviewerRole);
+  }
+  return count;
+}
+const unsafeOmittedCount = countUnsafeFields();
+
+// ------------------------------------------------------------------- misc
+
+function routeHrefFor(routeId: string): string | undefined {
+  const route = getRouteById(routeId);
+  return route ? sitePath(route.path) : undefined;
+}
+
+function routeLabelFor(routeId: string): string {
+  const route = getRouteById(routeId);
+  return route ? `${route.title} (${routeId})` : routeId;
+}
+
+function parentGroupFor(issue: DataIssue): string | undefined {
+  const globalParent = GLOBAL_PARENT_GROUP_BY_ISSUE_ID[issue.id];
+  if (globalParent) return globalParent;
+  for (const parent of Object.values(ALLIED_PARENT_ISSUE_IDS)) {
+    if (issue.id.startsWith(`${parent}-`)) return parent;
+  }
+  return undefined;
+}
+
+function dispositionFor(issue: DataIssue): string {
+  if (EXCLUSION_BY_ID.has(issue.id)) {
+    return "Excluded — deliberately not rendered as a point-of-use marker (see Exclusions).";
+  }
+  if (MARKER_ISSUE_IDS.has(issue.id)) {
+    return "Marker — referenced by an unresolved field at its point of use.";
+  }
+  if (ORPHAN_ID_SET.has(issue.id)) {
+    return "No referencing field found in domain content at build time — coverage orphan (see Coverage check).";
+  }
+  return "Marker expected at its point of use.";
+}
+---
+
+<div class="review-register">
+  <section aria-labelledby="review-how-markers-work">
+    <h2 id="review-how-markers-work">How the bold-red markers work</h2>
+    <p>
+      Wherever the preview needs a value that is missing, conflicting,
+      unconfirmed, or withheld pending publication approval, the page shows a
+      bold-red, text-labelled marker <strong>at the position where the value
+      belongs</strong> — never faint grey placeholder text, a tooltip, or a
+      form placeholder attribute. The label always states the kind of gap:
+    </p>
+    <ul>
+      <li><strong>DATA REQUIRED — …</strong> the value has not been supplied.</li>
+      <li><strong>CONFLICT — …</strong> captured sources disagree; no variant is chosen here.</li>
+      <li><strong>CONFIRM BEFORE USE — …</strong> a captured value exists but is not approved as a current fact.</li>
+      <li><strong>WITHHELD PENDING PUBLICATION APPROVAL — …</strong> the value is deliberately not published in this preview.</li>
+    </ul>
+    <p>
+      Each marker also shows its issue ID in the text (for example
+      “DATA REQUIRED — approved secure tracking portal URL
+      (DATA-TRACKING-PORTAL)”) and, once this register route is enabled,
+      links to that issue’s entry below at <code>/review/#&lt;issueId&gt;</code>.
+      Marker text is registry-generated: <strong>do not edit markers by
+      hand</strong>. To resolve a gap, supply the evidence through the agreed
+      private review process for the requested reviewer role named on the
+      issue; the domain owner then updates the underlying field/issue record
+      and the marker regenerates at build time. This page is read-only — it
+      has no upload, edit, approve, or resolve control, and no named
+      assignees (reviewers are roles only).
+    </p>
+    {
+      unsafeOmittedCount > 0 && (
+        <p>
+          Privacy note: {unsafeOmittedCount} public field(s) matched
+          contact-detail patterns during generation and were omitted from
+          this page instead of being rendered. The underlying records remain
+          domain-owned.
+        </p>
+      )
+    }
+  </section>
+
+  <section aria-labelledby="review-summary">
+    <h2 id="review-summary">Summary (derived from the live records)</h2>
+    <p>
+      <strong>{sortedIssues.length} registered issues</strong> in this
+      preview build, aggregated deterministically from the domain-owned
+      issue records. {publicationBlockedCount} of them block publication of
+      the affected claim or content until resolved. Counts below are computed
+      from those records at build time — they are register statistics, not
+      business totals.
+    </p>
+    <dl class="spec-rows review-summary-rows">
+      <div>
+        <dt>By domain</dt>
+        <dd>
+          {domainGroups.map((group) => `${group.label}: ${group.issues.length}`).join(" · ")}
+        </dd>
+      </div>
+      <div>
+        <dt>By status</dt>
+        <dd>
+          {statusGroups
+            .concat(extraStatusGroups)
+            .map((group) => `${group.prefix} (${group.status}): ${group.issues.length}`)
+            .join(" · ")}
+        </dd>
+      </div>
+      <div>
+        <dt>By priority</dt>
+        <dd>{priorityCounts.map((entry) => `${entry.priority}: ${entry.count}`).join(" · ")}</dd>
+      </div>
+      <div>
+        <dt>Disposition</dt>
+        <dd>
+          {markerReferencedCount} referenced by an unresolved field (marker at
+          point of use) · {MERGED_EXCLUSIONS.length} excluded by explicit
+          domain decision · {orphanIds.length} coverage orphan(s) — see
+          Coverage check
+        </dd>
+      </div>
+    </dl>
+  </section>
+
+  <section aria-labelledby="review-browse">
+    <h2 id="review-browse">Browse the register</h2>
+    <p>
+      The complete list below is always present in the HTML without
+      JavaScript. These indexes only navigate to it: pick a domain, a status,
+      or a route, then jump to an issue entry.
+    </p>
+
+    <h3>By domain</h3>
+    <ul>
+      {
+        domainGroups.map((group) => (
+          <li>
+            <a href={`#domain-${group.key}`}>
+              {group.label} ({group.issues.length})
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <h3>By status</h3>
+    {
+      statusGroups.concat(extraStatusGroups).map((group) => (
+        <details class="review-index-group">
+          <summary>
+            {group.prefix} ({group.status}) — {group.issues.length} issue(s)
+          </summary>
+          <ul>
+            {group.issues.map((issue) => (
+              <li>
+                <a href={`#${issue.id}`}>{issue.id}</a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))
+    }
+
+    <h3>By affected route</h3>
+    <p>
+      Each preview route that an issue affects, with links to the issue
+      entries. “View route” opens that preview page itself (routes become
+      reachable as their pages are enabled in the full preview).
+    </p>
+    {
+      routeGroups.map((group) => (
+        <details class="review-index-group">
+          <summary>
+            {group.title} ({group.routeId}) — {group.issues.length} issue(s)
+          </summary>
+          <p>
+            <a href={group.href}>View route: {group.title}</a>
+          </p>
+          <ul>
+            {group.issues.map((issue) => (
+              <li>
+                <a href={`#${issue.id}`}>{issue.id}</a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))
+    }
+  </section>
+
+  <section aria-labelledby="review-register-heading">
+    <h2 id="review-register-heading">Complete issue register</h2>
+    <p>
+      Every registered issue, grouped by owning domain. Issue IDs are stable
+      anchors: point-of-use markers link to <code>/review/#&lt;issueId&gt;</code>.
+      Only public-safe fields are shown — no withheld values, personal
+      contacts, or private evidence links.
+    </p>
+
+    {
+      domainGroups.map((group) => (
+        <section aria-labelledby={`domain-${group.key}`}>
+          <h3 id={`domain-${group.key}`}>
+            {group.label} — {group.issues.length} issue(s)
+          </h3>
+          <details open class="review-domain-details">
+            <summary>Show or hide {group.label} issues</summary>
+            {group.issues.map((issue) => {
+              const exclusion = EXCLUSION_BY_ID.get(issue.id);
+              const parentGroup = parentGroupFor(issue);
+              const label = safeText(issue.label);
+              const requestedInfo = safeText(issue.requestedInfo);
+              const reviewerRole = safeText(issue.requestedReviewerRole);
+              const safeFieldPaths = (issue.fieldPaths ?? []).filter(
+                (fieldPath) => safeText(fieldPath) !== null,
+              );
+              return (
+                <article
+                  id={issue.id}
+                  tabindex="-1"
+                  class="review-issue"
+                  data-domain={group.key}
+                  data-status={issue.status}
+                  data-priority={issue.priority}
+                >
+                  <h4>{issue.id}</h4>
+                  <p class="review-issue-status">
+                    <strong>
+                      {statusPrefix(issue.status)} — {issue.status}
+                    </strong>
+                    {label && <> · {label}</>}
+                  </p>
+                  <dl class="spec-rows review-issue-rows">
+                    <div>
+                      <dt>Requested information</dt>
+                      <dd>
+                        {requestedInfo ??
+                          "Withheld from this public register entry."}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Requested reviewer role</dt>
+                      <dd>
+                        {reviewerRole ??
+                          "Reviewer role withheld from this public register entry."}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Priority / publication</dt>
+                      <dd>
+                        {issue.priority} · Publication blocked:{" "}
+                        {issue.publicationBlocked ? "yes" : "no"}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Disposition</dt>
+                      <dd>
+                        {dispositionFor(issue)}
+                        {exclusion && (
+                          <>
+                            {" "}
+                            <a href={`#exclusion-${issue.id}`}>See exclusion reason</a>
+                          </>
+                        )}
+                      </dd>
+                    </div>
+                    {parentGroup && (
+                      <div>
+                        <dt>Parent group</dt>
+                        <dd>{parentGroup}</dd>
+                      </div>
+                    )}
+                    <div>
+                      <dt>Source references (section level)</dt>
+                      <dd>
+                        {(SOURCE_REFS_BY_ISSUE_ID.get(issue.id) ?? []).length ===
+                        0 ? (
+                          "No source reference recorded."
+                        ) : (
+                          <ul class="review-ref-list">
+                            {(SOURCE_REFS_BY_ISSUE_ID.get(issue.id) ?? []).map(
+                              (ref) => {
+                                const doc = safeText(ref.document);
+                                const section = safeText(ref.section);
+                                if (!doc && !section) return null;
+                                return (
+                                  <li>
+                                    {doc}
+                                    {section && <> — {section}</>}
+                                    {ref.capturedAt && (
+                                      <span class="text-small">
+                                        {" "}
+                                        (captured {ref.capturedAt})
+                                      </span>
+                                    )}
+                                  </li>
+                                );
+                              },
+                            )}
+                          </ul>
+                        )}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Affected preview routes</dt>
+                      <dd>
+                        {(issue.affectedRoutes ?? []).length === 0 ? (
+                          "No affected route recorded."
+                        ) : (
+                          <ul class="review-route-list">
+                            {(issue.affectedRoutes ?? []).map((routeId) => {
+                              const href = routeHrefFor(routeId);
+                              const labelText = routeLabelFor(routeId);
+                              return (
+                                <li>
+                                  {href ? (
+                                    <a href={href}>{labelText}</a>
+                                  ) : (
+                                    labelText
+                                  )}
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        )}
+                      </dd>
+                    </div>
+                    {safeFieldPaths.length > 0 && (
+                      <div>
+                        <dt>Covered field paths</dt>
+                        <dd>
+                          <ul class="review-fieldpath-list">
+                            {safeFieldPaths.map((fieldPath) => (
+                              <li>
+                                <code>{fieldPath}</code>
+                              </li>
+                            ))}
+                          </ul>
+                        </dd>
+                      </div>
+                    )}
+                  </dl>
+                  <p>
+                    <strong>How to resolve:</strong> supply the requested
+                    evidence or decision through the agreed private review
+                    process for the requested reviewer role
+                    {reviewerRole ? ` (${reviewerRole})` : ""}. Do not edit
+                    the bold-red marker at the point of use, or this register
+                    entry, by hand — once the evidence is reviewed, the
+                    domain owner updates the underlying field/issue record
+                    and the marker and this entry regenerate at build time.
+                  </p>
+                </article>
+              );
+            })}
+          </details>
+        </section>
+      ))
+    }
+  </section>
+
+  <section aria-labelledby="review-exclusions">
+    <h2 id="review-exclusions">Exclusions and inclusion decisions</h2>
+    <p>
+      An exclusion is an explicit decision that an issue is <em>not</em>{" "}
+      rendered as a point-of-use marker — the gap does not silently disappear;
+      its reason is published here instead. Merged below from the domain
+      exclusion exports (global, facilities, allied — the only domains that
+      export exclusions today).
+    </p>
+    <ul class="review-exclusion-list">
+      {
+        MERGED_EXCLUSIONS.map((exclusion) => {
+          const reason = safeText(exclusion.reason);
+          const decidedBy = safeText(exclusion.decidedByReviewerRole);
+          return (
+            <li id={`exclusion-${exclusion.issueId}`}>
+              <a href={`#${exclusion.issueId}`}>{exclusion.issueId}</a> (
+              {domainLabelFor(exclusion.issueId)})
+              <br />
+              {reason ??
+                "Exclusion reason withheld from this public register entry."}
+              {decidedBy && (
+                <span class="text-small">
+                  {" "}
+                  Decided by reviewer role: {decidedBy}.
+                </span>
+              )}
+            </li>
+          );
+        })
+      }
+    </ul>
+
+    <h3>Other recorded inclusion / exclusion decisions</h3>
+    <ul>
+      <li>
+        <strong>Footer placeholder social profiles — excluded.</strong>{" "}
+        Source footer social icons are placeholder links, not approved
+        official profiles, so they are deliberately not recreated (see the
+        merged exclusion for DATA-GLOBAL-SOCIALS-FOOTER-PLACEHOLDERS above).
+        Header social profiles remain an open marker
+        (DATA-GLOBAL-SOCIALS-HEADER-PROFILES).
+      </li>
+      <li>
+        <strong>Commented-out content — not silently restored.</strong> The
+        commented-out Engineering navigation item, Home Engineering card, and
+        hidden Engineering management panel stay excluded pending an explicit
+        publication decision (allied exclusion above; the panel issue itself
+        is DATA-ALLIED-ENGINEERING-MANAGEMENT-PANEL). The commented-out
+        Bengaluru CFS tab and commented ICD tariff button stay out of visible
+        service scope, and the commented Bengaluru PIN variant is excluded
+        from public markers and counts (facility exclusion above; details
+        remain in the restricted domain ledger). Commented-out tariff PDFs
+        and legacy tariff leads are excluded from the tariff inventory.
+      </li>
+      <li>
+        <strong>Published editing instruction — removed.</strong> The 4PL
+        page’s published editing-instruction line about warehousing space is
+        not rendered anywhere; its figure is not certified (see
+        DATA-FACILITIES-4PL-WAREHOUSING-FIGURE in the register).
+      </li>
+      <li>
+        <strong>Testimonials placeholder — excluded entirely.</strong> The
+        source Lorem ipsum / “Alex Jhon” testimonial material is never reused
+        as proof, and no testimonial section is invented. Genuine,
+        permissioned customer proof would be a separate data request if a
+        testimonial section is ever wanted.
+      </li>
+      <li>
+        <strong>Engineering allied page — included as a review page.</strong>{" "}
+        Engineering content is shown only as captured-source material pending
+        a business/publication decision
+        (DATA-ALLIED-ENGINEERING-PUBLICATION-DECISION); it is not presented
+        as a currently offered service, and its empty source address remains
+        a visible marker.
+      </li>
+      <li>
+        <strong>Location candidates — included as candidates, not as a
+        facility count.</strong> Eight source geographies are preview
+        candidate records; unresolved grouping/classification stays marked
+        and the candidate count is never presented as a count of operational
+        terminals.
+      </li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="review-coverage-check">
+    <h2 id="review-coverage-check">Coverage check</h2>
+    <p>
+      Build-time check (<code>validateIssueCoverage</code>): every registered
+      issue must resolve to either an unresolved field that renders a marker
+      at its point of use, or an explicit exclusion above. Result for this
+      build: <strong>{sortedIssues.length} issues</strong> —{" "}
+      {markerReferencedCount} referenced by an unresolved field,{" "}
+      {MERGED_EXCLUSIONS.length} excluded, {orphanIds.length} orphan(s)
+      {otherCoverageErrors.length > 0 &&
+        `, ${otherCoverageErrors.length} other coverage error(s)`}
+      .
+    </p>
+    {
+      orphanIds.length > 0 ? (
+        <>
+          <p>
+            The following issues have no referencing field in the domain
+            content collected at build time and no exclusion. They remain
+            listed in the register above; resolving them is an
+            implementation task for Agent F and the owning domain (render a
+            marker field, or record an explicit exclusion) — they are not
+            silently treated as resolved.
+          </p>
+          <ul>
+            {orphanIds.map((issueId) => (
+              <li>
+                <a href={`#${issueId}`}>{issueId}</a> ({domainLabelFor(issueId)})
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <p>
+          No orphan issues: every registered issue is referenced by a field
+          or covered by an explicit exclusion.
+        </p>
+      )
+    }
+    {
+      otherCoverageErrors.length > 0 && (
+        <ul>
+          {otherCoverageErrors.map((error) => (
+            <li>
+              [{error.code}] {error.message}
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </section>
+</div>
+
+<style>
+  .review-register {
+    display: grid;
+    gap: var(--space-6);
+    min-width: 0;
+  }
+  .review-summary-rows,
+  .review-issue-rows {
+    margin-top: var(--space-3);
+  }
+  /* Visible deep-link target (DESIGN ReviewRegister): a focus-style
+     outline on the targeted section, never page-wide decoration. */
+  .review-issue:target {
+    outline: var(--focus-width) solid var(--color-brand-blue);
+    outline-offset: var(--focus-offset);
+    box-shadow: 0 0 0 calc(var(--focus-offset) * 2) var(--color-canvas);
+  }
+  .review-issue {
+    border: 1px solid var(--color-divider);
+    background-color: var(--color-canvas);
+    padding: var(--space-4);
+    margin: var(--space-4) 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .review-issue h4 {
+    margin-bottom: var(--space-2);
+  }
+  .review-issue-status {
+    margin-top: 0;
+  }
+  .review-ref-list,
+  .review-route-list,
+  .review-fieldpath-list,
+  .review-exclusion-list {
+    margin: 0;
+    padding-left: var(--space-5);
+  }
+  .review-domain-details > summary,
+  .review-index-group > summary {
+    min-height: var(--target-preferred);
+    display: flex;
+    align-items: center;
+    font-weight: 700;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+  }
+  .review-index-group {
+    border-top: 1px solid var(--color-divider);
+    padding: var(--space-2) 0;
+  }
+  .review-exclusion-list li {
+    margin-bottom: var(--space-3);
+    overflow-wrap: anywhere;
+  }
+  .review-exclusion-list li:target {
+    outline: var(--focus-width) solid var(--color-brand-blue);
+    outline-offset: var(--focus-offset);
+  }
+  @media print {
+    .review-issue {
+      break-inside: auto;
+    }
+    .review-domain-details,
+    .review-index-group {
+      /* Print shows the complete register even if a disclosure was closed. */
+    }
+  }
+</style>

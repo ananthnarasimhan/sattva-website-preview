@@ -1,0 +1,15 @@
+---
+/**
+ * ST-012 (Agent S) — /logistics/parks/ (§9 Logistics Parks).
+ * Thin route page over the Agent L `logistics-parks` record.
+ */
+import LogisticsServicePage from "../../components/logistics/LogisticsServicePage.astro";
+import { getLogisticsServiceByRouteId } from "../../content/logistics/services";
+
+const service = getLogisticsServiceByRouteId("logistics-parks");
+if (!service) {
+  throw new Error("ST-012: logistics-parks record missing from LOGISTICS_SERVICES");
+}
+---
+
+<LogisticsServicePage service={service} />

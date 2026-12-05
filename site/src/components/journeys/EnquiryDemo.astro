@@ -1,0 +1,604 @@
+---
+/**
+ * ST-018 (Agent J) — LocalEnquiryDemo presentational pattern + minimal
+ * local script (DESIGN.md / EXPERIENCE.md).
+ *
+ * This is a LOCAL-ONLY interface demo. Safety invariants:
+ * - Fields and buttons start DISABLED in the emitted HTML and every
+ *   button is type="button" (never submit). The small script below is
+ *   the only thing that enables controls, and it attaches a submit
+ *   guard (preventDefault) before enabling them. With JS off — or
+ *   before init — no native submission is possible: the form has no
+ *   action/method, no submit control, and its fields are disabled.
+ * - Validation is synchronous and in-memory only. There is NO fetch,
+ *   XHR, beacon, endpoint, SDK, analytics, storage (local/session),
+ *   URL/query payload, file upload, clipboard or email action anywhere
+ *   in this component. Reset/reload clears application state (browser
+ *   autofill is outside application control and is called out in copy).
+ * - Success wording is the EXPERIENCE.md exact demo-validation outcome
+ *   ("Demo inputs valid. Nothing was sent, stored, or quoted.") — never
+ *   "enquiry sent", never a price or response-time promise.
+ * - Service/candidate options come from the real Agent L registries
+ *   (LOGISTICS_SERVICES / FACILITY_CANDIDATES). A candidate option is a
+ *   source-geography preview record, not a verified operational site.
+ * - DATA-INTEGRATION-QUOTE is rendered near the action. No issue record
+ *   for it exists in the registry yet, so MissingData currently fails
+ *   visible with its ID; registering the record is a later live-release
+ *   task (see work-status/ST-018.md). Field bounds are engineering demo
+ *   choices (EXPERIENCE.md), not approved intake requirements.
+ */
+import { LOGISTICS_SERVICES } from "../../content/logistics/services";
+import { FACILITY_CANDIDATES } from "../../content/facilities/candidates";
+import MissingData from "../foundation/MissingData.astro";
+---
+
+<div class="demo-panel module">
+  <p class="demo-banner" role="note">
+    Demo only. Use test inputs. Nothing is sent, stored, or quoted.
+  </p>
+  <p>
+    The fields below are a <strong>proposed interface</strong> for testing
+    layout and validation. They are not an approved operational intake
+    process, and no live enquiry backend exists in this preview.
+  </p>
+
+  <form id="demo-form" class="demo-form" novalidate>
+    <div
+      id="demo-error-summary"
+      class="demo-error-summary"
+      tabindex="-1"
+      hidden
+    >
+      <p class="demo-summary-title">Check the marked demo fields.</p>
+      <ul id="demo-error-list" class="demo-error-list"></ul>
+    </div>
+
+    <p id="demo-nojs-note" class="demo-note">
+      Checking demo inputs needs JavaScript. The fields and buttons below
+      stay disabled until the local demo check is ready, and nothing can
+      be submitted from this page without it. Reloading the page clears
+      the demo fields; your browser may still remember details through
+      autofill, so use test inputs only.
+    </p>
+
+    <div class="demo-field">
+      <label for="demo-name">Your name (required)</label>
+      <input
+        id="demo-name"
+        name="name"
+        type="text"
+        required
+        maxlength="120"
+        autocomplete="name"
+        aria-describedby="demo-name-hint demo-name-error"
+        disabled
+      />
+      <p id="demo-name-hint" class="demo-hint">Test name only. Up to 120 characters.</p>
+      <p id="demo-name-error" class="demo-field-error" hidden></p>
+    </div>
+
+    <div class="demo-field">
+      <label for="demo-company">Company (required)</label>
+      <input
+        id="demo-company"
+        name="company"
+        type="text"
+        required
+        maxlength="120"
+        autocomplete="organization"
+        aria-describedby="demo-company-hint demo-company-error"
+        disabled
+      />
+      <p id="demo-company-hint" class="demo-hint">Test company only. Up to 120 characters.</p>
+      <p id="demo-company-error" class="demo-field-error" hidden></p>
+    </div>
+
+    <div class="demo-field">
+      <label for="demo-email">Email (required)</label>
+      <input
+        id="demo-email"
+        name="email"
+        type="email"
+        required
+        maxlength="254"
+        autocomplete="email"
+        aria-describedby="demo-email-hint demo-email-error"
+        disabled
+      />
+      <p id="demo-email-hint" class="demo-hint">Test email address only. Up to 254 characters.</p>
+      <p id="demo-email-error" class="demo-field-error" hidden></p>
+    </div>
+
+    <div class="demo-field">
+      <label for="demo-phone">Phone (optional)</label>
+      <input
+        id="demo-phone"
+        name="phone"
+        type="tel"
+        maxlength="40"
+        autocomplete="tel"
+        aria-describedby="demo-phone-hint demo-phone-error"
+        disabled
+      />
+      <p id="demo-phone-hint" class="demo-hint">Optional test number. Up to 40 characters.</p>
+      <p id="demo-phone-error" class="demo-field-error" hidden></p>
+    </div>
+
+    <div class="demo-field">
+      <label for="demo-service">Service (required)</label>
+      <select
+        id="demo-service"
+        name="service"
+        required
+        aria-describedby="demo-service-hint demo-service-error"
+        disabled
+      >
+        <option value="">Select a service</option>
+        {
+          LOGISTICS_SERVICES.map((service) => (
+            <option value={service.id}>{service.title}</option>
+          ))
+        }
+      </select>
+      <p id="demo-service-hint" class="demo-hint">
+        Choose the service this test enquiry is about.
+      </p>
+      <p id="demo-service-error" class="demo-field-error" hidden></p>
+    </div>
+
+    <div class="demo-field">
+      <label for="demo-candidate">Geography candidate (optional)</label>
+      <select
+        id="demo-candidate"
+        name="candidate"
+        aria-describedby="demo-candidate-hint demo-candidate-error"
+        disabled
+      >
+        <option value="">No candidate selected</option>
+        {
+          FACILITY_CANDIDATES.map((candidate) => (
+            <option value={candidate.id}>
+              {candidate.label} (geography candidate)
+            </option>
+          ))
+        }
+      </select>
+      <p id="demo-candidate-hint" class="demo-hint">
+        A candidate here is a source-geography preview record, not a
+        verified operational site.
+      </p>
+      <p id="demo-candidate-error" class="demo-field-error" hidden></p>
+    </div>
+
+    <div class="demo-field">
+      <label for="demo-message">Message (optional)</label>
+      <textarea
+        id="demo-message"
+        name="message"
+        rows="5"
+        maxlength="2000"
+        aria-describedby="demo-message-hint demo-message-error"
+        disabled></textarea>
+      <p id="demo-message-hint" class="demo-hint">Optional test message. Up to 2000 characters.</p>
+      <p id="demo-message-error" class="demo-field-error" hidden></p>
+    </div>
+
+    <p class="demo-integration-marker">
+      <MissingData issueId="DATA-INTEGRATION-QUOTE" />
+    </p>
+
+    <div class="demo-actions">
+      <button
+        id="demo-check"
+        class="action-link demo-button"
+        type="button"
+        disabled
+      >
+        Check demo inputs
+      </button>
+      <button
+        id="demo-reset"
+        class="action-link action-link--secondary demo-button"
+        type="button"
+        disabled
+      >
+        Reset demo
+      </button>
+    </div>
+
+    <p
+      id="demo-status"
+      class="demo-status"
+      role="status"
+      aria-live="polite"
+      hidden
+    >
+    </p>
+  </form>
+</div>
+
+<script>
+  // ST-018 local-only demo validation. No network, storage, URL or
+  // analytics calls of any kind; values live only in their fields.
+  (function () {
+    var form = document.getElementById("demo-form") as HTMLFormElement | null;
+    if (!form) return;
+    var demoForm: HTMLFormElement = form;
+
+    var FIELD_IDS: string[] = [
+      "demo-name",
+      "demo-company",
+      "demo-email",
+      "demo-phone",
+      "demo-service",
+      "demo-candidate",
+      "demo-message",
+    ];
+    var LABELS: Record<string, string> = {
+      "demo-name": "Your name",
+      "demo-company": "Company",
+      "demo-email": "Email",
+      "demo-phone": "Phone",
+      "demo-service": "Service",
+      "demo-candidate": "Geography candidate",
+      "demo-message": "Message",
+    };
+    var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    var PHONE_RE = /^[+0-9][0-9\s().-]*$/;
+
+    function byId(id: string): HTMLElement | null {
+      return document.getElementById(id);
+    }
+
+    function setFieldError(fieldId: string, message: string | null) {
+      var field = byId(fieldId);
+      var error = byId(fieldId + "-error");
+      if (!field || !error) return;
+      if (message) {
+        error.textContent = message;
+        error.hidden = false;
+        field.setAttribute("aria-invalid", "true");
+      } else {
+        error.textContent = "";
+        error.hidden = true;
+        field.removeAttribute("aria-invalid");
+      }
+    }
+
+    function valueOf(fieldId: string): string {
+      var field = byId(fieldId) as
+        | HTMLInputElement
+        | HTMLSelectElement
+        | HTMLTextAreaElement
+        | null;
+      return field ? String(field.value).trim() : "";
+    }
+
+    function validate(): { fieldId: string; message: string }[] {
+      var errors: { fieldId: string; message: string }[] = [];
+
+      var name = valueOf("demo-name");
+      if (!name) {
+        errors.push({ fieldId: "demo-name", message: "Enter a test name." });
+      } else if (name.length > 120) {
+        errors.push({
+          fieldId: "demo-name",
+          message: "Name is over 120 characters. Shorten the test name.",
+        });
+      }
+
+      var company = valueOf("demo-company");
+      if (!company) {
+        errors.push({ fieldId: "demo-company", message: "Enter a test company." });
+      } else if (company.length > 120) {
+        errors.push({
+          fieldId: "demo-company",
+          message: "Company is over 120 characters. Shorten the test company.",
+        });
+      }
+
+      var email = valueOf("demo-email");
+      if (!email) {
+        errors.push({ fieldId: "demo-email", message: "Enter a test email address." });
+      } else if (email.length > 254) {
+        errors.push({
+          fieldId: "demo-email",
+          message: "Email is over 254 characters. Shorten the test email address.",
+        });
+      } else if (!EMAIL_RE.test(email)) {
+        errors.push({
+          fieldId: "demo-email",
+          message: "Enter a valid-looking test email address, such as name@example.test.",
+        });
+      }
+
+      var phone = valueOf("demo-phone");
+      if (phone.length > 40) {
+        errors.push({
+          fieldId: "demo-phone",
+          message: "Phone is over 40 characters. Shorten the test number.",
+        });
+      } else if (phone && !PHONE_RE.test(phone)) {
+        errors.push({
+          fieldId: "demo-phone",
+          message:
+            "Enter a test phone number using digits and + ( ) - only, or leave it blank.",
+        });
+      }
+
+      var service = valueOf("demo-service");
+      if (!service) {
+        errors.push({ fieldId: "demo-service", message: "Select a service." });
+      }
+
+      var candidate = valueOf("demo-candidate");
+      if (candidate) {
+        var candidateField = byId("demo-candidate") as HTMLSelectElement | null;
+        var known = false;
+        if (candidateField) {
+          for (var i = 0; i < candidateField.options.length; i++) {
+            if (candidateField.options[i].value === candidate) known = true;
+          }
+        }
+        if (!known) {
+          errors.push({
+            fieldId: "demo-candidate",
+            message: "Select a listed candidate, or leave it blank.",
+          });
+        }
+      }
+
+      var message = valueOf("demo-message");
+      if (message.length > 2000) {
+        errors.push({
+          fieldId: "demo-message",
+          message: "Message is over 2000 characters. Shorten the test message.",
+        });
+      }
+
+      return errors;
+    }
+
+    function clearAllErrors() {
+      for (var i = 0; i < FIELD_IDS.length; i++) {
+        setFieldError(FIELD_IDS[i], null);
+      }
+    }
+
+    function hideSummaryAndStatus() {
+      var summary = byId("demo-error-summary");
+      var list = byId("demo-error-list");
+      var status = byId("demo-status");
+      if (summary) summary.hidden = true;
+      if (list) list.textContent = "";
+      if (status) {
+        status.hidden = true;
+        status.textContent = "";
+      }
+    }
+
+    function showErrors(
+      errors: { fieldId: string; message: string }[],
+    ): void {
+      clearAllErrors();
+      var summary = byId("demo-error-summary");
+      var list = byId("demo-error-list");
+      if (!summary || !list) return;
+      list.textContent = "";
+      for (var i = 0; i < errors.length; i++) {
+        setFieldError(errors[i].fieldId, errors[i].message);
+        var item = document.createElement("li");
+        var link = document.createElement("a");
+        link.href = "#" + errors[i].fieldId;
+        link.textContent = LABELS[errors[i].fieldId] + ": " + errors[i].message;
+        item.appendChild(link);
+        list.appendChild(item);
+      }
+      summary.hidden = false;
+      summary.focus();
+    }
+
+    function onCheck() {
+      var errors = validate();
+      if (errors.length > 0) {
+        var status = byId("demo-status");
+        if (status) {
+          status.hidden = true;
+          status.textContent = "";
+        }
+        showErrors(errors);
+        return;
+      }
+      clearAllErrors();
+      var summary = byId("demo-error-summary");
+      var list = byId("demo-error-list");
+      if (summary) summary.hidden = true;
+      if (list) list.textContent = "";
+      var ok = byId("demo-status");
+      if (ok) {
+        ok.textContent = "Demo inputs valid. Nothing was sent, stored, or quoted.";
+        ok.hidden = false;
+      }
+    }
+
+    function onReset() {
+      demoForm.reset();
+      clearAllErrors();
+      hideSummaryAndStatus();
+    }
+
+    function init() {
+      // Guard first: even implicit submission (Enter key) is cancelled,
+      // and only then are controls enabled. Buttons stay type="button".
+      demoForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+      });
+
+      for (var i = 0; i < FIELD_IDS.length; i++) {
+        var field = byId(FIELD_IDS[i]) as
+          | HTMLInputElement
+          | HTMLSelectElement
+          | HTMLTextAreaElement
+          | null;
+        if (field) field.disabled = false;
+      }
+      var check = byId("demo-check") as HTMLButtonElement | null;
+      var reset = byId("demo-reset") as HTMLButtonElement | null;
+      if (check) {
+        check.disabled = false;
+        check.addEventListener("click", onCheck);
+      }
+      if (reset) {
+        reset.disabled = false;
+        reset.addEventListener("click", onReset);
+      }
+
+      var note = byId("demo-nojs-note");
+      if (note) note.hidden = true;
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", init);
+    } else {
+      init();
+    }
+  })();
+</script>
+
+<style>
+  .demo-panel {
+    margin-top: var(--space-6);
+    min-width: 0;
+  }
+
+  .demo-banner {
+    font-weight: 700;
+    border: 1px solid var(--color-brand-blue);
+    border-radius: var(--radius-sm);
+    padding: var(--space-3) var(--space-4);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .demo-note {
+    max-width: var(--reading-max);
+    color: var(--color-supporting-ink);
+  }
+
+  .demo-form {
+    display: grid;
+    gap: var(--space-5);
+    max-width: var(--reading-max);
+    min-width: 0;
+  }
+
+  .demo-error-summary {
+    border: 1px solid var(--color-data-required);
+    border-radius: var(--radius-sm);
+    padding: var(--space-4);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    min-width: 0;
+  }
+
+  .demo-summary-title {
+    margin: 0 0 var(--space-2);
+    font-weight: 700;
+  }
+
+  .demo-error-list {
+    margin: 0;
+    padding-left: var(--space-6);
+  }
+
+  .demo-field {
+    display: grid;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .demo-field label {
+    font-weight: 700;
+  }
+
+  .demo-field input,
+  .demo-field select,
+  .demo-field textarea {
+    font: inherit;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--color-ink);
+    background-color: var(--color-canvas);
+    border: 1px solid var(--color-supporting-ink);
+    border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-4);
+    min-height: var(--target-preferred);
+    width: 100%;
+    min-width: 0;
+  }
+
+  .demo-field textarea {
+    min-height: 0;
+    resize: vertical;
+  }
+
+  .demo-field input:disabled,
+  .demo-field select:disabled,
+  .demo-field textarea:disabled {
+    color: var(--color-supporting-ink);
+    background-color: var(--color-panel);
+  }
+
+  .demo-hint {
+    margin: 0;
+    color: var(--color-supporting-ink);
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
+
+  .demo-field-error {
+    margin: 0;
+    color: var(--color-data-required);
+    background-color: var(--color-canvas);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .demo-integration-marker {
+    margin: 0;
+  }
+
+  .demo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .demo-button {
+    font: inherit;
+    font-size: 1rem;
+    line-height: 1.5;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .demo-button:disabled {
+    opacity: 1;
+    color: var(--color-supporting-ink);
+    background-color: var(--color-panel);
+    border-color: var(--color-supporting-ink);
+    cursor: not-allowed;
+  }
+
+  .demo-status {
+    margin: 0;
+    font-weight: 700;
+    color: var(--color-ink);
+    background-color: var(--color-panel);
+    border: 1px solid var(--color-divider);
+    border-radius: var(--radius-sm);
+    padding: var(--space-3) var(--space-4);
+    overflow-wrap: anywhere;
+  }
+</style>

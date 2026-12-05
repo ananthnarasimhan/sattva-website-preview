@@ -1,0 +1,32 @@
+---
+/**
+ * ST-003 (Agent U) — static 404 page (manifest routeId "not-found").
+ *
+ * Astro's static directory build emits this file as dist/404.html,
+ * which GitHub Pages serves as the real not-found response. There is
+ * deliberately no SPA fallback, no client-side redirect, and no
+ * production redirect/canonical — just PreviewLayout (banner,
+ * noindex, header/footer) plus a base-aware Home link via sitePath().
+ */
+import PreviewLayout from "../layouts/PreviewLayout.astro";
+import { sitePath } from "../lib/base-path";
+
+const homeHref = sitePath("/");
+---
+
+<PreviewLayout
+  routeId="not-found"
+  title="Page not found — Sattva website preview"
+  description="The requested page was not found in this website preview."
+>
+  <div class="not-found-panel">
+    <h1>Page not found</h1>
+    <p>
+      The page you requested does not exist in this website preview. It may
+      have been moved, or the address may have been typed incorrectly.
+    </p>
+    <p>
+      <a href={homeHref}>Return to the home page</a>
+    </p>
+  </div>
+</PreviewLayout>

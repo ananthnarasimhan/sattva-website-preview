@@ -1,0 +1,45 @@
+---
+/**
+ * ST-018 (Agent J) — /request-quote/ local-only enquiry-interface demo
+ * (manifest routeId "request-quote"). All behaviour lives in the
+ * EnquiryDemo component (components/journeys/): enhancement-gated
+ * non-submit controls, in-memory validation only, no transport.
+ */
+import PreviewLayout from "../../layouts/PreviewLayout.astro";
+import EnquiryDemo from "../../components/journeys/EnquiryDemo.astro";
+import { sitePath } from "../../lib/base-path";
+
+const contactHref = sitePath("/contact/");
+---
+
+<PreviewLayout
+  routeId="request-quote"
+  title="Request a quote (local-only demo) — Sattva website preview"
+  description="Local-only enquiry-interface demo. Use test inputs: nothing is sent, stored, or quoted."
+>
+  <div class="page-intro">
+    <h1>Request a quote — demo only</h1>
+    <p class="lead">
+      A clearly labelled local-only demo of a proposed enquiry interface,
+      so reviewers can test field layout and validation without sending
+      anything. Use test inputs only — do not enter real personal or
+      cargo details.
+    </p>
+  </div>
+
+  <EnquiryDemo />
+
+  <p class="demo-page-next">
+    Looking for contact details instead? Open the
+    <a href={contactHref}>contact directory</a>, where unresolved values
+    are shown as bold-red markers.
+  </p>
+</PreviewLayout>
+
+<style>
+  .demo-page-next {
+    margin-top: var(--space-6);
+    max-width: var(--reading-max);
+    color: var(--color-supporting-ink);
+  }
+</style>

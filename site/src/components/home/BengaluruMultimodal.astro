@@ -1,0 +1,158 @@
+---
+/**
+ * ST-011 (Agent H) — Bengaluru announcement context + multi-modal
+ * logistics narrative sections (Option C NarrativeSections pattern).
+ *
+ * Both descriptions are ST-007 HOME_LOGISTICS_DESCRIPTIONS records
+ * rendered via EvidenceText as captured snapshot wording. The
+ * Bengaluru "new/opened" status is NOT presented as current fact:
+ * the captured heading is labelled as captured, and the opening
+ * dating/status + place-spelling claims render as point-of-use
+ * markers beside the copy. The Bengaluru candidate identity field
+ * (ST-007 FACILITY_CANDIDATES) likewise renders as its marker.
+ * Media slots use ResponsiveAsset (unresolved records -> white gap
+ * panels with visible requirements).
+ */
+import { getHomeLogisticsDescriptionById } from "../../content/logistics/services";
+import { getFacilityCandidateById } from "../../content/facilities/candidates";
+import EvidenceText from "../foundation/EvidenceText.astro";
+import ResponsiveAsset from "../media/ResponsiveAsset.astro";
+
+const bengaluruAnnouncement = getHomeLogisticsDescriptionById("bengaluru-announcement");
+const multimodal = getHomeLogisticsDescriptionById("multimodal-logistics");
+const bengaluruCandidate = getFacilityCandidateById("facility-bengaluru");
+---
+
+{
+  bengaluruAnnouncement && (
+    <section class="home-narrative" aria-labelledby="home-bengaluru-title">
+      <h2 id="home-bengaluru-title">Bengaluru announcement</h2>
+      <p class="home-narrative-framing">
+        Captured Home announcement about the Bengaluru geography
+        candidate, shown as a dated-announcement snapshot — not as
+        verified current operating status.
+      </p>
+      <div class="home-narrative-grid">
+        <div class="home-narrative-text">
+          <p class="home-captured-heading">
+            Captured heading: {bengaluruAnnouncement.title}
+          </p>
+          <p>
+            <EvidenceText field={bengaluruAnnouncement.description} />
+          </p>
+          <p>
+            <EvidenceText field={bengaluruAnnouncement.claims.openingStatusAndDate} />
+          </p>
+          <p>
+            <EvidenceText field={bengaluruAnnouncement.claims.placeNameSpelling} />
+          </p>
+          {bengaluruCandidate && (
+            <p>
+              Bengaluru candidate identity and classification:{" "}
+              <EvidenceText field={bengaluruCandidate.identity} />
+            </p>
+          )}
+        </div>
+        <div class="home-narrative-media">
+          <p class="home-media-label">Announcement image slot</p>
+          <ResponsiveAsset assetId="asset-new-icd-01" />
+          <p class="text-small home-media-caption">
+            No image is shown until an authorised local copy with a
+            confirmed subject and reuse rights is supplied.
+          </p>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+{
+  multimodal && (
+    <section class="home-narrative" aria-labelledby="home-multimodal-title">
+      <h2 id="home-multimodal-title">Multi-modal logistics</h2>
+      <p class="home-narrative-framing">
+        Captured Home multi-modal block (snapshot wording), with its
+        project/benefit claim marked beside the copy.
+      </p>
+      <div class="home-narrative-grid">
+        <div class="home-narrative-text">
+          <p>
+            <EvidenceText field={multimodal.description} />
+          </p>
+          <p>
+            <EvidenceText field={multimodal.claims.roadRailProject} />
+          </p>
+        </div>
+        <div class="home-narrative-media">
+          <p class="home-media-label">Multi-modal section image slot</p>
+          <ResponsiveAsset assetId="asset-multimodal-01" />
+          <p class="text-small home-media-caption">
+            No image is shown until an authorised local copy with a
+            confirmed subject and reuse rights is supplied.
+          </p>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .home-narrative {
+    margin-top: var(--space-8);
+    min-width: 0;
+  }
+
+  @media (min-width: 64rem) {
+    .home-narrative {
+      margin-top: var(--space-9);
+    }
+  }
+
+  .home-narrative-framing {
+    margin: var(--space-4) 0 var(--space-6);
+    max-width: var(--reading-max);
+    color: var(--color-supporting-ink);
+  }
+
+  .home-narrative-grid {
+    display: grid;
+    gap: var(--space-6);
+    min-width: 0;
+  }
+
+  @media (min-width: 64rem) {
+    .home-narrative-grid {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    }
+  }
+
+  .home-narrative-text {
+    max-width: var(--reading-max);
+    min-width: 0;
+  }
+
+  .home-narrative-text p {
+    margin: 0 0 var(--space-4);
+  }
+
+  .home-captured-heading {
+    font-weight: 700;
+  }
+
+  .home-narrative-media {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+    min-width: 0;
+  }
+
+  .home-media-label {
+    margin: 0;
+    font-weight: 700;
+  }
+
+  .home-media-caption {
+    margin: 0;
+    color: var(--color-supporting-ink);
+  }
+</style>

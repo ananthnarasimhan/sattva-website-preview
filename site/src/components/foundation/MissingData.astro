@@ -1,0 +1,106 @@
+---
+/**
+ * ST-003 (Agent U) — MissingData({ issueId }).
+ *
+ * Contract v1 prop shape: MissingDataProps { issueId: string }
+ * (site/src/contracts/components.ts). Renders the point-of-use bold-red,
+ * text-labelled marker required by stories.md §3:
+ *
+ *   <strong class="data-required" data-issue-id="DATA-…">
+ *     DATA REQUIRED — <issue label> (<issue ID>)
+ *   </strong>
+ *
+ * The issue ID is VISIBLE in the marker text (DESIGN.md MissingData:
+ * "Include explicit state prefix and visible issue ID"; EXPERIENCE.md
+ * MissingData likewise) as well as in data-issue-id, so it survives
+ * print/screensharing without CSS. Option C treatment: #B91C1C bold
+ * on WHITE (canvas) — see .data-required / .data-required--on-dark
+ * in site/src/styles/global.css; red directly on blue/charcoal is
+ * never used (white inset chip/context rule guarantees the backing).
+ *
+ * Behaviour:
+ * - Resolves label + status from the issue registry (lib/registry.ts
+ *   getIssueById); never free-form duplicated strings. Issue files are
+ *   domain-owned (site/src/content/<domain>/issues.ts, Wave 1 agents) —
+ *   absent domains simply leave the registry empty for now.
+ * - Text label by issue status (never colour alone):
+ *     missing             -> DATA REQUIRED
+ *     conflicting         -> CONFLICT
+ *     needs-confirmation  -> CONFIRM BEFORE USE
+ *     withheld            -> WITHHELD PENDING PUBLICATION APPROVAL
+ * - Links to /review/#<issueId> ONLY when the review route is enabled
+ *   for the shell (config stage ∩ implemented pages — see
+ *   ./route-availability.ts). In Wave 1 `review` is stage "full" with no
+ *   page file, so markers render as unlinked <strong> elements that keep
+ *   data-issue-id; the link activates automatically in the ST-020 wave
+ *   once the review page exists and F/U serially enable it.
+ * - Unknown issueId (not in the registry — e.g. before the owning domain
+ *   agent lands its issues.ts): still renders a bold-red
+ *     DATA REQUIRED — unresolved issue <ID>
+ *   marker with data-issue-id, unlinked, so a gap never silently vanishes.
+ * - Resolved issue (status "resolved"): renders nothing — the value is
+ *   approved/sourced by then and callers should use EvidenceText with a
+ *   sourced field instead of a marker.
+ *
+ * Import for other agents:
+ *   import MissingData from "../components/foundation/MissingData.astro";
+ *   (path relative to the importing file — use the layout-relative path
+ *   from your own file location; no path aliases are assumed.)
+ */
+import type { MissingDataProps } from "../../contracts/components";
+import { getIssueById } from "../../lib/registry";
+import { sitePath } from "../../lib/base-path";
+import { isPreviewRouteEnabled } from "./route-availability";
+
+type Props = MissingDataProps;
+
+const { issueId } = Astro.props as Props;
+const safeIssueId = typeof issueId === "string" ? issueId.trim() : "";
+
+const issue = safeIssueId ? getIssueById(safeIssueId) : undefined;
+const isResolved = issue?.status === "resolved";
+
+const STATUS_PREFIX: Record<string, string> = {
+  missing: "DATA REQUIRED",
+  conflicting: "CONFLICT",
+  "needs-confirmation": "CONFIRM BEFORE USE",
+  withheld: "WITHHELD PENDING PUBLICATION APPROVAL",
+};
+
+let markerText: string;
+if (issue) {
+  const prefix = STATUS_PREFIX[issue.status] ?? "DATA REQUIRED";
+  const detail =
+    issue.label?.trim() || issue.requestedInfo?.trim() || issue.id;
+  // Visible issue ID in the text (not attribute-only) per DESIGN.md.
+  markerText =
+    detail === issue.id
+      ? `${prefix} — ${detail}`
+      : `${prefix} — ${detail} (${issue.id})`;
+} else {
+  // Unknown/not-yet-registered issue: fail visible, never silent.
+  markerText = `DATA REQUIRED — unresolved issue ${safeIssueId || "(no issue ID supplied)"}`;
+}
+
+// Link only known issues and only when /review/ is actually enabled
+// (implemented + stage-enabled). Unknown IDs have no register anchor.
+const reviewEnabled = Boolean(issue) && isPreviewRouteEnabled("review");
+const reviewHref = reviewEnabled
+  ? sitePath(`/review/#${encodeURIComponent(safeIssueId)}`)
+  : undefined;
+---
+
+{
+  !isResolved &&
+    (reviewHref ? (
+      <a class="data-required-link" href={reviewHref}>
+        <strong class="data-required" data-issue-id={safeIssueId}>
+          {markerText}
+        </strong>
+      </a>
+    ) : (
+      <strong class="data-required" data-issue-id={safeIssueId}>
+        {markerText}
+      </strong>
+    ))
+}

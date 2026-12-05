@@ -1,0 +1,63 @@
+---
+/**
+ * ST-013 (Agent P) — safe contact state + directions requirement.
+ *
+ * Contacts: renders the candidate's `contacts` spec field only. Every
+ * candidate record carries it as `withheld` (DATA-FACILITIES-<slug>-
+ * CONTACTS), so this renders the bold-red withheld marker and nothing
+ * else — no values, no names, no clickable tel:/mailto: actions.
+ *
+ * Directions: renders the candidate's `directions` spec field only
+ * (shared DATA-FACILITIES-DIRECTIONS, missing). No map, pin,
+ * coordinates, or invented entrance address is shown or linked.
+ */
+import EvidenceText from "../foundation/EvidenceText.astro";
+import type { FacilityCandidate } from "../../contracts/facility";
+import { CONTACTS_SPEC_KEY, DIRECTIONS_SPEC_KEY } from "./spec-labels";
+
+interface Props {
+  candidate: FacilityCandidate;
+}
+
+const { candidate } = Astro.props as Props;
+
+const contactsField = candidate.specs[CONTACTS_SPEC_KEY];
+const directionsField = candidate.specs[DIRECTIONS_SPEC_KEY];
+---
+
+<section aria-labelledby="contact-directions" class="locations-section">
+  <h2 id="contact-directions">Contact and directions</h2>
+  <div class="locations-contact-grid">
+    <div class="module">
+      <h3>Contacts</h3>
+      <p>No contact details are shown for this candidate in this preview.</p>
+      {contactsField && <EvidenceText field={contactsField} />}
+    </div>
+    <div class="module">
+      <h3>Directions</h3>
+      <p>
+        No map, pin, coordinates, or directions destination is provided for
+        this candidate in this preview.
+      </p>
+      {directionsField && <EvidenceText field={directionsField} />}
+    </div>
+  </div>
+</section>
+
+<style>
+  .locations-contact-grid {
+    display: grid;
+    gap: var(--space-5);
+    min-width: 0;
+  }
+
+  @media (min-width: 48rem) {
+    .locations-contact-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .locations-contact-grid h3 {
+    margin-top: 0;
+  }
+</style>

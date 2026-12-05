@@ -1,0 +1,344 @@
+---
+/**
+ * ST-003 (Agent U) — PreviewLayout({ routeId, title, description? }).
+ *
+ * Contract v1 prop shape: PreviewLayoutProps
+ * (site/src/contracts/components.ts). This layout owns, on every page:
+ * - <meta name="robots" content={PREVIEW_ROBOTS_CONTENT}> (plus charset
+ *   and responsive viewport) — and deliberately NO production canonical,
+ *   sitemap link, JSON-LD, analytics, or remote font/resource requests.
+ *   Both strings come from lib/metadata.ts (ST-021 single source of
+ *   truth; this layout no longer hardcodes them).
+ * - The persistent preview banner (PREVIEW_BANNER_TEXT from lib/metadata).
+ * - A skip link to the <main id="main-content"> landmark.
+ * - Semantic <header> / <nav> / <main> / <footer> landmarks.
+ * - Header: sourced text wordmark "Sattva" (no invented logo) followed
+ *   by the DATA-GLOBAL-BRAND marker via MissingData, plus primary
+ *   navigation inside a native <details> disclosure labelled "Menu"
+ *   (keyboard-operable, works without JavaScript, :focus-visible styles
+ *   live in the shared stylesheet). No JavaScript is emitted or needed.
+ * - Breadcrumbs derived from the manifest path of `routeId`
+ *   (Home › … › current page). Rendered only when there is a parent
+ *   (never on home). Parent crumbs link only when that parent route is
+ *   enabled for the shell; otherwise they render as plain text, so a
+ *   breadcrumb can never point at a dead route. The 404 page gets
+ *   Home › Page not found.
+ * - Footer: text wordmark, the same enabled-only nav links, and
+ *   Contact / Address / Social profiles / Company name sections whose
+ *   values are MissingData markers. ST-005 (Agent G, landed in Wave 1
+ *   in parallel) split the stories §4 DATA-GLOBAL-* parent groups into
+ *   field-level child issues, so the shell references the specific
+ *   child covering each footer slot:
+ *     Contact        -> DATA-GLOBAL-CONTACT-PRIMARY-PHONE (conflicting)
+ *     Address        -> DATA-GLOBAL-ADDRESS-HQ-WORDING (conflicting)
+ *     Social profiles-> DATA-GLOBAL-SOCIALS-HEADER-PROFILES
+ *                       (needs-confirmation; the footer-placeholder
+ *                       child is an exclusion disposition in ST-005,
+ *                       deliberately NOT rendered as a marker here)
+ *     Company name   -> DATA-GLOBAL-IDENTITY-LEGAL-ENTITY
+ *                       (needs-confirmation)
+ *   Because MissingData fails visible with an "unresolved issue"
+ *   marker for any ID missing from the registry, these references stay
+ *   safe (never silently dropped) if G renames a child later.
+ *   No phone numbers, emails, addresses, or placeholder social links
+ *   from the source audit are copied into the shell — those values are
+ *   unresolved business data owned by Agent G (ST-005). The source
+ *   footer copyright/developer line is likewise not reproduced: entity
+ *   name and date are unverified (DATA-GLOBAL-IDENTITY-LEGAL-ENTITY;
+ *   ST-005 excludes the dated line as a current fact).
+ *
+ * Navigation follows the Option C peer contracts (EXPERIENCE.md
+ * Information Architecture): primary nav = Home, Logistics, Locations,
+ * About, Allied, Tariffs, Contact; secondary (footer) nav = Tracking,
+ * Review, "Enquiry demo — local only". These are interface labels
+ * (EXPERIENCE owns behaviour), not business facts; they supersede the
+ * source site's literal nav wording ("About Us", "Logistics Services",
+ * "Request A Quote") for the preview shell. Links render ONLY for
+ * routes enabled by the F-owned manifest stage AND implemented as page
+ * files (see ../components/foundation/route-availability.ts; full
+ * preview activated 2026-12-05 — all 31 routes). Sub-navigation items
+ * (Philosophy, Founder, …) belong to their hub pages (Agents C/S/A/P),
+ * not to this shell.
+ * Option C surfaces: white masthead (canvas), charcoal footer
+ * (.site-footer.surface-header, white links/markers backed white).
+ *
+ * All internal URLs go through sitePath() (lib/base-path.ts); the
+ * stylesheet is the only imported asset. `title` is rendered verbatim
+ * as the document <title> — callers pass the full title text.
+ *
+ * Import for other agents:
+ *   import PreviewLayout from "../layouts/PreviewLayout.astro";
+ *   (adjust the relative prefix to your file's location)
+ *   <PreviewLayout routeId="home" title="…" description="…">…</PreviewLayout>
+ */
+import type { PreviewLayoutProps } from "../contracts/components";
+import { getRouteById, getRouteByPath } from "../config/routes";
+import { sitePath } from "../lib/base-path";
+import {
+  PREVIEW_BANNER_TEXT,
+  PREVIEW_ROBOTS_CONTENT,
+  validatePageMetadata,
+} from "../lib/metadata";
+import { assertNoValidationErrors } from "../lib/validation";
+import "../styles/global.css";
+import MissingData from "../components/foundation/MissingData.astro";
+import {
+  getPreviewEnabledRoutes,
+  isPreviewRouteEnabled,
+} from "../components/foundation/route-availability";
+
+type Props = PreviewLayoutProps;
+
+const { routeId, title, description } = Astro.props as Props;
+
+// ST-021 U-2 build-time guard: unknown routeIds / placeholder or
+// over-length titles / non-preview descriptions fail the build instead
+// of degrading silently. Props and emitted HTML are unchanged.
+assertNoValidationErrors(
+  validatePageMetadata({ routeId, title, description }),
+  "page metadata validation",
+);
+
+const route = getRouteById(routeId);
+const homeHref = sitePath("/");
+
+// --- navigation: EXPERIENCE.md IA labels, enabled routes only ----------
+const NAV_PRIMARY_ITEMS: readonly { routeId: string; label: string }[] = [
+  { routeId: "home", label: "Home" },
+  { routeId: "logistics", label: "Logistics" },
+  { routeId: "locations", label: "Locations" },
+  { routeId: "about", label: "About" },
+  { routeId: "allied", label: "Allied" },
+  { routeId: "tariffs", label: "Tariffs" },
+  { routeId: "contact", label: "Contact" },
+];
+
+const NAV_SECONDARY_ITEMS: readonly { routeId: string; label: string }[] = [
+  { routeId: "tracking", label: "Tracking" },
+  { routeId: "review", label: "Review" },
+  { routeId: "request-quote", label: "Enquiry demo — local only" },
+];
+
+const enabledRoutesById = new Map(
+  getPreviewEnabledRoutes().map((enabled) => [enabled.routeId, enabled]),
+);
+
+function enabledNavItems(
+  definitions: readonly { routeId: string; label: string }[],
+) {
+  return definitions.flatMap((item) => {
+    const enabled = enabledRoutesById.get(item.routeId);
+    return enabled
+      ? [{ label: item.label, href: sitePath(enabled.path), routeId: item.routeId }]
+      : [];
+  });
+}
+
+const navItems = enabledNavItems(NAV_PRIMARY_ITEMS);
+const secondaryNavItems = enabledNavItems(NAV_SECONDARY_ITEMS);
+
+// --- breadcrumbs (derived from the manifest path; see header note) -----
+interface Crumb {
+  label: string;
+  href?: string;
+  current: boolean;
+}
+
+function buildBreadcrumbs(): Crumb[] {
+  if (routeId === "home") return [];
+  const currentLabel = route?.title ?? title;
+  if (routeId === "not-found") {
+    return [
+      { label: "Home", href: homeHref, current: false },
+      { label: currentLabel, current: true },
+    ];
+  }
+  if (!route) return [{ label: currentLabel, current: true }];
+
+  const segments = route.path.split("/").filter((part) => part.length > 0);
+  if (segments.length === 0) return [];
+
+  const crumbs: Crumb[] = [{ label: "Home", href: homeHref, current: false }];
+  segments.forEach((segment, index) => {
+    const cumulativePath = `/${segments.slice(0, index + 1).join("/")}/`;
+    const manifestRoute = getRouteByPath(cumulativePath);
+    const isLast = index === segments.length - 1;
+    if (isLast) {
+      crumbs.push({ label: manifestRoute?.title ?? currentLabel, current: true });
+    } else if (manifestRoute && isPreviewRouteEnabled(manifestRoute.routeId)) {
+      crumbs.push({
+        label: manifestRoute.title,
+        href: sitePath(cumulativePath),
+        current: false,
+      });
+    } else {
+      // Parent page not enabled/implemented: show the hierarchy as
+      // plain text instead of linking a dead route.
+      crumbs.push({ label: manifestRoute?.title ?? segment, current: false });
+    }
+  });
+  return crumbs;
+}
+
+const breadcrumbs = buildBreadcrumbs();
+const showBreadcrumbs = breadcrumbs.length > 1;
+
+const metaDescription =
+  typeof description === "string" && description.trim() !== ""
+    ? description
+    : undefined;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content={PREVIEW_ROBOTS_CONTENT} />
+    {metaDescription && <meta name="description" content={metaDescription} />}
+    <title>{title}</title>
+  </head>
+  <body>
+    <a class="skip-link" href={sitePath("#main-content")}>
+      Skip to main content
+    </a>
+
+    <p class="preview-banner" role="note">
+      {PREVIEW_BANNER_TEXT}
+    </p>
+
+    <header class="site-header">
+      <div class="shell-container site-header__inner">
+        <div class="site-header__brand">
+          <a class="site-wordmark" href={homeHref}>Sattva</a>
+          <MissingData issueId="DATA-GLOBAL-BRAND" />
+        </div>
+
+        <details class="site-nav-details">
+          <summary class="site-nav-summary">Menu</summary>
+          <nav class="site-nav" aria-label="Primary">
+            <ul class="site-nav__list">
+              {
+                navItems.map((item) => (
+                  <li>
+                    <a
+                      class="site-nav__link"
+                      href={item.href}
+                      aria-current={item.routeId === routeId ? "page" : undefined}
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </nav>
+        </details>
+      </div>
+    </header>
+
+    {
+      showBreadcrumbs && (
+        <div class="shell-container">
+          <nav class="breadcrumbs" aria-label="Breadcrumb">
+            <ol class="breadcrumbs__list">
+              {breadcrumbs.map((crumb) => (
+                <li class="breadcrumbs__item">
+                  {crumb.current ? (
+                    <span class="breadcrumbs__current" aria-current="page">
+                      {crumb.label}
+                    </span>
+                  ) : crumb.href ? (
+                    <a href={crumb.href}>{crumb.label}</a>
+                  ) : (
+                    <span>{crumb.label}</span>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </div>
+      )
+    }
+
+    <main id="main-content" class="site-main" tabindex="-1">
+      <div class="shell-container">
+        <slot />
+      </div>
+    </main>
+
+    <footer class="site-footer surface-header">
+      <div class="shell-container site-footer__inner">
+        <a class="site-footer__wordmark" href={homeHref}>Sattva</a>
+
+        {
+          (navItems.length > 0 || secondaryNavItems.length > 0) && (
+            <nav aria-label="Footer">
+              {navItems.length > 0 && (
+                <ul class="site-nav__list site-nav__list--footer">
+                  {navItems.map((item) => (
+                    <li>
+                      <a
+                        class="site-nav__link"
+                        href={item.href}
+                        aria-current={item.routeId === routeId ? "page" : undefined}
+                      >
+                        {item.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {secondaryNavItems.length > 0 && (
+                <ul class="site-nav__list site-nav__list--footer">
+                  {secondaryNavItems.map((item) => (
+                    <li>
+                      <a
+                        class="site-nav__link"
+                        href={item.href}
+                        aria-current={item.routeId === routeId ? "page" : undefined}
+                      >
+                        {item.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </nav>
+          )
+        }
+
+        <div class="site-footer__grid">
+          <div class="site-footer__section">
+            <h2 class="site-footer__heading">Contact</h2>
+            <p>
+              <MissingData issueId="DATA-GLOBAL-CONTACT-PRIMARY-PHONE" />
+            </p>
+          </div>
+          <div class="site-footer__section">
+            <h2 class="site-footer__heading">Address</h2>
+            <p>
+              <MissingData issueId="DATA-GLOBAL-ADDRESS-HQ-WORDING" />
+            </p>
+          </div>
+          <div class="site-footer__section">
+            <h2 class="site-footer__heading">Social profiles</h2>
+            <p>
+              <MissingData issueId="DATA-GLOBAL-SOCIALS-HEADER-PROFILES" />
+            </p>
+          </div>
+          <div class="site-footer__section">
+            <h2 class="site-footer__heading">Company name</h2>
+            <p>
+              <MissingData issueId="DATA-GLOBAL-IDENTITY-LEGAL-ENTITY" />
+            </p>
+          </div>
+        </div>
+
+        <p class="site-footer__note">
+          {PREVIEW_BANNER_TEXT}
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

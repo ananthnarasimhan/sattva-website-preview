@@ -1,0 +1,152 @@
+---
+/**
+ * ST-003 (Agent U) — ResponsiveAsset({ assetId, decorative? }).
+ *
+ * Contract v1 prop shape: ResponsiveAssetProps
+ * { assetId: string; decorative?: boolean }
+ * (site/src/contracts/components.ts); records are AssetRecord
+ * (site/src/contracts/asset.ts), owned by Agent M (ST-010).
+ *
+ * Registry lookup (ST-021 U-1 adoption): the frozen F-owned asset
+ * loader in lib/registry.ts — getAssetById() over the M-owned
+ * site/src/content/assets/*.ts modules (AssetRecord-shape-filtered;
+ * sibling issues.ts contributes no false assets). Duplicate asset IDs
+ * now throw at build time via createAssetRegistry (deliberate delta
+ * from the former local first-wins glob); M's current inventory has
+ * none. Records are AssetRecord (site/src/contracts/asset.ts).
+ *
+ * Rendering rules (approved local assets only; no remote requests ever):
+ * - Record status "available" + allowed display kind (image / logo /
+ *   video-poster) + a LOCAL localPath (no scheme, no protocol-relative,
+ *   never isExternalUrl) -> <img src={assetPath(localPath)}> with the
+ *   record's width/height when present. Alt text:
+ *     sourced alt field      -> its value as alt;
+ *     decorative (prop or record) -> alt="" (intentional omission);
+ *     unresolved/missing alt on an informative image -> no <img>;
+ *        a MissingData marker for the alt/record issue instead.
+ * - Missing record, non-available status (missing /
+ *   needs-confirmation / withheld), remote/external localPath, or a
+ *   non-displayable kind (document/other): a substantial WHITE gap
+ *   panel (.asset-gap-panel, DESIGN.md ResponsiveAsset) containing
+ *     record carries issueId -> <MissingData issueId={record.issueId}>;
+ *     otherwise -> bold-red <strong class="data-required"
+ *        data-asset-id={assetId}>DATA REQUIRED — unresolved asset
+ *        {assetId}</strong> (data-asset-id, deliberately NOT
+ *        data-issue-id: an assetId is not an issue ID, and Q's
+ *        coverage checks compare data-issue-id against the registry).
+ *   Available images render inside the square-edged .responsive-asset
+ *   frame (divider border, canvas ground, DESIGN rounded.none).
+ * - Decorative omission: only an explicit decorative={true} PROP from
+ *   the caller may omit an unavailable asset entirely (renders
+ *   nothing). Without it, unavailable assets always fail visible.
+ *
+ * Import for other agents:
+ *   import ResponsiveAsset from "../components/media/ResponsiveAsset.astro";
+ *   (adjust the relative prefix to your file's location)
+ */
+import type { ResponsiveAssetProps } from "../../contracts/components";
+import { assetPath, isExternalUrl } from "../../lib/base-path";
+import { getAssetById } from "../../lib/registry";
+import MissingData from "../foundation/MissingData.astro";
+
+type Props = ResponsiveAssetProps;
+
+const { assetId, decorative } = Astro.props as Props;
+const safeAssetId = typeof assetId === "string" ? assetId.trim() : "";
+
+const record = safeAssetId ? getAssetById(safeAssetId) : undefined;
+
+// --- decision ------------------------------------------------------------
+type RenderMode = "omit" | "image" | "missingData" | "assetMarker";
+let mode: RenderMode;
+let markerText = `DATA REQUIRED — unresolved asset ${safeAssetId || "(no asset ID supplied)"}`;
+let markerIssueId: string | undefined;
+let imgSrc: string | undefined;
+let imgAlt = "";
+let imgWidth: number | undefined;
+let imgHeight: number | undefined;
+
+function isLocalAssetPath(raw: string | undefined): raw is string {
+  if (typeof raw !== "string") return false;
+  const trimmed = raw.trim();
+  if (trimmed === "") return false;
+  if (isExternalUrl(trimmed)) return false;
+  // Any other scheme (data:, blob:, javascript:, …) is not a local file.
+  if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed)) return false;
+  return true;
+}
+
+const DISPLAYABLE_KINDS: readonly string[] = ["image", "logo", "video-poster"];
+
+if (decorative === true && (!record || record.status !== "available")) {
+  // Caller explicitly asserts an intentional decorative omission.
+  mode = "omit";
+} else if (
+  record &&
+  record.status === "available" &&
+  isLocalAssetPath(record.localPath) &&
+  DISPLAYABLE_KINDS.includes(record.kind)
+) {
+  const effectiveDecorative = decorative === true || record.decorative === true;
+  if (effectiveDecorative) {
+    mode = "image";
+    imgAlt = "";
+  } else if (record.alt && record.alt.status === "sourced" && record.alt.value.trim() !== "") {
+    mode = "image";
+    imgAlt = record.alt.value;
+  } else if (record.alt && record.alt.status !== "sourced") {
+    // Informative image whose alt text itself is unresolved: show the
+    // alt issue marker at this point of use instead of a broken <img>.
+    mode = "missingData";
+    markerIssueId = record.alt.issueId;
+  } else {
+    mode = record.issueId ? "missingData" : "assetMarker";
+    markerIssueId = record.issueId;
+    markerText = `DATA REQUIRED — missing alt text for asset ${record.id}`;
+  }
+  if (mode === "image") {
+    imgSrc = assetPath(record.localPath);
+    if (typeof record.width === "number" && record.width > 0) {
+      imgWidth = record.width;
+    }
+    if (typeof record.height === "number" && record.height > 0) {
+      imgHeight = record.height;
+    }
+  }
+} else if (record && record.issueId) {
+  mode = "missingData";
+  markerIssueId = record.issueId;
+} else if (record && record.status === "available") {
+  // Available but unusable here: remote path or non-displayable kind.
+  mode = "assetMarker";
+  markerText = DISPLAYABLE_KINDS.includes(record.kind)
+    ? `DATA REQUIRED — asset ${record.id} has no authorised local file`
+    : `DATA REQUIRED — asset ${record.id} is not a displayable image`;
+} else {
+  mode = "assetMarker";
+}
+---
+
+{
+  mode === "omit" ? null : mode === "image" && imgSrc ? (
+    <img
+      class="responsive-asset"
+      src={imgSrc}
+      alt={imgAlt}
+      width={imgWidth}
+      height={imgHeight}
+      loading="lazy"
+      decoding="async"
+    />
+  ) : mode === "missingData" && markerIssueId ? (
+    <span class="asset-gap-panel">
+      <MissingData issueId={markerIssueId} />
+    </span>
+  ) : (
+    <span class="asset-gap-panel">
+      <strong class="data-required" data-asset-id={safeAssetId}>
+        {markerText}
+      </strong>
+    </span>
+  )
+}

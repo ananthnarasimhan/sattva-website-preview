@@ -1,0 +1,149 @@
+---
+/**
+ * ST-011 (Agent H) — Home statistics band (SpecificationRows
+ * pattern) + clients / customer-proof exclusions.
+ *
+ * No counter, number, or derived total is shown as fact:
+ * - Locations: ST-007 LOCATION_COUNT_CLAIM via EvidenceText
+ *   (conflicting -> DATA-HOME-STATS-LOCATION-COUNT marker). The
+ *   preview candidate inventory is never presented as a count of
+ *   current terminals.
+ * - Storage space: DATA-FACILITIES-4PL-WAREHOUSING-FIGURE marker
+ *   (registered ST-007 issue for the approved warehousing figure).
+ * - Clients / Awards counts: DELIBERATELY EXCLUDED (parent group
+ *   DATA-HOME-STATS in stories §4; no registered field-level child
+ *   for these two counts in the current registry — see ST-011
+ *   ledger / integration note for R/F). Stated visibly in the row.
+ * - Client logos: DATA-ASSETS-PERMISSION-CLIENT-LOGOS marker; no
+ *   logo wall is rendered and no client identity is guessed.
+ * - Testimonials: DELIBERATELY EXCLUDED. Placeholder testimonial
+ *   material from the captured page is not reproduced in any form;
+ *   no testimonial is shown without genuine permissioned proof
+ *   (parent group DATA-PROOF-TESTIMONIALS in stories §4).
+ */
+import { LOCATION_COUNT_CLAIM } from "../../content/facilities/candidates";
+import EvidenceText from "../foundation/EvidenceText.astro";
+import MissingData from "../foundation/MissingData.astro";
+---
+
+<section class="home-stats" aria-labelledby="home-stats-title">
+  <h2 id="home-stats-title">Statistics</h2>
+  <p class="home-stats-framing">
+    Captured Home statistics are not shown as current figures in
+    this preview. Each row below is either a point-of-use marker or
+    a stated exclusion. No counters are animated, and no total is
+    derived from the number of preview records on this site.
+  </p>
+  <dl class="spec-rows">
+    <div>
+      <dt>Locations</dt>
+      <dd>
+        <EvidenceText field={LOCATION_COUNT_CLAIM} />
+      </dd>
+    </div>
+    <div>
+      <dt>Storage space</dt>
+      <dd>
+        <MissingData issueId="DATA-FACILITIES-4PL-WAREHOUSING-FIGURE" />
+      </dd>
+    </div>
+    <div>
+      <dt>Clients</dt>
+      <dd>
+        Deliberately excluded — no dated, defined client count is
+        published in this preview pending confirmation.
+      </dd>
+    </div>
+    <div>
+      <dt>Awards</dt>
+      <dd>
+        Deliberately excluded — no award count is published in this
+        preview pending confirmation (see the About awards coverage
+        in the review register).
+      </dd>
+    </div>
+  </dl>
+</section>
+
+<section class="home-proof" aria-labelledby="home-proof-title">
+  <h2 id="home-proof-title">Clients and customer proof</h2>
+  <p class="home-proof-framing">
+    No client-logo wall and no customer testimonial is shown in
+    this preview.
+  </p>
+  <div class="home-proof-grid">
+    <div class="home-proof-item">
+      <p class="home-proof-item-title">Client logos</p>
+      <p>
+        <MissingData issueId="DATA-ASSETS-PERMISSION-CLIENT-LOGOS" />
+      </p>
+      <p>
+        No logo is displayed until publication permission and a
+        confirmed client identity are supplied for an authorised
+        local copy.
+      </p>
+    </div>
+    <div class="home-proof-item">
+      <p class="home-proof-item-title">Customer testimonials</p>
+      <p>
+        Deliberately excluded — placeholder testimonial material
+        from the captured page is not reproduced, and no customer
+        testimonial is shown without genuine permissioned proof.
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .home-stats,
+  .home-proof {
+    margin-top: var(--space-8);
+    min-width: 0;
+  }
+
+  @media (min-width: 64rem) {
+    .home-stats,
+    .home-proof {
+      margin-top: var(--space-9);
+    }
+  }
+
+  .home-stats-framing,
+  .home-proof-framing {
+    margin: var(--space-4) 0 var(--space-6);
+    max-width: var(--reading-max);
+    color: var(--color-supporting-ink);
+  }
+
+  .home-proof-grid {
+    display: grid;
+    gap: var(--space-5);
+    min-width: 0;
+  }
+
+  @media (min-width: 48rem) {
+    .home-proof-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .home-proof-item {
+    background-color: var(--color-canvas);
+    border: 1px solid var(--color-divider);
+    padding: var(--space-5);
+    min-width: 0;
+  }
+
+  .home-proof-item-title {
+    margin: 0 0 var(--space-3);
+    font-weight: 700;
+  }
+
+  .home-proof-item p {
+    margin: 0 0 var(--space-3);
+  }
+
+  .home-proof-item p:last-child {
+    margin-bottom: 0;
+  }
+</style>

@@ -1,0 +1,75 @@
+---
+/**
+ * ST-014 (Agent C) — /about/ index (routeId "about").
+ * Content-backed index of the five About sub-pages from ST-006
+ * records. Link descriptions are preview-interface text describing
+ * what each page shows and where its markers sit; no company
+ * history or claim is invented on the index.
+ */
+import PreviewLayout from "../../layouts/PreviewLayout.astro";
+import { getRouteById } from "../../config/routes";
+import { sitePath } from "../../lib/base-path";
+
+const CARDS = [
+  {
+    routeId: "about-philosophy",
+    description:
+      "Captured source philosophy prose, with the section photograph shown as a review gap where rights are unconfirmed.",
+  },
+  {
+    routeId: "about-founder",
+    description:
+      "Captured source text about the founder, with current role, held positions and portrait shown as review markers where confirmation is needed.",
+  },
+  {
+    routeId: "about-management",
+    description:
+      "Captured source management listings by group. A person who appears in more than one group shares one record on this page.",
+  },
+  {
+    routeId: "about-awards",
+    description:
+      "Historical awards as listed in the captured source. Years, issuers and recipients need confirmation, and photographs are not paired with award records.",
+  },
+  {
+    routeId: "about-corporate-office",
+    description:
+      "Corporate Office overview from the captured source, with leadership titles and direct contact details shown as review markers.",
+  },
+] as const;
+
+const cards = CARDS.flatMap((card) => {
+  const route = getRouteById(card.routeId);
+  return route
+    ? [{ routeId: card.routeId, title: route.title, href: sitePath(route.path), description: card.description }]
+    : [];
+});
+---
+
+<PreviewLayout
+  routeId="about"
+  title="About — Sattva website preview"
+  description="About pages built from captured source company material, with visible markers where details need confirmation before use."
+>
+  <div class="page-intro">
+    <h1>About</h1>
+    <p class="lead">
+      Company pages built from captured source material. Where a
+      detail needs owner confirmation before use, this preview shows
+      a bold-red marker at that point instead of a value.
+    </p>
+  </div>
+
+  <ul class="record-index">
+    {
+      cards.map((card) => (
+        <li class="record-index__item">
+          <h2>
+            <a href={card.href}>{card.title}</a>
+          </h2>
+          <p>{card.description}</p>
+        </li>
+      ))
+    }
+  </ul>
+</PreviewLayout>

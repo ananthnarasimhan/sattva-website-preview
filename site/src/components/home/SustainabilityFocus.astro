@@ -1,0 +1,189 @@
+---
+/**
+ * ST-011 (Agent H) — sustainability + Our Focus captured Home
+ * sections (Option C NarrativeSections pattern).
+ *
+ * The descriptive sustainability sentences and the focus intro
+ * sentence below are captured Home wording rendered via
+ * EvidenceText as snapshot-preview text, framed as captured copy.
+ * Quantitative / current-capability wording from those captured
+ * sections (solar-power quantity, facility-wide green-technology
+ * sentence, tracing-platform and safety-feature wording) is
+ * DELIBERATELY EXCLUDED from this preview: no number or capability
+ * is shown as fact, and the exclusion is stated visibly beside the
+ * sections (see ST-011 ledger — no registered field-level issue
+ * covers those quantities in the current registry). Focus item
+ * headings are captured section labels only. The focus background
+ * image is deliberately not slotted (no informative subject is
+ * asserted for it in the capture; see ST-011 ledger).
+ */
+import type { EvidenceField } from "../../contracts/evidence-field";
+import EvidenceText from "../foundation/EvidenceText.astro";
+import ResponsiveAsset from "../media/ResponsiveAsset.astro";
+
+const DOC = "sattva-website-content.md";
+
+const SUSTAINABILITY_TEXT: EvidenceField<string> = {
+  status: "sourced",
+  value:
+    "Our approach to sustainability starts with running a responsible business. We work to deliver the quality our customers expect while creating an environment-friendly workplace.",
+  sourceRefs: [{ document: DOC, section: "§1 Home — Sustainability" }],
+  publication: "snapshot-preview",
+};
+
+const FOCUS_INTRO_TEXT: EvidenceField<string> = {
+  status: "sourced",
+  value:
+    "Innovation stands at the forefront of our business. We put our efforts and investments on four key technological areas.",
+  sourceRefs: [{ document: DOC, section: "§1 Home — Our Focus (intro)" }],
+  publication: "snapshot-preview",
+};
+
+/** Captured Our Focus item labels only (descriptions deliberately excluded). */
+const FOCUS_ITEMS = [
+  "Sustainability",
+  "Safety & Security",
+  "Digital Freight Management",
+  "Data Management",
+] as const;
+---
+
+<section class="home-narrative" aria-labelledby="home-sustainability-title">
+  <h2 id="home-sustainability-title">Sustainability</h2>
+  <p class="home-narrative-framing">
+    Captured Home sustainability wording (snapshot). The captured
+    section&rsquo;s facility-wide green-technology sentence is
+    deliberately excluded pending confirmation — no facility-wide
+    capability is asserted here.
+  </p>
+  <div class="home-narrative-grid">
+    <div class="home-narrative-text">
+      <p>
+        <EvidenceText field={SUSTAINABILITY_TEXT} />
+      </p>
+    </div>
+    <div class="home-narrative-media">
+      <p class="home-media-label">Sustainability image slot</p>
+      <ResponsiveAsset assetId="asset-sustainability-01" />
+      <p class="text-small home-media-caption">
+        No image is shown until an authorised local copy with a
+        confirmed subject and reuse rights is supplied.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="home-narrative" aria-labelledby="home-focus-title">
+  <h2 id="home-focus-title">Our focus</h2>
+  <p class="home-narrative-framing">
+    <EvidenceText field={FOCUS_INTRO_TEXT} />
+  </p>
+  <ul class="home-focus-list">
+    {
+      FOCUS_ITEMS.map((item) => (
+        <li class="home-focus-item">
+          <p class="home-focus-item-title">{item}</p>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="home-exclusion-note">
+    Deliberately excluded in this preview: the captured focus
+    descriptions that state quantities or current capabilities
+    (including any solar-power quantity, container-tracing platform
+    wording, and facility safety/security feature wording) are not
+    shown as facts pending confirmation. The headings above are
+    captured section labels only.
+  </p>
+</section>
+
+<style>
+  .home-narrative {
+    margin-top: var(--space-8);
+    min-width: 0;
+  }
+
+  @media (min-width: 64rem) {
+    .home-narrative {
+      margin-top: var(--space-9);
+    }
+  }
+
+  .home-narrative-framing {
+    margin: var(--space-4) 0 var(--space-6);
+    max-width: var(--reading-max);
+    color: var(--color-supporting-ink);
+  }
+
+  .home-narrative-grid {
+    display: grid;
+    gap: var(--space-6);
+    min-width: 0;
+  }
+
+  @media (min-width: 64rem) {
+    .home-narrative-grid {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    }
+  }
+
+  .home-narrative-text {
+    max-width: var(--reading-max);
+    min-width: 0;
+  }
+
+  .home-narrative-text p {
+    margin: 0;
+  }
+
+  .home-narrative-media {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+    min-width: 0;
+  }
+
+  .home-media-label {
+    margin: 0;
+    font-weight: 700;
+  }
+
+  .home-media-caption {
+    margin: 0;
+    color: var(--color-supporting-ink);
+  }
+
+  .home-focus-list {
+    display: grid;
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 48rem) {
+    .home-focus-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .home-focus-item {
+    background-color: var(--color-panel);
+    border: 1px solid var(--color-divider);
+    padding: var(--space-5);
+    min-width: 0;
+  }
+
+  .home-focus-item-title {
+    margin: 0;
+    font-weight: 700;
+  }
+
+  .home-exclusion-note {
+    margin: var(--space-6) 0 0;
+    padding: var(--space-4) var(--space-5);
+    border-left: 3px solid var(--color-supporting-ink);
+    background-color: var(--color-panel);
+    max-width: var(--reading-max);
+  }
+</style>

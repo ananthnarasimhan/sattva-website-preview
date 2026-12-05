@@ -1,0 +1,200 @@
+---
+/**
+ * ST-014 (Agent C) — one listed person from a ST-006 PersonRecord.
+ *
+ * Variants:
+ * - "full": name heading, optional ResponsiveAsset portrait slot
+ *   (M-registered asset ID supplied by the page), then spec rows for
+ *   every person field — role, biography, and each optional detail
+ *   (credentials, experience history, institutions, memberships,
+ *   age, residency history) — plus the portrait field row. Sourced
+ *   biography paragraphs render as paragraphs; every unresolved field
+ *   delegates to EvidenceText→MissingData so its marker sits exactly
+ *   at the field position. No values are invented or re-added here.
+ * - "reference": person already shown in full earlier on the same
+ *   page (shared record). Renders name + a link back to the full
+ *   listing instead of duplicating biography/markers (ST-006 dedup;
+ *   e.g. Padmanabhan logistics→agro, Narasimhan logistics→IT).
+ *
+ * Optional ST-006 fields are rendered only when present in the
+ * record; labels are interface microcopy naming the marker category.
+ */
+import type { PersonRecord } from "../../content/company/company";
+import EvidenceText from "../foundation/EvidenceText.astro";
+import ResponsiveAsset from "../media/ResponsiveAsset.astro";
+
+interface Props {
+  person: PersonRecord;
+  variant?: "full" | "reference";
+  /** Label of the group where the full listing appears (reference only). */
+  firstGroupLabel?: string;
+  /** M-registered asset ID for a portrait slot, when one exists. */
+  portraitAssetId?: string;
+  headingLevel?: "h2" | "h3";
+}
+
+const {
+  person,
+  variant = "full",
+  firstGroupLabel,
+  portraitAssetId,
+  headingLevel = "h3",
+} = Astro.props as Props;
+
+const biographyParagraphs =
+  person.biography.status === "sourced" ? person.biography.value : null;
+---
+
+{
+  variant === "reference" ? (
+    <section class="person-section person-section--reference">
+      {headingLevel === "h2" ? (
+        <h2>
+          <EvidenceText field={person.displayName} />
+        </h2>
+      ) : (
+        <h3>
+          <EvidenceText field={person.displayName} />
+        </h3>
+      )}
+      <div class="module module--panel reference-note">
+        <p>
+          Same person record as listed
+          {firstGroupLabel ? (
+            <>
+              {" "}
+              under <strong>{firstGroupLabel}</strong> above
+            </>
+          ) : (
+            " above"
+          )}
+          . Details and review markers are shown once, in that full
+          listing, so this page does not carry divergent copies.
+        </p>
+        <p>
+          <a href={`#person-${person.id}`}>Go to the full listing</a>
+        </p>
+      </div>
+    </section>
+  ) : (
+    <section class="person-section" id={`person-${person.id}`} tabindex="-1">
+      {headingLevel === "h2" ? (
+        <h2>
+          <EvidenceText field={person.displayName} />
+        </h2>
+      ) : (
+        <h3>
+          <EvidenceText field={person.displayName} />
+        </h3>
+      )}
+
+      {portraitAssetId && (
+        <div class="person-portrait">
+          <ResponsiveAsset assetId={portraitAssetId} />
+          <p class="text-small">
+            Portrait photograph position from the captured source
+            page. Identity and publication rights are unconfirmed —
+            see the portrait marker below.
+          </p>
+        </div>
+      )}
+
+      <dl class="spec-rows">
+        <div>
+          <dt>Current role or title</dt>
+          <dd>
+            <EvidenceText field={person.role} />
+          </dd>
+        </div>
+        <div>
+          <dt>Biography</dt>
+          <dd>
+            {biographyParagraphs ? (
+              biographyParagraphs.map((paragraph) => <p>{paragraph}</p>)
+            ) : (
+              <EvidenceText field={person.biography} />
+            )}
+          </dd>
+        </div>
+        {person.credentials && (
+          <div>
+            <dt>Qualifications and credentials</dt>
+            <dd>
+              <EvidenceText field={person.credentials} />
+            </dd>
+          </div>
+        )}
+        {person.experienceHistory && (
+          <div>
+            <dt>Experience history</dt>
+            <dd>
+              <EvidenceText field={person.experienceHistory} />
+            </dd>
+          </div>
+        )}
+        {person.institutions && (
+          <div>
+            <dt>Institutions, employers and legal names</dt>
+            <dd>
+              <EvidenceText field={person.institutions} />
+            </dd>
+          </div>
+        )}
+        {person.memberships && (
+          <div>
+            <dt>Memberships and external positions</dt>
+            <dd>
+              <EvidenceText field={person.memberships} />
+            </dd>
+          </div>
+        )}
+        {person.age && (
+          <div>
+            <dt>Age</dt>
+            <dd>
+              <EvidenceText field={person.age} />
+            </dd>
+          </div>
+        )}
+        {person.residencyHistory && (
+          <div>
+            <dt>Residency history</dt>
+            <dd>
+              <EvidenceText field={person.residencyHistory} />
+            </dd>
+          </div>
+        )}
+        <div>
+          <dt>Portrait</dt>
+          <dd>
+            <EvidenceText field={person.portrait} />
+          </dd>
+        </div>
+      </dl>
+    </section>
+  )
+}
+
+<style>
+  .person-section {
+    margin-block: var(--space-6);
+    min-width: 0;
+  }
+
+  .person-portrait {
+    margin-block: var(--space-4);
+    max-width: var(--reading-max);
+  }
+
+  .reference-note {
+    margin-block: var(--space-4);
+  }
+
+  .reference-note p {
+    margin: 0 0 var(--space-3);
+  }
+
+  .reference-note p:last-child {
+    margin-bottom: 0;
+  }
+</style>

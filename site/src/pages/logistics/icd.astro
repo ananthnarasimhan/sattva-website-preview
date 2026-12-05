@@ -1,0 +1,15 @@
+---
+/**
+ * ST-012 (Agent S) — /logistics/icd/ (§8 Inland Container Depots).
+ * Thin route page over the Agent L `logistics-icd` record.
+ */
+import LogisticsServicePage from "../../components/logistics/LogisticsServicePage.astro";
+import { getLogisticsServiceByRouteId } from "../../content/logistics/services";
+
+const service = getLogisticsServiceByRouteId("logistics-icd");
+if (!service) {
+  throw new Error("ST-012: logistics-icd record missing from LOGISTICS_SERVICES");
+}
+---
+
+<LogisticsServicePage service={service} />

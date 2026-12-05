@@ -1,0 +1,59 @@
+---
+/**
+ * ST-013 (Agent P) — SpecificationRows for one facility candidate.
+ *
+ * Renders the candidate's `specs` as a labelled <dl> (U's `.spec-rows`
+ * recipe): each row shows the field's sourced value as plain text, or
+ * the field's bold-red marker via EvidenceText -> MissingData. No row
+ * is ever blank, `0`, `N/A`, or a chosen conflict variant — unresolved
+ * fields carry no public value in the L records (ST-007), and
+ * conflicting variant values never appear here (markers carry issue
+ * IDs only).
+ *
+ * Excluded from these main rows (each rendered once at its own point
+ * of use elsewhere on the detail page):
+ * - contacts / directions -> CandidateContactDirections sections;
+ * - Pondicherry sub-site address specs -> PondicherrySubSites contexts
+ *   (same SITE-* issues, kept separate and unresolved).
+ *
+ * Identity is rendered separately in the candidate status module of
+ * LocationCandidateDetail, not as a spec row.
+ */
+import EvidenceText from "../foundation/EvidenceText.astro";
+import type { FacilityCandidate } from "../../contracts/facility";
+import {
+  CONTACTS_SPEC_KEY,
+  DIRECTIONS_SPEC_KEY,
+  SUBSITE_SPEC_KEYS,
+  specLabel,
+} from "./spec-labels";
+
+interface Props {
+  candidate: FacilityCandidate;
+}
+
+const { candidate } = Astro.props as Props;
+
+const excludedKeys = new Set<string>([
+  CONTACTS_SPEC_KEY,
+  DIRECTIONS_SPEC_KEY,
+  ...SUBSITE_SPEC_KEYS,
+]);
+
+const rows = Object.entries(candidate.specs).filter(
+  ([key]) => !excludedKeys.has(key),
+);
+---
+
+<dl class="spec-rows locations-spec-rows">
+  {
+    rows.map(([key, field]) => (
+      <div>
+        <dt>{specLabel(key)}</dt>
+        <dd>
+          <EvidenceText field={field} />
+        </dd>
+      </div>
+    ))
+  }
+</dl>

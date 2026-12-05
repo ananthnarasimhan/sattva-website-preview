@@ -1,0 +1,162 @@
+---
+/**
+ * ST-016 (Agent T) — TariffRow: one tariff source record (TariffRows pattern,
+ * DESIGN.md / EXPERIENCE.md). Renders a single ST-009 TariffInventoryRecord
+ * with every state kept separate:
+ *  - original source filename (plain sourced identity text)
+ *  - filename date token, labelled "filename token — not a certified
+ *    effective date" (never promoted to a document/effective date)
+ *  - internal document date (EvidenceText; only T12 is sourced)
+ *  - document type (EvidenceText; T07/T10/T11 unresolved)
+ *  - facility classification (T12/T13 only; conflicting)
+ *  - applicability/approval (EvidenceText; unresolved on all 13)
+ *  - local file in this preview (EvidenceText; unresolved on all 13 —
+ *    no download button, no fake file, no href to any local PDF)
+ *  - optional original-source link via EvidenceLink (deliberate action
+ *    only; labelled as leaving the preview; no availability/current-price
+ *    promise; no automatic fetch)
+ * NO rates are rendered anywhere. T12 additionally shows the
+ * DATA-TARIFFS-BENGALURU-IMPORT-DATE-MISMATCH marker beside its sourced
+ * reader-observed internal date.
+ */
+import type { EvidenceField } from "../../contracts/evidence-field";
+import type { TariffDocumentType } from "../../contracts/tariff";
+import type { TariffInventoryRecord } from "../../content/tariffs/tariffs";
+import EvidenceLink from "../foundation/EvidenceLink.astro";
+import EvidenceText from "../foundation/EvidenceText.astro";
+import MissingData from "../foundation/MissingData.astro";
+
+interface Props {
+  record: TariffInventoryRecord;
+  facilityLabel: string;
+}
+
+const { record, facilityLabel } = Astro.props as Props;
+
+const TYPE_LABEL: Record<TariffDocumentType, string> = {
+  "import-export": "Import and export tariff",
+  bond: "Bond tariff",
+  lcl: "LCL tariff",
+  other: "Other tariff",
+  unknown: "Tariff source record",
+};
+
+// Presentation mapping only: sourced enum -> human label, provenance kept.
+const typeDisplayField: EvidenceField<string> =
+  record.documentTypeField.status === "sourced"
+    ? { ...record.documentTypeField, value: TYPE_LABEL[record.documentTypeField.value] }
+    : record.documentTypeField;
+
+const headingType =
+  record.documentTypeField.status === "sourced"
+    ? TYPE_LABEL[record.documentTypeField.value]
+    : "Tariff source record";
+
+// Original-source link field (sourced identity only — not an approved or
+// current link claim; EvidenceLink refuses anything but valid http(s)).
+const sourceLinkField: EvidenceField<string> | undefined = record.sourceUrl
+  ? {
+      status: "sourced",
+      value: record.sourceUrl,
+      sourceRefs: record.sourceRefs,
+      publication: "snapshot-preview",
+    }
+  : undefined;
+
+const isBengaluruImport = record.id === "tariff-bengaluru-import-export";
+---
+
+<article class="module tariff-row" data-tariff-record-id={record.id}>
+  <h3 class="tariff-row__title">{facilityLabel} — {headingType}</h3>
+  <dl class="spec-rows">
+    <div>
+      <dt>Original source filename</dt>
+      <dd class="tariff-row__filename">{record.sourceFilename}</dd>
+    </div>
+    <div>
+      <dt>Filename date token</dt>
+      <dd>
+        {
+          record.filenameDateToken ? (
+            <>
+              <span class="tariff-row__token">{record.filenameDateToken}</span>{" "}
+              <span class="text-small">
+                (filename token — not a certified effective date)
+              </span>
+            </>
+          ) : (
+            "No date token in the source filename."
+          )
+        }
+      </dd>
+    </div>
+    <div>
+      <dt>Internal document date</dt>
+      <dd>
+        <EvidenceText field={record.observedDocumentDateField} />
+        {
+          isBengaluruImport && (
+            <span class="tariff-row__mismatch">
+              <MissingData issueId="DATA-TARIFFS-BENGALURU-IMPORT-DATE-MISMATCH" />
+            </span>
+          )
+        }
+      </dd>
+    </div>
+    <div>
+      <dt>Document type</dt>
+      <dd><EvidenceText field={typeDisplayField} /></dd>
+    </div>
+    {
+      record.facilityClassificationField && (
+        <div>
+          <dt>Facility classification</dt>
+          <dd>
+            <EvidenceText field={record.facilityClassificationField} />
+          </dd>
+        </div>
+      )
+    }
+    <div>
+      <dt>Applicability / approval</dt>
+      <dd><EvidenceText field={record.applicability} /></dd>
+    </div>
+    <div>
+      <dt>Local file in this preview</dt>
+      <dd><EvidenceText field={record.localBinary} /></dd>
+    </div>
+    <div>
+      <dt>Original source</dt>
+      <dd>
+        {
+          sourceLinkField ? (
+            <EvidenceLink
+              field={sourceLinkField}
+              label="Original source — leaves preview; availability and current prices not promised"
+            />
+          ) : (
+            "No original source URL recorded."
+          )
+        }
+      </dd>
+    </div>
+  </dl>
+</article>
+
+<style>
+  /* Scoped TariffRows adjustments (DESIGN tokens only; U owns global CSS). */
+  .tariff-row__title {
+    margin-top: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .tariff-row__filename,
+  .tariff-row__token {
+    overflow-wrap: anywhere;
+  }
+
+  .tariff-row__mismatch {
+    display: block;
+    margin-top: var(--space-2);
+  }
+</style>

@@ -1,0 +1,19 @@
+# Root ignore for the dedicated private publishing repo.
+# Source audit/planning files must NEVER be committed or published.
+node_modules/
+site/node_modules/
+site/dist/
+site/.astro/
+.DS_Store
+
+# Read-only source inputs (never commit, never publish)
+sattva-website-content.md
+action_tobe_performed.md
+action_tobe_performed_final.md
+stories.md
+work-status/
+
+# Design working materials excluded from the publishing repo
+docs/ux-designs/ux-sattva-2026-12-05/mockups/
+docs/ux-designs/ux-sattva-2026-12-05/.working/
+docs/ux-designs/ux-sattva-2026-12-05/.decision-log.md

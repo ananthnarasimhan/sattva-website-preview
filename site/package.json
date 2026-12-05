@@ -1,0 +1,25 @@
+{
+  "name": "sattva-website-preview",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Sattva static website preview (Astro, fully static output). Publishing repository boundary not yet approved; see docs/architecture.md.",
+  "engines": {
+    "node": ">=22.23.4",
+    "npm": ">=9.6.5"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "verify": "npm run check && npm run build"
+  },
+  "dependencies": {
+    "astro": "7.4.14"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "typescript": "6.0.3"
+  }
+}

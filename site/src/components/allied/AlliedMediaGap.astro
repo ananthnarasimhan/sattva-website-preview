@@ -1,0 +1,77 @@
+---
+/**
+ * ST-015 (Agent A) — AlliedMediaGap: informative media slot for allied
+ * pages.
+ *
+ * ST-008 planned asset IDs reconciled against the ST-010 registry
+ * (site/src/content/assets/assets.ts, Agent M owns the records):
+ *   planned asset-allied-agro-home-card        -> asset-allied-agro-card-01
+ *   planned asset-allied-it-home-card          -> asset-allied-it-card-01
+ *   planned asset-allied-engineering-infrastructure
+ *                                              -> asset-engineering-01
+ * (planned asset-allied-engineering-home-card has NO M record: the
+ * commented-only Engineering card image was deliberately excluded by
+ * ST-010, so that slot is not rendered on the hub — see ST-015.md.)
+ *
+ * Rendering: purpose label (slot name only, no subject/identity claim),
+ * then the shared ResponsiveAsset for the reconciled M id — currently a
+ * white gap panel carrying the asset-permission marker. While the asset
+ * is unregistered/unavailable, the allied-domain planned field is also
+ * rendered via EvidenceText (delegates to the allied asset issue
+ * marker), so both registers stay traceable at the point of use. Once
+ * M registers an available local asset, only the image + label render
+ * (serial F/M/A update then resolves the allied field). These slots are
+ * informative: never `decorative`, never silently omitted, never a
+ * remote/stock substitute.
+ */
+import type { EvidenceField } from "../../contracts/index";
+import { getAssetById } from "../../content/assets/assets";
+import EvidenceText from "../foundation/EvidenceText.astro";
+import ResponsiveAsset from "../media/ResponsiveAsset.astro";
+
+type Props = {
+  purposeLabel: string;
+  assetId: string;
+  field: EvidenceField<string>;
+};
+
+const { purposeLabel, assetId, field } = Astro.props as Props;
+const record = getAssetById(assetId);
+const isAvailable = record?.status === "available";
+---
+
+<figure class="allied-media-gap">
+  <figcaption class="text-small allied-media-gap__label">
+    <strong>{purposeLabel}</strong>
+    {
+      !isAvailable && (
+        <span> — image not yet available in this preview.</span>
+      )
+    }
+  </figcaption>
+  <ResponsiveAsset assetId={assetId} />
+  {
+    !isAvailable && (
+      <p class="allied-media-gap__marker">
+        <EvidenceText field={field} />
+      </p>
+    )
+  }
+</figure>
+
+<style>
+  .allied-media-gap {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    min-width: 0;
+  }
+
+  .allied-media-gap__label {
+    color: var(--color-supporting-ink);
+  }
+
+  .allied-media-gap__marker {
+    margin: 0;
+  }
+</style>

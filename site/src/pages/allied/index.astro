@@ -1,0 +1,98 @@
+---
+/**
+ * ST-015 (Agent A) — Allied hub (/allied/, routeId "allied").
+ *
+ * RecordIndex pattern (DESIGN/EXPERIENCE): complete no-JS list of the
+ * three allied records with heading links to real detail pages, brief
+ * captured-source descriptions, and visible review qualifiers reusing
+ * the detail records' unresolved fields (no hub-duplicate facts):
+ *   Agro       -> agro.projectStage marker
+ *   IT         -> itServices.currentServices marker
+ *   Engineering-> engineering.publicationDecision marker (review-only)
+ * Media: Agro/IT card images are informative media-gap slots using the
+ * ST-010-reconciled M asset IDs (see AlliedMediaGap). The commented
+ * Engineering home-card image has no M record (ST-010 excluded the
+ * commented-only asset), so no card image slot is rendered for
+ * Engineering — its visibility text + decision marker cover that slot.
+ * Order mirrors the captured Home allied section (§1: Agro, IT,
+ * Engineering commented note).
+ */
+import PreviewLayout from "../../layouts/PreviewLayout.astro";
+import EvidenceText from "../../components/foundation/EvidenceText.astro";
+import CapturedText from "../../components/allied/CapturedText.astro";
+import AlliedMediaGap from "../../components/allied/AlliedMediaGap.astro";
+import { sitePath } from "../../lib/base-path";
+import {
+  agro,
+  alliedHub,
+  engineering,
+  itServices,
+} from "../../content/allied/allied";
+
+// ST-010-reconciled asset IDs (ST-008 planned -> M registry).
+const AGRO_CARD_ASSET_ID = "asset-allied-agro-card-01";
+const IT_CARD_ASSET_ID = "asset-allied-it-card-01";
+---
+
+<PreviewLayout
+  routeId="allied"
+  title="Allied Services — Sattva website preview"
+  description="Allied services review index: captured source descriptions with confirmation markers where current information still needs confirmation."
+>
+  <div class="page-intro">
+    <h1><EvidenceText field={alliedHub.displayTitle} /></h1>
+    <p class="lead">
+      This index lists the captured allied-service records. Captured
+      source descriptions are shown as captured wording; bold-red markers
+      show where current information still needs confirmation.
+    </p>
+  </div>
+
+  <ul class="record-index allied-record-index">
+    <li class="record-index__item">
+      <h2>
+        <a href={sitePath("/allied/agro/")}>
+          <EvidenceText field={agro.displayTitle} />
+        </a>
+      </h2>
+      <CapturedText field={alliedHub.agroCardText} />
+      <p><EvidenceText field={agro.projectStage} /></p>
+      <AlliedMediaGap
+        purposeLabel="Agro Processing card image"
+        assetId={AGRO_CARD_ASSET_ID}
+        field={alliedHub.agroCardImage.field}
+      />
+    </li>
+
+    <li class="record-index__item">
+      <h2>
+        <a href={sitePath("/allied/it/")}>
+          <EvidenceText field={itServices.displayTitle} />
+        </a>
+      </h2>
+      <CapturedText field={alliedHub.itCardText} />
+      <p><EvidenceText field={itServices.currentServices} /></p>
+      <AlliedMediaGap
+        purposeLabel="IT Services card image"
+        assetId={IT_CARD_ASSET_ID}
+        field={alliedHub.itCardImage.field}
+      />
+    </li>
+
+    <li class="record-index__item">
+      <h2>
+        <a href={sitePath("/allied/engineering/")}>
+          <EvidenceText field={engineering.displayTitle} />
+        </a>
+      </h2>
+      <CapturedText field={alliedHub.engineeringCardVisibility} />
+      <p><EvidenceText field={engineering.publicationDecision} /></p>
+    </li>
+  </ul>
+</PreviewLayout>
+
+<style>
+  .allied-record-index {
+    margin-top: var(--space-6);
+  }
+</style>

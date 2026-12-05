@@ -1,0 +1,236 @@
+---
+/**
+ * ST-012 (Agent S) — shared body for the four logistics service
+ * pages (/logistics/4pl/ /cfs/ /icd/ /parks/; source §§6–9).
+ *
+ * Rendering rules (work-status/ST-007.md §6, critical):
+ * - `overview` and `highlights` are captured descriptive copy,
+ *   rendered via EvidenceText as sourced snapshot-preview text
+ *   with visible captured-source context — never badged verified.
+ * - Every `claims` field (service-level and reused Home
+ *   descriptions) renders as labelled SpecificationRows whose
+ *   EvidenceText delegates to MissingData: the bold-red marker
+ *   sits in situ at the slot where the value belongs. No marker
+ *   in this component is placed on a blue surface; the blue
+ *   overview module carries sourced text only. (If a future
+ *   marker ever lands on blue, U's .data-required--on-dark white
+ *   inset / .surface-brand-blue context rule applies — red
+ *   directly on blue is never used.)
+ * - Location candidates come from the service record's
+ *   `facilityCandidateIds` joined to the shared L candidate
+ *   records (CFS keeps all four visible §7 geographies). Candidate
+ *   headings link to the planned /locations/<slug>/ routes.
+ * - Rail / warehousing / transport Home descriptions appear only
+ *   via `reusedHomeDescriptionIds`, each with its reuse context.
+ *   No standalone service page is created for them.
+ * - Tariffs link to the planned /tariffs/ route (Agent T).
+ * - All content is plain static HTML: find-in-page, printable,
+ *   keyboard- and no-JS-navigable, no tabs/accordions/carousels.
+ */
+import type { LogisticsServiceRecord } from "../../content/logistics/services";
+import type { FacilityCandidate } from "../../contracts/facility";
+import { getFacilityCandidateById } from "../../content/facilities/candidates";
+import { getHomeLogisticsDescriptionById } from "../../content/logistics/services";
+import PreviewLayout from "../../layouts/PreviewLayout.astro";
+import EvidenceText from "../../components/foundation/EvidenceText.astro";
+import ResponsiveAsset from "../../components/media/ResponsiveAsset.astro";
+import ClaimSpecRows from "./ClaimSpecRows.astro";
+import CandidateSpecs from "./CandidateSpecs.astro";
+import HomeDescriptions from "./HomeDescriptions.astro";
+import {
+  SERVICE_MEDIA_ASSET_ID,
+  sourceSectionsText,
+  tariffsHref,
+} from "./servicePresentation";
+
+interface Props {
+  service: LogisticsServiceRecord;
+}
+
+const { service } = Astro.props as Props;
+
+const candidates: FacilityCandidate[] = service.facilityCandidateIds.flatMap(
+  (id) => {
+    const candidate = getFacilityCandidateById(id);
+    return candidate ? [candidate] : [];
+  },
+);
+
+const homeDescriptions = service.reusedHomeDescriptionIds.flatMap((id) => {
+  const description = getHomeLogisticsDescriptionById(id);
+  return description ? [description] : [];
+});
+
+const mediaAssetId = SERVICE_MEDIA_ASSET_ID[service.id];
+const sourceSections = sourceSectionsText(service.sourceRefs);
+---
+
+<PreviewLayout
+  routeId={service.routeId}
+  title={`${service.title} — Sattva website preview`}
+  description={`Captured-source ${service.title} service page for the website preview. Descriptive copy is shown as captured source text; high-risk claims and specifications are shown as unresolved confirmation markers.`}
+>
+  <div class="logistics-service-page">
+    <div class="page-intro">
+      <h1>{service.title}</h1>
+      <p class="text-small logistics-service-page__source-note">
+        Captured source description — {sourceSections}. The overview below is
+        captured website copy shown in this preview; it is not newly verified
+        business information.
+      </p>
+    </div>
+
+    <section
+      class="module-pair"
+      aria-label={`Overview and photography slot for ${service.title}`}
+    >
+      <div class="module-lead surface-brand-blue">
+        <h2>Overview</h2>
+        <p>
+          <EvidenceText field={service.overview} />
+        </p>
+      </div>
+      <div class="module-media-gap">
+        <h2>Photography</h2>
+        {
+          mediaAssetId && <ResponsiveAsset assetId={mediaAssetId} />
+        }
+        <p class="text-small">
+          Approved service photography is required for this slot. Until an
+          authorised local asset is supplied, the gap panel above is shown
+          instead of an image; no image is inferred to depict a specific
+          facility.
+        </p>
+      </div>
+    </section>
+
+    <section aria-labelledby="service-highlights-heading">
+      <h2 id="service-highlights-heading">
+        Services and highlights in the captured source
+      </h2>
+      {
+        service.highlights.length > 0 ? (
+          <ul class="logistics-service-page__highlights">
+            {service.highlights.map((highlight) => (
+              <li>
+                <EvidenceText field={highlight} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p>
+            No separate service highlights are listed in the captured record
+            for this service in this preview. The captured overview above and
+            the claim and specification sections below are the sourced
+            service-level content carried here.
+          </p>
+        )
+      }
+    </section>
+
+    <section aria-labelledby="service-claims-heading">
+      <h2 id="service-claims-heading">
+        Specifications and claims requiring confirmation
+      </h2>
+      <p>
+        The captured source makes higher-risk assertions that are not
+        approved for publication in this preview. Each row below shows its
+        required confirmation marker in place of a value; no figure, status,
+        authorisation or benefit wording has been chosen or estimated here.
+      </p>
+      <ClaimSpecRows claims={service.claims} />
+    </section>
+
+    <section aria-labelledby="service-candidates-heading">
+      <h2 id="service-candidates-heading">Location candidates</h2>
+      {
+        candidates.length > 0 ? (
+          <>
+            <p>
+              Geography-candidate preview records named in the captured
+              source for this service. A candidate is a source-geography
+              record for this preview, not a verified terminal. Follow a
+              candidate heading to its planned candidate page; its identity
+              and specifications are shown below as markers where they are
+              unresolved.
+            </p>
+            <div class="logistics-service-page__candidates">
+              {candidates.map((candidate) => (
+                <CandidateSpecs candidate={candidate} />
+              ))}
+            </div>
+          </>
+        ) : (
+          <p>
+            No facility candidate is listed in the captured source record
+            for this service in this preview.
+          </p>
+        )
+      }
+    </section>
+
+    {
+      homeDescriptions.length > 0 && (
+        <section aria-labelledby="service-home-heading">
+          <h2 id="service-home-heading">
+            Related captured Home descriptions
+          </h2>
+          <p>
+            These descriptions are captured Home-page cards and sections
+            reused only in the service context stated under each one. They
+            are not standalone services or routes in this preview.
+          </p>
+          <HomeDescriptions descriptions={homeDescriptions} />
+        </section>
+      )
+    }
+
+    <section
+      class="module logistics-service-page__tariffs"
+      aria-labelledby="service-tariffs-heading"
+    >
+      <h2 id="service-tariffs-heading">Tariffs</h2>
+      <p>
+        Tariff source records are inventoried on the tariffs page of this
+        preview. A listed source record is not, by itself, proof of a current
+        approved rate.
+      </p>
+      <p>
+        <a class="action-link" href={tariffsHref()}>
+          View tariff source records
+        </a>
+      </p>
+    </section>
+  </div>
+</PreviewLayout>
+
+<style>
+  .logistics-service-page {
+    display: grid;
+    gap: var(--space-6);
+    min-width: 0;
+  }
+
+  .logistics-service-page__source-note {
+    color: var(--color-supporting-ink);
+  }
+
+  .logistics-service-page__highlights {
+    margin-block-start: var(--space-4);
+    padding-inline-start: var(--space-6);
+  }
+
+  .logistics-service-page__highlights li + li {
+    margin-top: var(--space-2);
+  }
+
+  .logistics-service-page__candidates {
+    display: grid;
+    gap: var(--space-5);
+    margin-top: var(--space-5);
+  }
+
+  .logistics-service-page__tariffs p:last-child {
+    margin-block-end: 0;
+  }
+</style>

@@ -1,0 +1,172 @@
+---
+/**
+ * ST-011 (Agent H) — Industries We Serve + Our Footprint sections.
+ *
+ * Industry headings are the captured Home section labels (no
+ * service claim is attached to them here). Each industry image is
+ * slotted via ResponsiveAsset (registered records unresolved ->
+ * white gap panels). Footprint: the captured map graphic is NOT
+ * loaded (no fictional map); its slot shows the ResponsiveAsset
+ * gap panel instead, and the geography-candidate names from
+ * ST-007 FACILITY_CANDIDATES are listed as preview records —
+ * explicitly not a count of current terminals and not a map.
+ * The locations link targets the planned manifest hub route.
+ */
+import { FACILITY_CANDIDATES } from "../../content/facilities/candidates";
+import { getRouteById } from "../../config/routes";
+import { sitePath } from "../../lib/base-path";
+import ResponsiveAsset from "../media/ResponsiveAsset.astro";
+
+const INDUSTRIES = [
+  { label: "Industrial", assetId: "asset-industry-01" },
+  { label: "Automotive", assetId: "asset-industry-02" },
+  { label: "Consumer and Retail", assetId: "asset-industry-03" },
+  { label: "Technology", assetId: "asset-industry-04" },
+] as const;
+
+const locationsHref = sitePath(
+  getRouteById("locations")?.path ?? "/locations/",
+);
+---
+
+<section class="home-industries" aria-labelledby="home-industries-title">
+  <h2 id="home-industries-title">Industries we serve</h2>
+  <p class="home-section-framing">
+    Captured Home section labels. No industry-specific service
+    claim is asserted by this list in the preview.
+  </p>
+  <ul class="home-industry-list">
+    {
+      INDUSTRIES.map((industry) => (
+        <li class="home-industry-item">
+          <p class="home-industry-label">{industry.label}</p>
+          <ResponsiveAsset assetId={industry.assetId} />
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<section class="home-footprint" aria-labelledby="home-footprint-title">
+  <h2 id="home-footprint-title">Our footprint</h2>
+  <p class="home-section-framing">
+    The captured Home page shows a footprint map graphic. No map is
+    loaded in this preview. The names below are geography-candidate
+    preview records from the captured service sections — not a
+    verified count of current terminals, and not a map of them.
+  </p>
+  <div class="home-footprint-grid">
+    <div class="home-footprint-media">
+      <p class="home-media-label">Footprint map slot</p>
+      <ResponsiveAsset assetId="asset-footprint-map-01" />
+      <p class="text-small home-media-caption">
+        No map graphic is shown until an authorised local copy with
+        confirmed depicted locations and reuse rights is supplied —
+        and any future graphic must sit beside this text list.
+      </p>
+    </div>
+    <div>
+      <ul class="home-candidate-list">
+        {FACILITY_CANDIDATES.map((candidate) => (
+          <li>{candidate.label}</li>
+        ))}
+      </ul>
+      <p class="home-footprint-link-row">
+        <a href={locationsHref}>Locations and geography candidates</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .home-industries,
+  .home-footprint {
+    margin-top: var(--space-8);
+    min-width: 0;
+  }
+
+  @media (min-width: 64rem) {
+    .home-industries,
+    .home-footprint {
+      margin-top: var(--space-9);
+    }
+  }
+
+  .home-section-framing {
+    margin: var(--space-4) 0 var(--space-6);
+    max-width: var(--reading-max);
+    color: var(--color-supporting-ink);
+  }
+
+  .home-industry-list {
+    display: grid;
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 48rem) {
+    .home-industry-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .home-industry-list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .home-industry-item {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+    min-width: 0;
+  }
+
+  .home-industry-label {
+    margin: 0;
+    font-weight: 700;
+  }
+
+  .home-footprint-grid {
+    display: grid;
+    gap: var(--space-6);
+    min-width: 0;
+  }
+
+  @media (min-width: 64rem) {
+    .home-footprint-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+
+  .home-footprint-media {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+    min-width: 0;
+  }
+
+  .home-media-label {
+    margin: 0;
+    font-weight: 700;
+  }
+
+  .home-media-caption {
+    margin: 0;
+    color: var(--color-supporting-ink);
+  }
+
+  .home-candidate-list {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding-left: var(--space-6);
+  }
+
+  .home-footprint-link-row {
+    margin: var(--space-5) 0 0;
+  }
+</style>

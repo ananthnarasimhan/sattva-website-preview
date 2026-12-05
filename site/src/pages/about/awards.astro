@@ -1,0 +1,94 @@
+---
+/**
+ * ST-014 (Agent C) — /about/awards/ (routeId "about-awards").
+ *
+ * Historical awards only: the 16 ST-006 records render as captured
+ * source material with year/issuer/recipient markers — never as
+ * latest or current awards. Award photographs are shown in a
+ * separate section as un-paired ResponsiveAsset gap slots using M's
+ * registered IDs asset-award-01…08 (reconciled 1:1 from ST-006's
+ * planned asset-company-award-photo-01…08 by source order). Because
+ * image-to-caption pairing in the capture is unconfirmed, no slot
+ * is attached to a named award record above.
+ */
+import PreviewLayout from "../../layouts/PreviewLayout.astro";
+import MissingData from "../../components/foundation/MissingData.astro";
+import ResponsiveAsset from "../../components/media/ResponsiveAsset.astro";
+import AboutSubNav from "../../components/company/AboutSubNav.astro";
+import AwardSection from "../../components/company/AwardSection.astro";
+import {
+  AWARDS,
+  COMPANY_ISSUE_IDS,
+} from "../../content/company/company";
+
+const AWARD_PHOTO_ASSET_IDS = [
+  "asset-award-01",
+  "asset-award-02",
+  "asset-award-03",
+  "asset-award-04",
+  "asset-award-05",
+  "asset-award-06",
+  "asset-award-07",
+  "asset-award-08",
+] as const;
+---
+
+<PreviewLayout
+  routeId="about-awards"
+  title="Awards — Sattva website preview"
+  description="Historical awards as listed in the captured source, with years, issuers and recipients marked where confirmation is needed."
+>
+  <div class="page-intro">
+    <h1>Awards</h1>
+    <p class="lead">
+      Historical awards as listed in the captured source. Years,
+      issuers and recipients are not confirmed and appear as
+      markers. Nothing on this page is presented as a latest or
+      current award.
+    </p>
+  </div>
+
+  <AboutSubNav currentRouteId="about-awards" />
+
+  <div class="narrative-sections">
+    {AWARDS.map((award) => <AwardSection award={award} />)}
+  </div>
+
+  <section class="award-photos" aria-labelledby="award-photos-heading">
+    <h2 id="award-photos-heading">Award photographs in the captured source</h2>
+    <p>
+      The captured source includes award photographs, but which
+      photograph belongs to which award record is not confirmed, so
+      photographs are not paired with the records above. Each slot
+      below is a captured-source photograph position requiring
+      identity, caption and publication-rights confirmation.
+    </p>
+    <ul class="record-index">
+      {
+        AWARD_PHOTO_ASSET_IDS.map((assetId, index) => (
+          <li class="record-index__item">
+            <h3>
+              Award photograph position {index + 1} of{" "}
+              {AWARD_PHOTO_ASSET_IDS.length}
+            </h3>
+            <ResponsiveAsset assetId={assetId} />
+            <p>
+              <MissingData issueId={COMPANY_ISSUE_IDS.awardPhotoCaptions} />
+            </p>
+            <p class="text-small">
+              Captured-source order. Identity, caption and pairing
+              with any award record above are unconfirmed.
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</PreviewLayout>
+
+<style>
+  .award-photos {
+    margin-block: var(--space-7);
+    min-width: 0;
+  }
+</style>

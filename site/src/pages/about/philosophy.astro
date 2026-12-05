@@ -1,0 +1,68 @@
+---
+/**
+ * ST-014 (Agent C) — /about/philosophy/ (routeId "about-philosophy").
+ * Sourced captured prose in the Option C blue lead module beside a
+ * white media-gap module. The photograph slot uses M's registered
+ * asset (asset-philosophy-01, reconciled from ST-006's planned
+ * asset-company-philosophy-image); the spec row below renders the
+ * ST-006 company image field marker at its field position.
+ */
+import PreviewLayout from "../../layouts/PreviewLayout.astro";
+import EvidenceText from "../../components/foundation/EvidenceText.astro";
+import ResponsiveAsset from "../../components/media/ResponsiveAsset.astro";
+import AboutSubNav from "../../components/company/AboutSubNav.astro";
+import { PHILOSOPHY } from "../../content/company/company";
+
+const paragraphs =
+  PHILOSOPHY.paragraphs.status === "sourced" ? PHILOSOPHY.paragraphs.value : null;
+---
+
+<PreviewLayout
+  routeId="about-philosophy"
+  title="Philosophy — Sattva website preview"
+  description="Captured source philosophy prose for review, with the section photograph marked where confirmation is needed."
+>
+  <div class="page-intro">
+    <h1>
+      <EvidenceText field={PHILOSOPHY.heading} />
+    </h1>
+    <p class="lead">
+      Captured source prose from the Philosophy page, shown as
+      snapshot material for review.
+    </p>
+  </div>
+
+  <AboutSubNav currentRouteId="about-philosophy" />
+
+  <div class="module-pair">
+    <div class="module-lead surface-brand-blue">
+      {
+        paragraphs ? (
+          paragraphs.map((paragraph) => <p>{paragraph}</p>)
+        ) : (
+          <p>
+            <EvidenceText field={PHILOSOPHY.paragraphs} />
+          </p>
+        )
+      }
+    </div>
+    <div class="module-media-gap">
+      <h2>Section photograph</h2>
+      <ResponsiveAsset assetId="asset-philosophy-01" />
+      <p class="text-small">
+        Photograph position from the captured source Philosophy
+        page. Subject identity and publication rights are
+        unconfirmed — see the marker in the gap panel.
+      </p>
+    </div>
+  </div>
+
+  <dl class="spec-rows">
+    <div>
+      <dt>Photograph</dt>
+      <dd>
+        <EvidenceText field={PHILOSOPHY.image} />
+      </dd>
+    </div>
+  </dl>
+</PreviewLayout>

@@ -1,0 +1,100 @@
+---
+/**
+ * ST-011 (Agent H) — Home page (routeId "home", path "/").
+ *
+ * Replaces F's ST-001 temporary page (ownership transferred to H).
+ * Composed on U's PreviewLayout (banner, white masthead with brand
+ * marker, breadcrumbs omitted on home, charcoal footer, noindex).
+ *
+ * Option C Home composition (contracts win over the mockup):
+ * blue lead/hero module + white approved-media/gap module pair,
+ * single meaningful H1, structured unequal service cells, then
+ * sourced narrative bands in captured §1 order: intro, services,
+ * Bengaluru announcement, multi-modal, sustainability/focus,
+ * statistics, industries, footprint, clients/proof exclusions,
+ * allied services, corporate presentation.
+ *
+ * Data discipline: sourced snapshot text renders via EvidenceText,
+ * unresolved fields delegate to bold-red MissingData markers at
+ * point of use, media slots render via ResponsiveAsset (all M
+ * records unresolved -> white gap panels). No counters, slider,
+ * video embed, logo wall, invented metric or placeholder
+ * testimonial appears. Internal actions link only via sitePath()
+ * to planned manifest routes (hero: /logistics/, /tariffs/,
+ * /request-quote/; service cells to their service routes) —
+ * route activation for those destinations is F/U serial work.
+ */
+import type { EvidenceField } from "../contracts/evidence-field";
+import PreviewLayout from "../layouts/PreviewLayout.astro";
+import EvidenceText from "../components/foundation/EvidenceText.astro";
+import HomeLead from "../components/home/HomeLead.astro";
+import ServiceGrid from "../components/home/ServiceGrid.astro";
+import BengaluruMultimodal from "../components/home/BengaluruMultimodal.astro";
+import SustainabilityFocus from "../components/home/SustainabilityFocus.astro";
+import StatsAndProof from "../components/home/StatsAndProof.astro";
+import IndustriesFootprint from "../components/home/IndustriesFootprint.astro";
+import AlliedCorporate from "../components/home/AlliedCorporate.astro";
+
+/** Captured Home intro paragraph (snapshot wording, framed below). */
+const INTRO_TEXT: EvidenceField<string> = {
+  status: "sourced",
+  value:
+    "As a fast-growing logistics company, our goal is to provide sustainable end to end supply chain solutions. We pride ourselves on our progressive principles that help us build and maintain infrastructure that are not only technologically ahead but also ecologically accountable.",
+  sourceRefs: [
+    {
+      document: "sattva-website-content.md",
+      section: "§1 Home — Intro",
+    },
+  ],
+  publication: "snapshot-preview",
+};
+---
+
+<PreviewLayout
+  routeId="home"
+  title="Home — Sattva website preview"
+  description="Sattva Home preview — captured service descriptions with visible missing-data markers. Content requires review; not for operational use."
+>
+  <HomeLead />
+
+  <section class="home-intro" aria-labelledby="home-intro-title">
+    <h2 id="home-intro-title">Captured Home introduction</h2>
+    <p class="home-intro-text">
+      <EvidenceText field={INTRO_TEXT} />
+    </p>
+    <p class="home-intro-framing text-small">
+      Snapshot wording from the captured Home intro, shown for
+      review context — not a verified current claim.
+    </p>
+  </section>
+
+  <ServiceGrid />
+  <BengaluruMultimodal />
+  <SustainabilityFocus />
+  <StatsAndProof />
+  <IndustriesFootprint />
+  <AlliedCorporate />
+</PreviewLayout>
+
+<style>
+  .home-intro {
+    margin-top: var(--space-8);
+    max-width: var(--reading-max);
+    min-width: 0;
+  }
+
+  @media (min-width: 64rem) {
+    .home-intro {
+      margin-top: var(--space-9);
+    }
+  }
+
+  .home-intro-text {
+    margin: var(--space-4) 0 var(--space-3);
+  }
+
+  .home-intro-framing {
+    margin: 0;
+    color: var(--color-supporting-ink);
+  }
+</style>

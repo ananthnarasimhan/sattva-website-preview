@@ -1,0 +1,68 @@
+---
+/**
+ * ST-012 (Agent S) — one geography-candidate block inside a service
+ * page: candidate heading linking to its planned detail page
+ * (/locations/<slug>/, Agent P / ST-013), captured-source context,
+ * then Identification + every spec from the shared L FacilityCandidate
+ * record as SpecificationRows.
+ *
+ * Identity and every spec are unresolved EvidenceFields, so
+ * EvidenceText delegates each slot to MissingData: the marker sits
+ * in situ in every row — no blank cells, chosen variants, or
+ * dashboard numbers. Shared spec semantics are preserved by the L
+ * labels (securityCoverage is not operating hours; proposed
+ * expansion is not current capacity; Pondicherry keeps its three
+ * separately captured address contexts; Bengaluru stays one
+ * candidate). This component copies no facts: it renders the same
+ * record ST-013 will render on the candidate page.
+ */
+import type { FacilityCandidate } from "../../contracts/facility";
+import EvidenceText from "../../components/foundation/EvidenceText.astro";
+import {
+  candidateHref,
+  labelForFieldKey,
+  sourceSectionsText,
+} from "./servicePresentation";
+
+interface Props {
+  candidate: FacilityCandidate;
+}
+
+const { candidate } = Astro.props as Props;
+const specEntries = Object.entries(candidate.specs);
+const href = candidateHref(candidate);
+---
+
+<article class="module logistics-candidate">
+  <h3>
+    <a href={href}>{candidate.label} (candidate)</a>
+  </h3>
+  <p class="text-small logistics-candidate__source">
+    Captured source: {sourceSectionsText(candidate.sourceRefs)}
+  </p>
+  <dl class="spec-rows">
+    <div>
+      <dt>Candidate identity</dt>
+      <dd>
+        <EvidenceText field={candidate.identity} />
+      </dd>
+    </div>
+    {
+      specEntries.map(([key, field]) => (
+        <div>
+          <dt>{labelForFieldKey(key)}</dt>
+          <dd>
+            <EvidenceText field={field} />
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</article>
+
+<style>
+  .logistics-candidate__source {
+    color: var(--color-supporting-ink);
+    margin-block: var(--space-2) 0;
+  }
+</style>

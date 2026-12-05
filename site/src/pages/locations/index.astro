@@ -1,0 +1,168 @@
+---
+/**
+ * ST-013 (Agent P) — location explorer index (/locations/).
+ *
+ * Plain-link RecordIndex generated from FACILITY_CANDIDATES (ST-007/L):
+ * the complete list is ordinary HTML and works fully without
+ * JavaScript. No filter is implemented — deliberately: any filtering
+ * would be progressive enhancement only, and omitting it guarantees
+ * every candidate (including Bengaluru) stays reachable by plain
+ * links, find-in-page, keyboard and print.
+ *
+ * The published location-count claim is never shown as a number:
+ * LOCATION_COUNT_CLAIM renders as its conflicting marker
+ * (DATA-HOME-STATS-LOCATION-COUNT) in the blue status band, and the
+ * candidate list is labelled an implementation inventory of preview
+ * records — not a count of operational terminals. Each card shows
+ * the candidate's captured source sections, its identity marker, and
+ * a truthful related-tariff line joined by candidate ID (ST-009/T);
+ * Gummidipoondi carries the no-record-in-captured-inventory sentence.
+ *
+ * Document title is derived via ST-021's getPreviewTitle("locations")
+ * (manifest title + "— Sattva website preview"), matching the other
+ * preview pages (follow-up U-3).
+ */
+import PreviewLayout from "../../layouts/PreviewLayout.astro";
+import EvidenceText from "../../components/foundation/EvidenceText.astro";
+import { sitePath } from "../../lib/base-path";
+import { getPreviewTitle } from "../../lib/metadata";
+import {
+  FACILITY_CANDIDATES,
+  LOCATION_COUNT_CLAIM,
+} from "../../content/facilities/candidates";
+import { TARIFF_RECORDS } from "../../content/tariffs/tariffs";
+import {
+  candidatePath,
+  candidateSourceSections,
+} from "../../components/locations/spec-labels";
+
+const title = getPreviewTitle("locations");
+
+const tariffCountByCandidateId = new Map<string, number>();
+for (const record of TARIFF_RECORDS) {
+  tariffCountByCandidateId.set(
+    record.facilityCandidateId,
+    (tariffCountByCandidateId.get(record.facilityCandidateId) ?? 0) + 1,
+  );
+}
+---
+
+<PreviewLayout
+  routeId="locations"
+  title={title}
+  description="Preview candidate explorer for captured source geographies. Candidate pages are review records, not confirmed operational terminals; unresolved fields are marked at the point of use."
+>
+  <div class="locations-index">
+    <div class="page-intro">
+      <p class="locations-kicker">
+        Preview candidate explorer — source-geography records requiring
+        confirmation
+      </p>
+      <h1>Locations</h1>
+      <p class="lead">
+        Candidate records drawn from the captured source location sections.
+        These preview pages are not a certified count of operational terminals.
+      </p>
+    </div>
+
+    <section
+      class="module-lead surface-brand-blue locations-count"
+      aria-labelledby="location-count"
+    >
+      <h2 id="location-count">Location count</h2>
+      <p>
+        Published location-count claim:{" "}
+        <EvidenceText field={LOCATION_COUNT_CLAIM} />
+      </p>
+      <p>
+        Do not use the number of candidate pages listed below as a location
+        count.
+      </p>
+    </section>
+
+    <section aria-labelledby="candidate-records">
+      <h2 id="candidate-records">Candidate records</h2>
+      <ul class="record-index">
+        {
+          FACILITY_CANDIDATES.map((candidate) => {
+            const tariffCount =
+              tariffCountByCandidateId.get(candidate.id) ?? 0;
+            return (
+              <li class="record-index__item locations-card">
+                <h3>
+                  <a href={sitePath(candidatePath(candidate))}>
+                    {candidate.label} — preview candidate
+                  </a>
+                </h3>
+                <p class="text-small">
+                  {candidateSourceSections(candidate).join(" · ")}
+                </p>
+                <p>
+                  <strong>Identity:</strong>{" "}
+                  <EvidenceText field={candidate.identity} />
+                </p>
+                {tariffCount > 0 ? (
+                  <p class="text-small">
+                    Related tariff source records are listed on the candidate
+                    page.
+                  </p>
+                ) : (
+                  <p class="text-small">
+                    No related tariff record is listed in the captured source
+                    inventory for this candidate.
+                  </p>
+                )}
+              </li>
+            );
+          })
+        }
+      </ul>
+    </section>
+
+    <section class="locations-reading" aria-labelledby="how-to-read">
+      <h2 id="how-to-read">How to read these candidates</h2>
+      <p>
+        Each candidate page carries a captured source-context summary, labelled
+        specification rows, related tariff source records, a media state, and
+        safe contact and directions states. Unresolved identity, capacity,
+        address, service, contact, media and directions fields show bold-red
+        markers at the point of use rather than blank or guessed values.
+      </p>
+      <p>
+        Pondicherry place contexts are kept separate and unresolved on its
+        candidate page. Bengaluru is a single candidate record whose
+        classification remains unresolved. No candidate page provides a map,
+        coordinates, directions destination, or contact details in this
+        preview.
+      </p>
+    </section>
+  </div>
+</PreviewLayout>
+
+<style>
+  .locations-index {
+    display: grid;
+    gap: var(--space-7);
+    min-width: 0;
+  }
+
+  .locations-kicker {
+    margin: 0;
+    color: var(--color-brand-blue);
+    font-weight: 700;
+  }
+
+  .locations-count h2 {
+    color: var(--color-canvas);
+    margin-top: 0;
+  }
+
+  .locations-card h3 {
+    margin-top: 0;
+  }
+
+  .locations-reading {
+    max-width: var(--reading-max);
+    min-width: 0;
+  }
+</style>

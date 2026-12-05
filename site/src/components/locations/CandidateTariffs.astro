@@ -1,0 +1,157 @@
+---
+/**
+ * ST-013 (Agent P) — related tariff source records for one candidate.
+ *
+ * Joins ST-009/T's TARIFF_RECORDS by `facilityCandidateId` =
+ * candidate `id` (`facility-<geography>`; L's candidate IDs and T's
+ * assumed facilityCandidateId values agree exactly — see
+ * work-status/ST-013.md ID reconciliation for F/T). Records are
+ * listed, never endorsed: source identity (filename, record ID) is
+ * shown as provenance; document type, internal date, applicability
+ * and local-file state each render their sourced value or their own
+ * bold-red marker. A filename date token is labelled provenance only,
+ * never an effective date. No rates are shown, no file is linked or
+ * loaded automatically, and no "current tariff" claim is made.
+ *
+ * Bengaluru T12: the sourced internal date (snapshot provenance of
+ * reader content) is shown beside the
+ * DATA-TARIFFS-BENGALURU-IMPORT-DATE-MISMATCH marker, and its CFS/ICD
+ * facility-classification conflict renders as its own marker row.
+ *
+ * Gummidipoondi (no joined records): a truthful source-scope sentence
+ * only — no marker, because no field is unresolved there
+ * (EXPERIENCE.md State Patterns, "No related records").
+ */
+import EvidenceText from "../foundation/EvidenceText.astro";
+import MissingData from "../foundation/MissingData.astro";
+import { getTariffRecordsByFacilityCandidateId } from "../../content/tariffs/tariffs";
+import type { FacilityCandidate } from "../../contracts/facility";
+
+interface Props {
+  candidate: FacilityCandidate;
+}
+
+const { candidate } = Astro.props as Props;
+
+const tariffs = getTariffRecordsByFacilityCandidateId(candidate.id);
+
+const DOCUMENT_TYPE_LABELS: Readonly<Record<string, string>> = {
+  "import-export": "Import / export",
+  bond: "Bond",
+  lcl: "LCL",
+  other: "Other",
+  unknown: "Unknown",
+};
+
+function documentTypeLabel(value: string): string {
+  return DOCUMENT_TYPE_LABELS[value] ?? value;
+}
+---
+
+<section aria-labelledby="related-tariffs" class="locations-section">
+  <h2 id="related-tariffs">Related tariff source records</h2>
+  {
+    tariffs.length === 0 ? (
+      <p>
+        No related tariff record is listed in the captured source inventory for
+        this candidate.
+      </p>
+    ) : (
+      <>
+        <p>
+          Source documents captured for this geography. Listing a source record
+          does not confirm that it is a current or approved tariff; applicability
+          and local-file state are marked on each record below.
+        </p>
+        <div class="locations-tariffs">
+          {tariffs.map((record) => (
+            <article class="module locations-tariff">
+              <h3>{record.sourceFilename ?? record.id}</h3>
+              <p class="text-small">Tariff source record ID: {record.id}</p>
+              <dl class="spec-rows">
+                <div>
+                  <dt>Document type (source label)</dt>
+                  <dd>
+                    {record.documentTypeField.status === "sourced" ? (
+                      documentTypeLabel(record.documentTypeField.value)
+                    ) : (
+                      <EvidenceText field={record.documentTypeField} />
+                    )}
+                  </dd>
+                </div>
+                {record.facilityClassificationField && (
+                  <div>
+                    <dt>Facility classification</dt>
+                    <dd>
+                      <EvidenceText field={record.facilityClassificationField} />
+                    </dd>
+                  </div>
+                )}
+                {record.filenameDateToken && (
+                  <div>
+                    <dt>Filename date token</dt>
+                    <dd>
+                      {record.filenameDateToken}{" "}
+                      <span class="text-small">
+                        (verbatim filename token — provenance only, not an
+                        effective date)
+                      </span>
+                    </dd>
+                  </div>
+                )}
+                <div>
+                  <dt>Internal document date</dt>
+                  <dd>
+                    <EvidenceText field={record.observedDocumentDateField} />
+                    {record.id === "tariff-bengaluru-import-export" && (
+                      <span class="locations-tariff-mismatch">
+                        {" "}
+                        <MissingData issueId="DATA-TARIFFS-BENGALURU-IMPORT-DATE-MISMATCH" />
+                      </span>
+                    )}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Current applicability</dt>
+                  <dd>
+                    <EvidenceText field={record.applicability} />
+                  </dd>
+                </div>
+                <div>
+                  <dt>Local PDF in this preview</dt>
+                  <dd>
+                    <EvidenceText field={record.localBinary} />
+                  </dd>
+                </div>
+              </dl>
+            </article>
+          ))}
+        </div>
+      </>
+    )
+  }
+</section>
+
+<style>
+  .locations-tariffs {
+    display: grid;
+    gap: var(--space-5);
+    min-width: 0;
+  }
+
+  @media (min-width: 64rem) {
+    .locations-tariffs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .locations-tariff h3 {
+    margin-top: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .locations-tariff-mismatch {
+    display: block;
+    margin-top: var(--space-2);
+  }
+</style>

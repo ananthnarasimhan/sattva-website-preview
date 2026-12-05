@@ -1,0 +1,66 @@
+---
+/**
+ * ST-013 (Agent P) — Pondicherry sub-site contexts, kept separate.
+ *
+ * Renders ST-007's PONDICHERRY_SUB_SITES as three separate captured
+ * place contexts (Pullichapallam; Thodamanatham; Thuthipet). Each
+ * context shows only its sourced place-name label and its unresolved
+ * address field (bold-red marker carrying its SITE-* issue ID). No
+ * addresses are merged, no grouping is asserted, and no boundary is
+ * inferred: whether these contexts describe one facility, several
+ * addresses, or separate facilities is unresolved
+ * (DATA-FACILITIES-PONDICHERRY-GROUPING, shown in the candidate
+ * status module and the postal-address spec row).
+ *
+ * Rendered only on the Pondicherry candidate page.
+ */
+import EvidenceText from "../foundation/EvidenceText.astro";
+import { PONDICHERRY_SUB_SITES } from "../../content/facilities/candidates";
+---
+
+<section aria-labelledby="pondicherry-sub-sites" class="locations-section">
+  <h2 id="pondicherry-sub-sites">Captured Pondicherry place contexts — grouping unresolved</h2>
+  <p>
+    The captured source describes Pondicherry in more than one section, with
+    separate place contexts. They are kept separate below exactly as captured;
+    this preview does not merge them into one site, and does not treat them as
+    separate confirmed facilities.
+  </p>
+  <div class="locations-subsites">
+    {
+      PONDICHERRY_SUB_SITES.map((subSite) => (
+        <article class="module locations-subsite">
+          <h3>{subSite.placeName}</h3>
+          <p class="text-small">
+            Captured place context only — asserts no facility boundary.
+          </p>
+          <p>
+            <strong>Address context:</strong>{" "}
+            <EvidenceText field={subSite.address} />
+          </p>
+          <p class="text-small">
+            Source context: {subSite.sourceRefs.map((ref) => ref.section).join(" ")}
+          </p>
+        </article>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .locations-subsites {
+    display: grid;
+    gap: var(--space-5);
+    min-width: 0;
+  }
+
+  @media (min-width: 48rem) {
+    .locations-subsites {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .locations-subsite h3 {
+    margin-top: 0;
+  }
+</style>

@@ -1,0 +1,127 @@
+# ST-004 (Agent F) — safe GitHub Pages workflow for the Sattva preview.
+#
+# INERT until the dedicated private repository exists and this file is
+# pushed there by the coordinator after the ST-026 gate (see
+# docs/deployment.md). Creating this file locally does NOT create a
+# repository, push, deploy, or enable Pages.
+#
+# Trigger policy:
+# - pull_request: validate job ONLY (npm ci + astro check + static
+#   build). No deployment, no pull_request_target, untrusted PR code
+#   never receives Pages credentials.
+# - push to main: validate, then deploy job.
+# - workflow_dispatch: validate, then deploy job (explicit manual run
+#   by an authorised user with workflow permission).
+#
+# Official action tags verified against github.com releases on
+# 2026-12-05 (latest release tag of each repo at that date):
+# - actions/checkout v7.0.1 (2026-07-20)
+# - actions/setup-node v7.2.0 (2026-12-02)
+# - actions/configure-pages v6.0.0 (2026-03-25)
+# - actions/upload-pages-artifact v5.0.0 (2026-04-10)
+# - actions/deploy-pages v5.0.1 (2026-09-01)
+# Re-verify tags before the first real deploy run; do not guess a URL.
+#
+# Only `site/dist` is ever uploaded as the Pages artifact. The build
+# base comes from configure-pages' verified `base_path` output
+# (ASTRO_BASE), never from a guessed account/URL (CFG-03).
+
+name: Pages
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Least privilege by default; the deploy job adds only the two
+# permissions Pages deployment requires.
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate (install, typecheck, build)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Install (exact lockfile)
+        working-directory: site
+        run: npm ci
+
+      - name: Typecheck
+        working-directory: site
+        run: npm run check
+
+      - name: Build (static)
+        working-directory: site
+        run: npm run build
+
+  deploy:
+    name: Deploy preview to GitHub Pages
+    needs: validate
+    # Never deploy from a pull request (including forks). Push-to-main
+    # and explicit workflow_dispatch runs only.
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Configure Pages (verified origin/base)
+        id: pages
+        uses: actions/configure-pages@v6.0.0
+
+      - name: Setup Node
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Install (exact lockfile)
+        working-directory: site
+        run: npm ci
+
+      - name: Typecheck
+        working-directory: site
+        run: npm run check
+
+      - name: Build (static, Pages base)
+        working-directory: site
+        env:
+          # Real base from the repository's verified Pages configuration
+          # (project site -> /<repo>/, user/apex site -> /). No CNAME,
+          # no production-domain, no guessed URL is introduced here.
+          ASTRO_BASE: ${{ steps.pages.outputs.base_path }}
+        run: npm run build
+
+      - name: Upload Pages artifact (site/dist only)
+        uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: site/dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5.0.1

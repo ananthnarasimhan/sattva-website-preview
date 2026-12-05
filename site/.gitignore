@@ -1,0 +1,7 @@
+# For the future dedicated publishing repository (see docs/architecture.md).
+# This file is inside site/ and must not be confused with the broad Desktop repo.
+node_modules/
+dist/
+.astro/
+.DS_Store
+*.log

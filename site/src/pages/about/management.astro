@@ -1,0 +1,114 @@
+---
+/**
+ * ST-014 (Agent C) — /about/management/ (routeId "about-management").
+ * Renders ST-006 MANAGEMENT_GROUPS in source order. Each person is
+ * shown in full under the first group that lists them; later groups
+ * render a reference to that same record (PersonSection "reference"
+ * variant) — notably S. Padmanabhan (Logistics → Agro) and
+ * S. Narasimhan (Logistics → IT Services; see D-03 note in
+ * work-status/ST-006.md and the visible preview note below).
+ */
+import PreviewLayout from "../../layouts/PreviewLayout.astro";
+import EvidenceText from "../../components/foundation/EvidenceText.astro";
+import AboutSubNav from "../../components/company/AboutSubNav.astro";
+import PersonSection from "../../components/company/PersonSection.astro";
+import {
+  MANAGEMENT_GROUPS,
+  PEOPLE_BY_ID,
+} from "../../content/company/company";
+import type { EvidenceField } from "../../contracts/evidence-field";
+
+function sourcedText(field: EvidenceField<string>): string | undefined {
+  return field.status === "sourced" ? field.value : undefined;
+}
+
+const seenPersonIds = new Map<string, string>();
+const groups = MANAGEMENT_GROUPS.map((group) => {
+  const groupLabel = sourcedText(group.label) ?? group.id;
+  const people = group.personIds.flatMap((personId) => {
+    const person = PEOPLE_BY_ID.get(personId);
+    if (!person) return [];
+    const firstGroupLabel = seenPersonIds.get(personId);
+    seenPersonIds.set(personId, groupLabel);
+    return [
+      {
+        person,
+        variant: firstGroupLabel ? ("reference" as const) : ("full" as const),
+        firstGroupLabel,
+      },
+    ];
+  });
+  return { group, people };
+});
+---
+
+<PreviewLayout
+  routeId="about-management"
+  title="Management — Sattva website preview"
+  description="Captured source management listings by group, with roles, credentials and biographies marked where confirmation is needed."
+>
+  <div class="page-intro">
+    <h1>Management</h1>
+    <p class="lead">
+      Captured source management listings, grouped as in the
+      source. A person who appears in more than one group shares one
+      record, shown in full once and referenced in later groups.
+      Roles, credentials, institutions and biographies that need
+      confirmation appear as markers at those points.
+    </p>
+  </div>
+
+  <AboutSubNav currentRouteId="about-management" />
+
+  <div class="narrative-sections">
+    {
+      groups.map(({ group, people }) => (
+        <section
+          class="management-group"
+          aria-labelledby={`group-${group.id}`}
+        >
+          <h2 id={`group-${group.id}`}>
+            <EvidenceText field={group.label} />
+          </h2>
+          {group.overview && (
+            <p>
+              <EvidenceText field={group.overview} />
+            </p>
+          )}
+          {group.promoterHistory && (
+            <dl class="spec-rows">
+              <div>
+                <dt>Promoter and manager history</dt>
+                <dd>
+                  <EvidenceText field={group.promoterHistory} />
+                </dd>
+              </div>
+            </dl>
+          )}
+          {group.id === "management-it-services" && (
+            <p class="text-small">
+              Preview note: the captured IT section names Mr
+              Narasimhan. This page links that listing to the same
+              person record shown under Logistics group, pending
+              confirmation of the link.
+            </p>
+          )}
+          {people.map(({ person, variant, firstGroupLabel }) => (
+            <PersonSection
+              person={person}
+              variant={variant}
+              firstGroupLabel={firstGroupLabel}
+              headingLevel="h3"
+            />
+          ))}
+        </section>
+      ))
+    }
+  </div>
+</PreviewLayout>
+
+<style>
+  .management-group {
+    min-width: 0;
+  }
+</style>

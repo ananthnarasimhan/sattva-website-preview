@@ -1,0 +1,90 @@
+---
+/**
+ * ST-014 (Agent C) — internal navigation among the five About
+ * sub-pages (Philosophy, Founder, Management, Awards, Corporate
+ * Office). Hrefs resolve routeIds through the frozen route manifest
+ * (F-owned config, read-only here) and sitePath() so they carry the
+ * configured base exactly once. Labels are manifest titles —
+ * interface microcopy, not business facts. The current page carries
+ * aria-current="page".
+ */
+import { getRouteById } from "../../config/routes";
+import { sitePath } from "../../lib/base-path";
+
+interface Props {
+  currentRouteId?: string;
+}
+
+const { currentRouteId } = Astro.props as Props;
+
+const SUB_ROUTE_IDS = [
+  "about-philosophy",
+  "about-founder",
+  "about-management",
+  "about-awards",
+  "about-corporate-office",
+] as const;
+
+const items = SUB_ROUTE_IDS.flatMap((routeId) => {
+  const route = getRouteById(routeId);
+  return route ? [{ routeId, label: route.title, href: sitePath(route.path) }] : [];
+});
+---
+
+<nav class="about-subnav" aria-label="About pages">
+  <ul class="about-subnav__list">
+    {
+      items.map((item) => (
+        <li>
+          <a
+            class="about-subnav__link"
+            href={item.href}
+            aria-current={item.routeId === currentRouteId ? "page" : undefined}
+          >
+            {item.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  .about-subnav {
+    margin-block: var(--space-5);
+    min-width: 0;
+  }
+
+  .about-subnav__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .about-subnav__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target-preferred);
+    padding: var(--space-3) var(--space-4);
+    background-color: var(--color-canvas);
+    color: var(--color-brand-blue);
+    border: 1px solid var(--color-brand-blue);
+    border-radius: var(--radius-sm);
+    font-weight: 700;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .about-subnav__link:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+
+  .about-subnav__link[aria-current="page"] {
+    background-color: var(--color-brand-blue);
+    color: var(--color-canvas);
+  }
+</style>

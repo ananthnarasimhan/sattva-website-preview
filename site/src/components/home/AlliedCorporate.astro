@@ -1,0 +1,178 @@
+---
+/**
+ * ST-011 (Agent H) — Allied services (from ST-008 Agent A records)
+ * + corporate presentation slot.
+ *
+ * Hub blurbs are captured Home wording via EvidenceText
+ * (alliedHub.agroCardText / itCardText), each paired at point of
+ * use with its current-status marker (agro.projectStage,
+ * itServices.currentServices). Engineering is shown ONLY as a
+ * review record: the captured visibility history is sourced text,
+ * the pending publication decision renders as its marker, and no
+ * live Engineering home card (or its commented-out image) is
+ * restored. Allied card media uses the registered M asset IDs via
+ * ResponsiveAsset (unresolved -> white gap panels); A's planned
+ * asset IDs are not registered, so the M records are the slots.
+ * Corporate presentation: no remote video is embedded or loaded;
+ * the poster slot renders its ResponsiveAsset gap panel.
+ */
+import {
+  alliedHub,
+  agro,
+  engineering,
+  itServices,
+} from "../../content/allied/allied";
+import { getRouteById } from "../../config/routes";
+import { sitePath } from "../../lib/base-path";
+import EvidenceText from "../foundation/EvidenceText.astro";
+import MissingData from "../foundation/MissingData.astro";
+import ResponsiveAsset from "../media/ResponsiveAsset.astro";
+
+const alliedHubHref = sitePath(getRouteById("allied")?.path ?? "/allied/");
+---
+
+<section class="home-allied" aria-labelledby="home-allied-title">
+  <h2 id="home-allied-title">
+    <EvidenceText field={alliedHub.displayTitle} />
+  </h2>
+  <p class="home-section-framing">
+    Captured Home allied blurbs (snapshot wording), each paired
+    below with the marker for its current status. The allied hub
+    link targets its planned preview route.
+  </p>
+  <p class="home-allied-hub-row">
+    <a href={alliedHubHref}>Allied services hub</a>
+  </p>
+
+  <div class="home-allied-grid">
+    <article class="home-allied-item" aria-labelledby="home-allied-agro-title">
+      <h3 id="home-allied-agro-title">
+        <EvidenceText field={agro.displayTitle} />
+      </h3>
+      <p>
+        <EvidenceText field={alliedHub.agroCardText} />
+      </p>
+      <p>
+        <EvidenceText field={agro.projectStage} />
+      </p>
+      <p class="home-media-label">Agro card image slot</p>
+      <ResponsiveAsset assetId="asset-allied-agro-card-01" />
+    </article>
+
+    <article class="home-allied-item" aria-labelledby="home-allied-it-title">
+      <h3 id="home-allied-it-title">
+        <EvidenceText field={itServices.displayTitle} />
+      </h3>
+      <p>
+        <EvidenceText field={alliedHub.itCardText} />
+      </p>
+      <p>
+        <EvidenceText field={itServices.currentServices} />
+      </p>
+      <p class="home-media-label">IT card image slot</p>
+      <ResponsiveAsset assetId="asset-allied-it-card-01" />
+    </article>
+  </div>
+
+  <article class="home-allied-item home-allied-engineering" aria-labelledby="home-allied-engineering-title">
+    <h3 id="home-allied-engineering-title">
+      <EvidenceText field={engineering.displayTitle} />
+    </h3>
+    <p>
+      <EvidenceText field={alliedHub.engineeringCardVisibility} />
+    </p>
+    <p>
+      Publication decision:{" "}
+      <MissingData issueId="DATA-ALLIED-ENGINEERING-PUBLICATION-DECISION" />
+    </p>
+    <p>
+      Review record only: Engineering is not presented here as a
+      currently offered service, no live home card is restored for
+      it, and no Engineering card image is slotted.
+    </p>
+  </article>
+</section>
+
+<section class="home-corporate" aria-labelledby="home-corporate-title">
+  <h2 id="home-corporate-title">Corporate presentation</h2>
+  <p class="home-section-framing">
+    The captured Home page uses a remote corporate-presentation
+    video embed. No video is embedded or auto-loaded in this
+    preview, and no remote video request is made.
+  </p>
+  <p class="home-media-label">Corporate presentation poster slot</p>
+  <ResponsiveAsset assetId="asset-video-poster-01" />
+  <p class="home-corporate-caption">
+    An authorised local poster/artwork file, or an agreed
+    facade/marker decision, is required before any presentation
+    media is shown here.
+  </p>
+</section>
+
+<style>
+  .home-allied,
+  .home-corporate {
+    margin-top: var(--space-8);
+    min-width: 0;
+  }
+
+  @media (min-width: 64rem) {
+    .home-allied,
+    .home-corporate {
+      margin-top: var(--space-9);
+    }
+  }
+
+  .home-section-framing {
+    margin: var(--space-4) 0 var(--space-5);
+    max-width: var(--reading-max);
+    color: var(--color-supporting-ink);
+  }
+
+  .home-allied-hub-row {
+    margin: 0 0 var(--space-6);
+  }
+
+  .home-allied-grid {
+    display: grid;
+    gap: var(--space-5);
+    min-width: 0;
+  }
+
+  @media (min-width: 64rem) {
+    .home-allied-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .home-allied-item {
+    background-color: var(--color-canvas);
+    border: 1px solid var(--color-divider);
+    padding: var(--space-5);
+    min-width: 0;
+  }
+
+  .home-allied-item p {
+    margin: 0 0 var(--space-4);
+  }
+
+  .home-allied-item p:last-child {
+    margin-bottom: 0;
+  }
+
+  .home-allied-engineering {
+    margin-top: var(--space-5);
+    background-color: var(--color-panel);
+  }
+
+  .home-media-label {
+    margin: 0 0 var(--space-3);
+    font-weight: 700;
+  }
+
+  .home-corporate-caption {
+    margin: var(--space-4) 0 0;
+    max-width: var(--reading-max);
+    color: var(--color-supporting-ink);
+  }
+</style>

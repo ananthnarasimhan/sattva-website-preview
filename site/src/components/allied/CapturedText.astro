@@ -1,0 +1,31 @@
+---
+/**
+ * ST-015 (Agent A) — CapturedText: sourced snapshot prose with its
+ * captured-source qualifier.
+ *
+ * Renders the shared "Captured source description:" qualifier
+ * (EXPERIENCE voice rule) followed by EvidenceText for the field.
+ * Used only for sourced snapshot fields from ST-008 content; current-
+ * claim fields are rendered separately as markers beside the text.
+ * No styling values are invented here beyond token-consuming scoped
+ * styles (U owns the token system in global.css).
+ */
+import type { EvidenceField } from "../../contracts/index";
+import EvidenceText from "../foundation/EvidenceText.astro";
+
+type Props = { field: EvidenceField<string> };
+
+const { field } = Astro.props as Props;
+---
+
+<p class="captured-text">
+  <span class="captured-text__label">Captured source description:</span>{" "}
+  <EvidenceText field={field} />
+</p>
+
+<style>
+  .captured-text__label {
+    color: var(--color-supporting-ink);
+    font-weight: 700;
+  }
+</style>

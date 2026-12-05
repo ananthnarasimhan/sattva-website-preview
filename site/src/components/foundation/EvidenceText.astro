@@ -1,0 +1,47 @@
+---
+/**
+ * ST-003 (Agent U) — EvidenceText({ field }).
+ *
+ * Contract v1 prop shape: EvidenceTextProps<T> { field: EvidenceField<T> }
+ * (site/src/contracts/components.ts).
+ *
+ * - Sourced field: renders the value as PLAIN TEXT. Astro interpolation
+ *   escapes HTML, so source text can never inject markup. Only textual
+ *   values (string / number / bigint / boolean) render; a non-textual
+ *   sourced value renders nothing rather than "[object Object]"
+ *   (callers pass textual fields to this component).
+ * - Unresolved field (missing / conflicting / needs-confirmation /
+ *   withheld): delegates to MissingData with the field's issueId.
+ *
+ * Import for other agents:
+ *   import EvidenceText from "../components/foundation/EvidenceText.astro";
+ *   (adjust the relative prefix to your file's location)
+ */
+import type { EvidenceTextProps } from "../../contracts/components";
+import MissingData from "./MissingData.astro";
+
+type Props = EvidenceTextProps<unknown>;
+
+const { field } = Astro.props as Props;
+
+let text: string | null = null;
+if (field && field.status === "sourced") {
+  const value: unknown = field.value;
+  if (
+    typeof value === "string" ||
+    typeof value === "number" ||
+    typeof value === "bigint" ||
+    typeof value === "boolean"
+  ) {
+    text = String(value);
+  }
+}
+---
+
+{
+  text !== null ? (
+    <>{text}</>
+  ) : field && field.status !== "sourced" ? (
+    <MissingData issueId={field.issueId} />
+  ) : null
+}

@@ -1,0 +1,28 @@
+---
+/**
+ * ST-019 (Agent J) — /tracking/ safe unresolved-portal page (manifest
+ * routeId "tracking"). All content lives in TrackingNotice
+ * (components/journeys/): DATA-TRACKING-PORTAL markers, no lookup
+ * input, no external portal link, internal Contact/Review next steps.
+ */
+import PreviewLayout from "../../layouts/PreviewLayout.astro";
+import TrackingNotice from "../../components/journeys/TrackingNotice.astro";
+---
+
+<PreviewLayout
+  routeId="tracking"
+  title="Tracking — Sattva website preview"
+  description="No tracking is available in this preview. The approved secure portal requirement is shown as a bold-red marker, with internal next steps."
+>
+  <div class="page-intro">
+    <h1>Tracking</h1>
+    <p class="lead">
+      The captured tracking page offers no usable preview journey: its
+      only content points at an unapproved portal. This preview therefore
+      shows the secure-portal requirement honestly, without any lookup
+      input or invented result.
+    </p>
+  </div>
+
+  <TrackingNotice />
+</PreviewLayout>

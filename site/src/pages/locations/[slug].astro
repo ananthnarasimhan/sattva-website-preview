@@ -1,0 +1,44 @@
+---
+/**
+ * ST-013 (Agent P) — location-candidate detail route (/locations/<slug>/).
+ *
+ * Statically generated from FACILITY_CANDIDATES (ST-007/L): one page
+ * per candidate `routeId`, slug derived single-sourced from the
+ * F-owned manifest path via candidateSlug() (spec-labels.ts), so the
+ * explorer index and these detail routes stay in lockstep with the
+ * registry. The page body is LocationCandidateDetail; this file only
+ * wires routing, title and layout.
+ *
+ * Document title is derived via ST-021's getPreviewTitle(routeId) with
+ * each candidate's own manifest routeId (location-manali, …), giving
+ * "<manifest title> — Sattva website preview" (follow-up U-3).
+ */
+import PreviewLayout from "../../layouts/PreviewLayout.astro";
+import LocationCandidateDetail from "../../components/locations/LocationCandidateDetail.astro";
+import { getPreviewTitle } from "../../lib/metadata";
+import { FACILITY_CANDIDATES } from "../../content/facilities/candidates";
+import type { FacilityCandidate } from "../../contracts/facility";
+import { candidateSlug } from "../../components/locations/spec-labels";
+
+interface Props {
+  candidate: FacilityCandidate;
+}
+
+export async function getStaticPaths() {
+  return FACILITY_CANDIDATES.map((candidate) => ({
+    params: { slug: candidateSlug(candidate) },
+    props: { candidate },
+  }));
+}
+
+const { candidate } = Astro.props as Props;
+const title = getPreviewTitle(candidate.routeId);
+---
+
+<PreviewLayout
+  routeId={candidate.routeId}
+  title={title}
+  description={`Preview candidate record for ${candidate.label}. Content requires review; unresolved identity, specification, tariff, media, contact and directions fields are marked at the point of use.`}
+>
+  <LocationCandidateDetail candidate={candidate} />
+</PreviewLayout>

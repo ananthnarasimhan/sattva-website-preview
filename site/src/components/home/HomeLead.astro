@@ -1,0 +1,170 @@
+---
+/**
+ * ST-011 (Agent H) — HomeLead presentational pattern (Option C).
+ *
+ * Blue lead module paired with a white approved-media / gap module
+ * (U classes: .module-pair, .module-lead, .module-media-gap).
+ * The H1 and subheading are the captured Home hero-slider wording
+ * (snapshot-preview, framed as captured wording below the copy —
+ * never as a verified service promise). Media is slotted via the
+ * shared ResponsiveAsset renderer; the registered record is
+ * unresolved, so a white gap panel with its requirement is shown.
+ * Actions link only to planned manifest routes via sitePath();
+ * activation of those routes is F/U serial work (see ST-011 handoff).
+ */
+import type { EvidenceField } from "../../contracts/evidence-field";
+import { getRouteById } from "../../config/routes";
+import { sitePath } from "../../lib/base-path";
+import EvidenceText from "../foundation/EvidenceText.astro";
+import ResponsiveAsset from "../media/ResponsiveAsset.astro";
+
+const HERO_HEADLINE: EvidenceField<string> = {
+  status: "sourced",
+  value: "Logistics For The Present And The Future",
+  sourceRefs: [
+    {
+      document: "sattva-website-content.md",
+      section: "§1 Home — Hero sliders, slide 2",
+    },
+  ],
+  publication: "snapshot-preview",
+};
+
+const HERO_SUBHEADING: EvidenceField<string> = {
+  status: "sourced",
+  value: "Moving your cargo reliably and responsibly",
+  sourceRefs: [
+    {
+      document: "sattva-website-content.md",
+      section: "§1 Home — Hero sliders, slide 2",
+    },
+  ],
+  publication: "snapshot-preview",
+};
+
+function plannedHref(routeId: string, fallback: string): string {
+  return sitePath(getRouteById(routeId)?.path ?? fallback);
+}
+
+const exploreServicesHref = plannedHref("logistics", "/logistics/");
+const tariffsHref = plannedHref("tariffs", "/tariffs/");
+const enquiryDemoHref = plannedHref("request-quote", "/request-quote/");
+---
+
+<section class="module-pair home-lead" aria-labelledby="home-lead-title">
+  <div class="module-lead surface-brand-blue home-lead-main">
+    <div>
+      <p class="home-lead-label">Captured Home headline</p>
+      <h1 id="home-lead-title" class="type-display">
+        <EvidenceText field={HERO_HEADLINE} />
+      </h1>
+      <p class="lead home-lead-subtitle">
+        <EvidenceText field={HERO_SUBHEADING} />
+      </p>
+      <p class="home-lead-framing">
+        Captured hero wording shown as a snapshot from the source
+        page. It is not, by itself, a verified current service
+        promise in this preview.
+      </p>
+    </div>
+    <div class="home-lead-actions-block">
+      <nav class="home-lead-actions" aria-label="Home shortcuts">
+        <a class="action-link" href={exploreServicesHref}>Explore services</a>
+        <a class="action-link action-link--secondary" href={tariffsHref}>View tariffs</a>
+      </nav>
+      <p class="home-lead-demo">
+        Preview enquiry only — nothing is sent or quoted:
+        <a href={enquiryDemoHref}>Enquiry demo — local only</a>
+      </p>
+    </div>
+  </div>
+  <div class="module-media-gap home-lead-media">
+    <p class="home-media-label">Approved Home photography</p>
+    <ResponsiveAsset assetId="asset-hero-02" />
+    <p class="text-small home-media-caption">
+      No photograph is shown in this slot until an authorised local
+      copy with a confirmed subject and reuse rights is supplied.
+      No stock or generated substitute is presented as a Sattva site.
+    </p>
+    <div class="home-ribs" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <p class="text-small home-media-caption">
+      Non-factual decoration only: abstract container-like ribs, not
+      a depiction of Sattva infrastructure, routes or capacity.
+    </p>
+  </div>
+</section>
+
+<style>
+  .home-lead-main {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-7);
+    min-width: 0;
+  }
+
+  .home-lead-label {
+    margin: 0 0 var(--space-4);
+    font-weight: 700;
+  }
+
+  .home-lead-subtitle {
+    margin: var(--space-5) 0 0;
+  }
+
+  .home-lead-framing {
+    margin: var(--space-5) 0 0;
+    max-width: var(--reading-max);
+  }
+
+  .home-lead-actions-block {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .home-lead-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .home-lead-demo {
+    margin: 0;
+    max-width: var(--reading-max);
+  }
+
+  .home-lead-media {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+  .home-media-label {
+    margin: 0;
+    font-weight: 700;
+  }
+
+  .home-media-caption {
+    margin: 0;
+    color: var(--color-supporting-ink);
+  }
+
+  .home-ribs {
+    display: flex;
+    height: var(--space-8);
+    border: 1px solid var(--color-divider);
+  }
+
+  .home-ribs span {
+    flex: 1 1 0;
+    border-left: 1px solid var(--color-divider);
+    min-width: 0;
+  }
+
+  .home-ribs span:first-child {
+    border-left: 0;
+  }
+</style>

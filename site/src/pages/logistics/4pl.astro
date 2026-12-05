@@ -1,0 +1,16 @@
+---
+/**
+ * ST-012 (Agent S) — /logistics/4pl/ (§6 4PL Logistics source).
+ * Thin route page: all rendering is the shared
+ * LogisticsServicePage over the Agent L `logistics-4pl` record.
+ */
+import LogisticsServicePage from "../../components/logistics/LogisticsServicePage.astro";
+import { getLogisticsServiceByRouteId } from "../../content/logistics/services";
+
+const service = getLogisticsServiceByRouteId("logistics-4pl");
+if (!service) {
+  throw new Error("ST-012: logistics-4pl record missing from LOGISTICS_SERVICES");
+}
+---
+
+<LogisticsServicePage service={service} />

@@ -1,0 +1,64 @@
+---
+/**
+ * ST-012 (Agent S) — reused Home §1 descriptions, rendered ONLY in
+ * their true source context inside specific service pages.
+ *
+ * Selection is by the service record's `reusedHomeDescriptionIds`
+ * (resolved by the parent), never a standalone rail / warehousing /
+ * transport page or section presented as a separate service. Each
+ * article keeps the L record's `reuseContext` visible as small
+ * supporting text, renders `description` via EvidenceText as
+ * captured descriptive copy, and renders every high-risk fragment
+ * split into `claims` as labelled SpecificationRows with the
+ * marker in situ directly under the copy it qualifies.
+ */
+import type { HomeLogisticsDescription } from "../../content/logistics/services";
+import EvidenceText from "../../components/foundation/EvidenceText.astro";
+import ClaimSpecRows from "./ClaimSpecRows.astro";
+
+interface Props {
+  descriptions: readonly HomeLogisticsDescription[];
+}
+
+const { descriptions } = Astro.props as Props;
+---
+
+{
+  descriptions.length > 0 && (
+    <div class="logistics-home-descriptions">
+      {descriptions.map((description) => (
+        <article class="module logistics-home-description">
+          <h3>{description.title}</h3>
+          <p>
+            <EvidenceText field={description.description} />
+          </p>
+          <p class="text-small logistics-home-description__context">
+            Source context: {description.reuseContext}
+          </p>
+          {Object.keys(description.claims).length > 0 && (
+            <p class="logistics-home-description__claims-heading">
+              Unresolved claims in this captured description:
+            </p>
+          )}
+          <ClaimSpecRows claims={description.claims} />
+        </article>
+      ))}
+    </div>
+  )
+}
+
+<style>
+  .logistics-home-descriptions {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .logistics-home-description__context {
+    color: var(--color-supporting-ink);
+  }
+
+  .logistics-home-description__claims-heading {
+    font-weight: 700;
+    margin-block-end: 0;
+  }
+</style>

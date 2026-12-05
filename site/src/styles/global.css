@@ -1,0 +1,916 @@
+/*
+ * ST-003 (Agent U) — shared global stylesheet, Option C token system.
+ *
+ * Governing contracts (rank #3 in stories.md source order, within the
+ * safety/data/hosting rules):
+ * - docs/ux-designs/ux-sattva-2026-12-05/DESIGN.md — owns tokens/composition
+ *   (status: review-ready, updated 2026-12-05, validation_status: not-run)
+ * - docs/ux-designs/ux-sattva-2026-12-05/EXPERIENCE.md — owns behaviour/states
+ * The mockup (mockups/home-option-c.html) is illustration only; where a
+ * readable/accessible peer-contract refinement differs, the contracts win
+ * (deviations recorded in work-status/ST-003.md). The mockup is NOT
+ * browser-verified and neither is this stylesheet beyond build inspection.
+ *
+ * Imported once by PreviewLayout.astro. System fonts only — no remote
+ * requests. No tints, gradients, alpha variants, or extra palette colours:
+ * exactly the eight DESIGN colours below, plus black/white print and
+ * forced-colours system values in those media queries only.
+ */
+
+/* ------------------------------------------------------------------ */
+/* Option C design tokens (DESIGN.md frontmatter, verbatim values)     */
+/* ------------------------------------------------------------------ */
+
+:root {
+  /* Colours — DESIGN.md `colors:` (use exactly these eight) */
+  --color-brand-blue: #275AA9;
+  --color-ink: #272627;
+  --color-header: #383847;
+  --color-canvas: #FFFFFF;
+  --color-panel: #FBFBFB;
+  --color-divider: #EEEEEE;
+  --color-supporting-ink: #4C4C58;
+  --color-data-required: #B91C1C;
+
+  /* Semantic aliases for shell/primitive rules (same values, no new hex) */
+  --color-text: var(--color-ink);
+  --color-text-muted: var(--color-supporting-ink);
+  --color-bg: var(--color-canvas);
+  --color-link: var(--color-brand-blue);
+  --color-focus: var(--color-brand-blue);
+  --color-data-required-bg: var(--color-canvas);
+
+  /* Typography — DESIGN.md `typography.body` (system stack, no downloads) */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas,
+    "Liberation Mono", monospace;
+
+  /* Spacing scale — DESIGN.md `spacing:` (4/8/12/16/24/32/40/48/64) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 2.5rem;
+  --space-8: 3rem;
+  --space-9: 4rem;
+  /* Backwards-compatible short aliases used by shell rules below */
+  --space-xs: var(--space-1);
+  --space-sm: var(--space-2);
+  --space-md: var(--space-4);
+  --space-lg: var(--space-5);
+  --space-xl: var(--space-7);
+
+  /* Layout — DESIGN.md `layout:` (breakpoints are literals in @media) */
+  --content-max: 90rem;
+  --reading-max: 65ch;
+  --target-preferred: 2.75rem;
+  --touch-target: var(--target-preferred);
+  --focus-width: 3px;
+  --focus-offset: 3px;
+
+  /* Shapes — DESIGN.md `rounded:` (modules square, actions sm, inputs md) */
+  --radius-none: 0px;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius: var(--radius-sm);
+
+  color-scheme: light;
+}
+
+/* ------------------------------------------------------------------ */
+/* Base                                                                */
+/* ------------------------------------------------------------------ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+/* DESIGN type roles: H1 = page-title (interior) / display (Home only,
+   via .type-display), H2 = section-title, H3 = item-title. Headings are
+   margin-free by default; patterns below own vertical rhythm. */
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: break-word;
+}
+
+h1 {
+  font-size: clamp(2rem, 3.5vw, 3.25rem);
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+}
+
+h2 {
+  font-size: clamp(1.5rem, 2.7vw, 2.25rem);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+h3 {
+  font-size: 1.25rem;
+  line-height: 1.35;
+}
+
+/* Home H1 only (DESIGN typography.display) — page lanes apply explicitly. */
+.type-display {
+  font-size: clamp(2.25rem, 4.8vw, 4.25rem);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+
+.lead {
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+/* Provenance/captions: never smaller than DESIGN typography.small. */
+.text-small {
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+p {
+  margin-block: 0 1em;
+  overflow-wrap: break-word;
+}
+
+li {
+  overflow-wrap: break-word;
+}
+
+a {
+  color: var(--color-brand-blue);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+a:hover {
+  text-decoration-thickness: 3px;
+}
+
+img,
+.responsive-asset {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+code,
+pre {
+  font-family: var(--font-mono);
+}
+
+/* DESIGN focus rule: 3px solid brand-blue, 3px offset, white separation
+   ring (box-shadow fills the offset gap). On blue/charcoal surfaces the
+   inverse pairing applies: white outline, ink separation ring — visible
+   on both white (~6.7:1 white-on-blue) and dark grounds. */
+:focus-visible {
+  outline: var(--focus-width) solid var(--color-brand-blue);
+  outline-offset: var(--focus-offset);
+  box-shadow: 0 0 0 var(--focus-offset) var(--color-canvas);
+  border-radius: var(--radius-sm);
+}
+
+.surface-brand-blue :focus-visible,
+.surface-header :focus-visible,
+.site-footer :focus-visible {
+  outline-color: var(--color-canvas);
+  box-shadow: 0 0 0 var(--focus-offset) var(--color-ink);
+}
+
+a:focus-visible {
+  position: relative;
+  z-index: 2;
+}
+
+/* Centred shell column (DESIGN layout.content-max 90rem): gutters 1rem
+   mobile → 1.5rem medium (48rem) → 2rem wide (64rem). No fixed heights,
+   so 320px / 200% zoom / 400% reflow keep every marker fully visible. */
+.shell-container {
+  width: min(calc(100% - 2rem), var(--content-max));
+  margin-inline: auto;
+}
+
+@media (min-width: 48rem) {
+  .shell-container {
+    width: min(calc(100% - 3rem), var(--content-max));
+  }
+}
+
+@media (min-width: 64rem) {
+  .shell-container {
+    width: min(calc(100% - 4rem), var(--content-max));
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Surfaces (Option C blue/white modular language)                     */
+/* ------------------------------------------------------------------ */
+
+.surface-canvas {
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+.surface-panel {
+  background-color: var(--color-panel);
+  color: var(--color-ink);
+}
+
+.surface-brand-blue {
+  background-color: var(--color-brand-blue);
+  color: var(--color-canvas);
+}
+
+.surface-header {
+  background-color: var(--color-header);
+  color: var(--color-canvas);
+}
+
+/* Links invert on dark surfaces (white underlined variant, DESIGN
+   EvidenceLink/SiteNavigation). Supporting-ink is never used on blue. */
+.surface-brand-blue a,
+.surface-header a,
+.site-footer a {
+  color: var(--color-canvas);
+}
+
+/* ------------------------------------------------------------------ */
+/* Skip link (first focusable element; visible only when focused)      */
+/* ------------------------------------------------------------------ */
+
+.skip-link {
+  position: absolute;
+  top: -10rem;
+  left: var(--space-4);
+  z-index: 100;
+  padding: var(--space-2) var(--space-4);
+  background-color: var(--color-canvas);
+  color: var(--color-brand-blue);
+  font-weight: 700;
+  border: 2px solid var(--color-brand-blue);
+  border-radius: var(--radius-sm);
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  top: var(--space-4);
+}
+
+/* ------------------------------------------------------------------ */
+/* Preview banner — panel ground per DESIGN PreviewLayout              */
+/* ------------------------------------------------------------------ */
+
+.preview-banner {
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  background-color: var(--color-panel);
+  color: var(--color-ink);
+  font-weight: 700;
+  text-align: center;
+  border-bottom: 1px solid var(--color-divider);
+}
+
+/* ------------------------------------------------------------------ */
+/* White masthead: wordmark + brand marker + primary navigation        */
+/* ------------------------------------------------------------------ */
+
+.site-header {
+  background-color: var(--color-canvas);
+  border-bottom: 1px solid var(--color-divider);
+}
+
+.site-header__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
+  padding-block: var(--space-2);
+}
+
+.site-header__brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-4);
+  min-width: 0;
+}
+
+/* Sourced text wordmark — no invented logo (DATA-GLOBAL-BRAND marker
+   is rendered next to it by PreviewLayout via MissingData). */
+.site-wordmark {
+  color: var(--color-ink);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  min-height: var(--target-preferred);
+  display: inline-flex;
+  align-items: center;
+}
+
+.site-wordmark:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--color-brand-blue);
+  text-decoration-thickness: 3px;
+}
+
+/* Mobile navigation: native <details>/<summary> disclosure named
+   "Menu" — keyboard-operable, works without JavaScript, 44px target,
+   DESIGN inverse-safe focus ring above. */
+.site-nav-details {
+  min-width: 0;
+}
+
+.site-nav-summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-preferred);
+  padding-inline: var(--space-4);
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  border: 1px solid var(--color-supporting-ink);
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  cursor: pointer;
+  list-style-position: inside;
+}
+
+.site-nav {
+  padding-top: var(--space-2);
+}
+
+/* Secondary (footer) nav sits under a small supporting heading. */
+.site-nav__heading {
+  margin: 0 0 var(--space-2);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.site-nav__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-nav__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-preferred);
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-sm);
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+/* Current route: ink label + thick brand-blue underline + aria-current
+   (never colour/underline alone — position in list + attribute agree). */
+.site-nav__link[aria-current="page"] {
+  color: var(--color-ink);
+  font-weight: 700;
+  text-decoration-color: var(--color-brand-blue);
+  text-decoration-thickness: 3px;
+}
+
+.site-nav__list--footer {
+  margin-top: var(--space-2);
+}
+
+/* ------------------------------------------------------------------ */
+/* Breadcrumbs                                                          */
+/* ------------------------------------------------------------------ */
+
+.breadcrumbs {
+  padding-top: var(--space-4);
+}
+
+.breadcrumbs__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-supporting-ink);
+  font-size: 0.9375rem;
+}
+
+.breadcrumbs__item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.breadcrumbs__item:not(:last-child)::after {
+  content: "›";
+  color: var(--color-supporting-ink);
+}
+
+.breadcrumbs__current {
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
+/* ------------------------------------------------------------------ */
+/* Main landmark                                                        */
+/* ------------------------------------------------------------------ */
+
+.site-main {
+  padding-block: var(--space-6) var(--space-9);
+  min-width: 0;
+}
+
+.site-main:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Footer — header-charcoal surface (DESIGN PreviewLayout), white      */
+/* links/text, white-backed markers (base .data-required is white).    */
+/* ------------------------------------------------------------------ */
+
+.site-footer {
+  background-color: var(--color-header);
+  color: var(--color-canvas);
+  border-top: 1px solid var(--color-header);
+}
+
+.site-footer__inner {
+  padding-block: var(--space-6);
+}
+
+.site-footer__wordmark {
+  margin: 0 0 var(--space-1);
+  color: var(--color-canvas);
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+a.site-footer__wordmark {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-preferred);
+}
+
+.site-footer .site-nav__link {
+  color: var(--color-canvas);
+}
+
+.site-footer .site-nav__link[aria-current="page"] {
+  color: var(--color-canvas);
+  text-decoration-color: var(--color-canvas);
+  text-decoration-thickness: 3px;
+}
+
+.site-footer__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+  margin-top: var(--space-6);
+}
+
+@media (min-width: 48rem) {
+  .site-footer__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .site-footer__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.site-footer__heading {
+  margin: 0 0 var(--space-2);
+  font-size: 1rem;
+  color: var(--color-canvas);
+}
+
+.site-footer__section p {
+  margin: 0;
+}
+
+.site-footer__note {
+  margin: var(--space-7) 0 0;
+  color: var(--color-canvas);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+/* ------------------------------------------------------------------ */
+/* Modular primitives (page-family recipes for page lanes; tokens     */
+/* only — page lanes own content/markup in their owned paths)          */
+/* ------------------------------------------------------------------ */
+
+/* Strong blue lead module paired with a white media/gap module
+   (DESIGN HomeLead pattern, generic form). Stacked below the medium
+   breakpoint (48rem); 1.7fr/1fr from medium, DOM order preserved. */
+.module-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border: 1px solid var(--color-divider);
+  background-color: var(--color-canvas);
+}
+
+@media (min-width: 48rem) {
+  .module-pair {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  }
+}
+
+.module-lead {
+  background-color: var(--color-brand-blue);
+  color: var(--color-canvas);
+  padding: var(--space-6);
+  min-width: 0;
+}
+
+@media (min-width: 48rem) {
+  .module-lead {
+    padding: var(--space-7);
+  }
+}
+
+.module-media-gap {
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  padding: var(--space-6);
+  border-top: 1px solid var(--color-divider);
+  min-width: 0;
+}
+
+@media (min-width: 48rem) {
+  .module-media-gap {
+    padding: var(--space-7);
+    border-top: 0;
+    border-left: 1px solid var(--color-divider);
+  }
+}
+
+/* Generic bounded module (records, bands, panels). */
+.module {
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-none);
+  padding: var(--space-5);
+  min-width: 0;
+}
+
+.module--panel {
+  background-color: var(--color-panel);
+}
+
+/* PageIntro recipe (DESIGN): one H1 + qualifier + optional lead in a
+   single reading column — NOT a cloned Home hero on interior pages. */
+.page-intro {
+  display: grid;
+  gap: var(--space-5);
+  max-width: var(--reading-max);
+}
+
+.page-intro > * {
+  margin: 0;
+}
+
+/* NarrativeSections recipe: reading measure, topic gap spacing-6. */
+.narrative-sections {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.narrative-section {
+  max-width: var(--reading-max);
+  min-width: 0;
+}
+
+/* NotFoundPanel recipe (404 content wrapper in PreviewLayout pages). */
+.not-found-panel {
+  background-color: var(--color-canvas);
+  border: 1px solid var(--color-divider);
+  padding: var(--space-6);
+  max-width: var(--reading-max);
+}
+
+.not-found-panel > :last-child {
+  margin-bottom: 0;
+}
+
+/* RecordIndex recipe (lists of records; page lanes own the records). */
+.record-index {
+  display: grid;
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 30rem) {
+  .record-index {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .record-index {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.record-index__item {
+  background-color: var(--color-canvas);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-none);
+  padding: var(--space-5);
+  min-width: 0;
+}
+
+/* SpecificationRows recipe (<dl> label/value; page lanes own markup).
+   Supporting-ink labels, ink values, divider rules, spacing-4 padding;
+   stacks label-over-value by default, side-by-side from 30rem only
+   when markers fit (minmax(0,…) keeps long text wrap-safe). */
+.spec-rows {
+  margin: 0;
+}
+
+.spec-rows > div {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--color-divider);
+  min-width: 0;
+}
+
+.spec-rows dt {
+  color: var(--color-supporting-ink);
+  font-weight: 700;
+}
+
+.spec-rows dd {
+  margin: 0;
+  color: var(--color-ink);
+}
+
+@media (min-width: 30rem) {
+  .spec-rows > div {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--space-5);
+  }
+}
+
+/* ActionLink pattern (DESIGN): blue/white primary, white/blue outlined
+   secondary; inverse pairings on blue surfaces. Anchors only ever point
+   at real enabled routes — unresolved actions show a marker instead. */
+.action-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target-preferred);
+  padding: var(--space-3) var(--space-5);
+  background-color: var(--color-brand-blue);
+  color: var(--color-canvas);
+  border: 1px solid var(--color-brand-blue);
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  text-decoration: none;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.action-link:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+.action-link--secondary {
+  background-color: var(--color-canvas);
+  color: var(--color-brand-blue);
+  border-color: var(--color-brand-blue);
+}
+
+.surface-brand-blue .action-link {
+  background-color: var(--color-canvas);
+  color: var(--color-brand-blue);
+  border-color: var(--color-canvas);
+}
+
+.surface-brand-blue .action-link--secondary {
+  background-color: var(--color-brand-blue);
+  color: var(--color-canvas);
+  border-color: var(--color-canvas);
+}
+
+/* ResponsiveAsset frame + missing-media panel (DESIGN ResponsiveAsset:
+   square-edged frame, divider border, canvas ground; missing
+   informative media is a substantial white panel, never a broken img). */
+.responsive-asset {
+  background-color: var(--color-canvas);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-none);
+}
+
+.asset-gap-panel {
+  display: block;
+  max-width: 100%;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-none);
+  padding: var(--space-5);
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------------ */
+/* Missing-data markers (stories §3 + DESIGN/EXPERIENCE Option C)      */
+/*                                                                     */
+/* #B91C1C bold on WHITE canvas — the only approved pairing. On       */
+/* blue/charcoal modules the white inset chip/panel always sits       */
+/* behind the red text (base rule is already white; the --on-dark     */
+/* modifier and surface context rules make the guarantee explicit     */
+/* for hand-authored marks and component-rendered marks alike).       */
+/* Red directly on blue/charcoal is never used. Print keeps the       */
+/* bold label + visible issue ID in monochrome (see print block).     */
+/* ------------------------------------------------------------------ */
+
+.data-required {
+  color: var(--color-data-required);
+  background-color: var(--color-canvas);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  padding: 0.125rem var(--space-2);
+  border-radius: var(--radius-none);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* Explicit white-inset variant for marks placed on blue/charcoal. */
+.data-required--on-dark {
+  background-color: var(--color-canvas);
+  box-shadow: inset 0 0 0 1px var(--color-canvas);
+}
+
+.surface-brand-blue .data-required,
+.surface-header .data-required,
+.site-footer .data-required {
+  background-color: var(--color-canvas);
+}
+
+a.data-required-link {
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+
+a.data-required-link:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--color-data-required);
+  text-decoration-thickness: 2px;
+}
+
+.surface-brand-blue a.data-required-link:hover,
+.surface-header a.data-required-link:hover,
+.site-footer a.data-required-link:hover {
+  text-decoration-color: var(--color-canvas);
+}
+
+/* Visible hint appended to external links (EvidenceLink). */
+.external-link-hint {
+  font-size: 0.9em;
+  overflow-wrap: break-word;
+}
+
+/* ------------------------------------------------------------------ */
+/* Reduced motion / forced colours                                    */
+/* ------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .data-required {
+    border: 1px solid CanvasText;
+    forced-color-adjust: none;
+    color: CanvasText;
+    background-color: Canvas;
+  }
+
+  :focus-visible {
+    outline-color: Highlight;
+    box-shadow: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Print — markers stay bold and labelled even on monochrome printers */
+/* ------------------------------------------------------------------ */
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  body {
+    background-color: #ffffff;
+    color: #000000;
+    font-size: 11pt;
+  }
+
+  .skip-link {
+    display: none;
+  }
+
+  .preview-banner {
+    background-color: #ffffff;
+    color: #000000;
+    border-bottom: 2px solid #000000;
+  }
+
+  .site-header,
+  .site-footer,
+  .surface-brand-blue,
+  .surface-header,
+  .surface-panel,
+  .module-lead {
+    background-color: #ffffff;
+    color: #000000;
+    border-color: #000000;
+  }
+
+  /* Expand the disclosure in print so navigation is not lost when the
+     <details> element is closed on screen. */
+  .site-nav-summary {
+    display: none;
+  }
+
+  .site-nav-details > nav {
+    display: block !important;
+    content-visibility: visible;
+  }
+
+  a {
+    color: #000000;
+    text-decoration: underline;
+  }
+
+  /* Marker TEXT (prefix + label + visible issue ID) is the
+     monochrome-safe signal; black bold + border keeps it unmistakable
+     even where red cannot be printed. */
+  .data-required {
+    color: #000000;
+    background-color: #ffffff;
+    border: 1px solid #000000;
+    font-weight: 700;
+  }
+
+  h1,
+  h2,
+  h3,
+  dt,
+  figcaption {
+    break-after: avoid;
+  }
+}

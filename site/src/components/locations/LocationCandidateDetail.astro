@@ -1,0 +1,150 @@
+---
+/**
+ * ST-013 (Agent P) — full body for one location-candidate detail page.
+ *
+ * Composition (EXPERIENCE.md Locations family / Flow 3):
+ * PageIntro (PREVIEW CANDIDATE qualifier + H1 + source-context lead)
+ * -> blue candidate-status module carrying the identity marker on
+ * blue (white inset backing via U's `.surface-brand-blue` context
+ * rule; red text never sits directly on blue)
+ * -> captured source-context summary (sourceRefs sections only —
+ * sourced descriptive context, no spec values)
+ * -> Pondicherry sub-site contexts (Pondicherry only, separate)
+ * -> SpecificationRows (sourced value or bold-red field marker)
+ * -> related tariff source records -> media gap panel
+ * -> safe contact + directions markers -> back link to the explorer.
+ *
+ * Every candidate is labelled a preview candidate. Nothing on this
+ * page asserts a verified terminal, legal entity, classification,
+ * capacity, address, service, contact, direction, or photograph.
+ */
+import EvidenceText from "../foundation/EvidenceText.astro";
+import { sitePath } from "../../lib/base-path";
+import type { FacilityCandidate } from "../../contracts/facility";
+import CandidateContactDirections from "./CandidateContactDirections.astro";
+import CandidateMedia from "./CandidateMedia.astro";
+import CandidateSpecRows from "./CandidateSpecRows.astro";
+import CandidateTariffs from "./CandidateTariffs.astro";
+import PondicherrySubSites from "./PondicherrySubSites.astro";
+import { candidateSourceSections } from "./spec-labels";
+
+interface Props {
+  candidate: FacilityCandidate;
+}
+
+const { candidate } = Astro.props as Props;
+
+const sourceSections = candidateSourceSections(candidate);
+const isPondicherry = candidate.id === "facility-pondicherry";
+---
+
+<div class="locations-detail">
+  <div class="page-intro">
+    <p class="locations-kicker">
+      Preview candidate — source-geography record requiring confirmation
+    </p>
+    <h1>{candidate.label} — location candidate</h1>
+    <p class="lead">
+      Captured source context for the {candidate.label} geography, with
+      unresolved identity, specification, tariff, media, contact and directions
+      fields marked at the point of use.
+    </p>
+  </div>
+
+  <section
+    class="module-lead surface-brand-blue locations-status"
+    aria-labelledby="candidate-status"
+  >
+    <h2 id="candidate-status">Candidate status</h2>
+    <p>
+      This is a preview record for a captured source geography. It does not
+      assert a current operational terminal, a legal entity, or a facility
+      classification.
+    </p>
+    <p>
+      <strong>Facility identity / classification:</strong>{" "}
+      <EvidenceText field={candidate.identity} />
+    </p>
+  </section>
+
+  <section class="locations-section" aria-labelledby="source-context">
+    <h2 id="source-context">Captured source context</h2>
+    <p>
+      This candidate is drawn from the captured source sections for{" "}
+      {candidate.label}:
+    </p>
+    <ul>
+      {sourceSections.map((section) => <li>{section}</li>)}
+    </ul>
+    <p>
+      Descriptive wording on this page is limited to that captured source
+      context. Where a field needs confirmation, the marker sits in the exact
+      row or panel where the value belongs.
+    </p>
+  </section>
+
+  {isPondicherry && <PondicherrySubSites />}
+
+  <section class="locations-section" aria-labelledby="candidate-specs">
+    <h2 id="candidate-specs">Specifications</h2>
+    <p>
+      Each row shows a sourced value or a bold-red field marker where
+      confirmation is required. Security arrangements are not operating hours,
+      and a proposed expansion is not current capacity.
+    </p>
+    <CandidateSpecRows candidate={candidate} />
+  </section>
+
+  <CandidateTariffs candidate={candidate} />
+  <CandidateMedia candidate={candidate} />
+  <CandidateContactDirections candidate={candidate} />
+
+  <nav aria-label="Location candidates" class="locations-back">
+    <p>
+      <a class="action-link action-link--secondary" href={sitePath("/locations/")}>
+        All location candidates
+      </a>
+    </p>
+  </nav>
+</div>
+
+<style>
+  .locations-detail {
+    display: grid;
+    gap: var(--space-7);
+    min-width: 0;
+  }
+
+  .locations-kicker {
+    margin: 0;
+    color: var(--color-brand-blue);
+    font-weight: 700;
+  }
+
+  .locations-status h2 {
+    color: var(--color-canvas);
+    margin-top: 0;
+  }
+
+  .locations-section {
+    min-width: 0;
+  }
+
+  .locations-section > h2 {
+    margin-top: 0;
+  }
+
+  /* Sections rendered by child components (tariffs/media/contact/
+     Pondicherry sub-sites) carry the same spacing rhythm. */
+  :global(.locations-section) {
+    min-width: 0;
+  }
+
+  .locations-detail > :global(.locations-section) {
+    margin-top: 0;
+  }
+
+  .locations-back p {
+    margin: 0;
+  }
+</style>

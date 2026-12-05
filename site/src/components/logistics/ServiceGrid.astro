@@ -1,0 +1,115 @@
+---
+/**
+ * ST-012 (Agent S) — hub ServiceGrid (DESIGN/EXPERIENCE ServiceGrid
+ * pattern). DOM order is exactly the order supplied by the parent
+ * (CFS, ICD, 4PL, Parks by routeId — never record order, never
+ * reordered by CSS). Each cell is a plain semantic list item:
+ * blue short label, ink title linking to the service page,
+ * captured overview via EvidenceText as supporting description,
+ * and the captured-source line. No nested interactive targets,
+ * no click-anywhere cards, no media (all photography unresolved;
+ * detail pages carry the ResponsiveAsset gap slots).
+ */
+import type { LogisticsServiceRecord } from "../../content/logistics/services";
+import EvidenceText from "../../components/foundation/EvidenceText.astro";
+import {
+  SERVICE_SHORT_LABEL,
+  serviceHref,
+  sourceSectionsText,
+} from "./servicePresentation";
+
+interface Props {
+  services: readonly LogisticsServiceRecord[];
+}
+
+const { services } = Astro.props as Props;
+---
+
+<ul class="logistics-service-grid">
+  {
+    services.map((service) => (
+      <li
+        class:list={[
+          "logistics-service-cell",
+          (service.routeId === "logistics-icd" ||
+            service.routeId === "logistics-parks") &&
+            "logistics-service-cell--panel",
+          (service.routeId === "logistics-cfs" ||
+            service.routeId === "logistics-parks") &&
+            "logistics-service-cell--span-7",
+          (service.routeId === "logistics-icd" ||
+            service.routeId === "logistics-4pl") &&
+            "logistics-service-cell--span-5",
+        ]}
+      >
+        <p class="logistics-service-cell__label">
+          {SERVICE_SHORT_LABEL[service.id] ?? service.title}
+        </p>
+        <h3>
+          <a href={serviceHref(service)}>{service.title}</a>
+        </h3>
+        <p>
+          <EvidenceText field={service.overview} />
+        </p>
+        <p class="text-small logistics-service-cell__source">
+          Captured source: {sourceSectionsText(service.sourceRefs)}
+        </p>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .logistics-service-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .logistics-service-cell {
+    background-color: var(--color-canvas);
+    border: 1px solid var(--color-divider);
+    border-radius: var(--radius-none);
+    padding: var(--space-6);
+    min-width: 0;
+  }
+
+  .logistics-service-cell--panel {
+    background-color: var(--color-panel);
+  }
+
+  .logistics-service-cell__label {
+    color: var(--color-brand-blue);
+    font-weight: 700;
+    margin-block-end: var(--space-2);
+  }
+
+  .logistics-service-cell h3 a {
+    color: var(--color-ink);
+  }
+
+  .logistics-service-cell__source {
+    color: var(--color-supporting-ink);
+    margin-block-end: 0;
+  }
+
+  /* From the medium breakpoint the unequal Option C spans apply
+     (CFS 7, ICD 5, 4PL 5, Parks 7 of twelve tracks). DOM order is
+     preserved at every width; cells never reorder. */
+  @media (min-width: 48rem) {
+    .logistics-service-grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    .logistics-service-cell--span-7 {
+      grid-column: span 7;
+    }
+
+    .logistics-service-cell--span-5 {
+      grid-column: span 5;
+    }
+  }
+</style>

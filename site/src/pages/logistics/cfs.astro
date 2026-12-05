@@ -1,0 +1,18 @@
+---
+/**
+ * ST-012 (Agent S) — /logistics/cfs/ (§7 Container Freight Stations).
+ * Thin route page over the Agent L `logistics-cfs` record. CFS
+ * scope follows `facilityCandidateIds`: all four visible §7
+ * geographies (Manali, Vichoor, Ambur, Visakhapatnam) — never
+ * narrowed to Manali/Vichoor alone.
+ */
+import LogisticsServicePage from "../../components/logistics/LogisticsServicePage.astro";
+import { getLogisticsServiceByRouteId } from "../../content/logistics/services";
+
+const service = getLogisticsServiceByRouteId("logistics-cfs");
+if (!service) {
+  throw new Error("ST-012: logistics-cfs record missing from LOGISTICS_SERVICES");
+}
+---
+
+<LogisticsServicePage service={service} />

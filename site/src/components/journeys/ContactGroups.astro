@@ -1,0 +1,203 @@
+---
+/**
+ * ST-017 (Agent J) — ContactGroups presentational pattern (DESIGN.md /
+ * EXPERIENCE.md): HQ + division + geography-candidate contact structure.
+ *
+ * Consumes ONLY existing domain records:
+ * - GLOBAL_CONTENT fields (Agent G, ST-005) via EvidenceText — every
+ *   contact value is currently unresolved/withheld, so each renders a
+ *   bold-red MissingData marker at the point of use and is never a link.
+ * - FACILITY_CANDIDATES specs (Agent L, ST-007): postalAddress,
+ *   contacts (withheld) and directions (missing) per candidate.
+ * No phone/email/address value, working hour, map, pin or coordinate is
+ * copied or invented here. If a field later becomes sourced, EvidenceText
+ * renders its plain text; tel:/mailto: links would still require an
+ * approved publication decision (ST-005 gate) and are not added speculatively.
+ *
+ * Directions: no destination evidence exists (DATA-FACILITIES-DIRECTIONS),
+ * so there is deliberately no map iframe, pin, or automatic remote load.
+ */
+import { GLOBAL_CONTENT } from "../../content/global/global";
+import { FACILITY_CANDIDATES } from "../../content/facilities/candidates";
+import { getRouteById } from "../../config/routes";
+import { sitePath } from "../../lib/base-path";
+import EvidenceText from "../foundation/EvidenceText.astro";
+import MissingData from "../foundation/MissingData.astro";
+
+const corporateOfficeHref = sitePath("/about/corporate-office/");
+
+// Source §15 accordion headings whose bodies were empty in the captured
+// source (structure only — no details invented for these groups).
+const DIVISION_GROUPS: readonly string[] = [
+  "Logistics group",
+  "IT Services",
+  "Construction",
+  "Agro Services",
+];
+---
+
+<section class="contact-group module" aria-labelledby="contact-hq-heading">
+  <h2 id="contact-hq-heading">Head office</h2>
+  <p class="contact-note">
+    The captured source lists this group heading with head-office details.
+    No public contact detail in this preview has publication approval yet,
+    so each value below shows its missing-data marker instead of a value.
+  </p>
+  <dl class="spec-rows">
+    <div>
+      <dt>Address</dt>
+      <dd><EvidenceText field={GLOBAL_CONTENT.hqAddressWording} /></dd>
+    </div>
+    <div>
+      <dt>Phone</dt>
+      <dd><EvidenceText field={GLOBAL_CONTENT.primaryPhone} /></dd>
+    </div>
+    <div>
+      <dt>Public enquiry email</dt>
+      <dd><EvidenceText field={GLOBAL_CONTENT.enquiryEmail} /></dd>
+    </div>
+    <div>
+      <dt>Public enquiry postal address</dt>
+      <dd><EvidenceText field={GLOBAL_CONTENT.enquiryAddress} /></dd>
+    </div>
+    <div>
+      <dt>Telefax</dt>
+      <dd><EvidenceText field={GLOBAL_CONTENT.hqTelefax} /></dd>
+    </div>
+    <div>
+      <dt>Publication approval for contact details</dt>
+      <dd><EvidenceText field={GLOBAL_CONTENT.contactPublicationApproval} /></dd>
+    </div>
+    <div>
+      <dt>Named staff contact details</dt>
+      <dd><EvidenceText field={GLOBAL_CONTENT.namedStaffContacts} /></dd>
+    </div>
+    <div>
+      <dt>Directions</dt>
+      <dd>
+        <MissingData issueId="DATA-FACILITIES-DIRECTIONS" />
+        <span class="contact-directions-note">
+          No approved directions destination has been supplied, so no map
+          is loaded in this preview.
+        </span>
+      </dd>
+    </div>
+  </dl>
+  <p class="contact-note">
+    <a href={corporateOfficeHref}>
+      Corporate Office page (leadership and office context)
+    </a>
+  </p>
+</section>
+
+<section class="contact-group module" aria-labelledby="contact-divisions-heading">
+  <h2 id="contact-divisions-heading">Divisions</h2>
+  <p class="contact-note">
+    The captured contact page names the following groups with empty
+    content areas. No contact details are present for them in the source,
+    and none are invented here.
+  </p>
+  {
+    DIVISION_GROUPS.map((group) => (
+      <div class="contact-division">
+        <h3>{group}</h3>
+        <p class="contact-note">
+          No contact details are present in the captured source for this
+          group. Nothing is shown here to avoid inventing a contact.
+        </p>
+      </div>
+    ))
+  }
+</section>
+
+<section class="contact-group module" aria-labelledby="contact-facilities-heading">
+  <h2 id="contact-facilities-heading">Geography candidates</h2>
+  <p class="contact-note">
+    These are source-geography preview records, not a verified count of
+    operational terminals. Each candidate&rsquo;s postal address is
+    unresolved, its contacts are withheld pending publication approval,
+    and no directions destination has been supplied.
+  </p>
+  {
+    FACILITY_CANDIDATES.map((candidate) => {
+      const route = getRouteById(candidate.routeId);
+      const detailHref = route ? sitePath(route.path) : undefined;
+      const postalAddress = candidate.specs["postalAddress"];
+      const contacts = candidate.specs["contacts"];
+      const directions = candidate.specs["directions"];
+      return (
+        <div class="contact-candidate">
+          <h3>
+            {candidate.label} (geography candidate)
+            {detailHref && (
+              <>
+                {" "}
+                <a class="contact-candidate-link" href={detailHref}>
+                  candidate details
+                </a>
+              </>
+            )}
+          </h3>
+          <dl class="spec-rows">
+            <div>
+              <dt>Postal address</dt>
+              <dd>
+                {postalAddress && <EvidenceText field={postalAddress} />}
+              </dd>
+            </div>
+            <div>
+              <dt>Contacts</dt>
+              <dd>{contacts && <EvidenceText field={contacts} />}</dd>
+            </div>
+            <div>
+              <dt>Directions</dt>
+              <dd>{directions && <EvidenceText field={directions} />}</dd>
+            </div>
+          </dl>
+        </div>
+      );
+    })
+  }
+</section>
+
+<section class="contact-group module" aria-labelledby="contact-privacy-heading">
+  <h2 id="contact-privacy-heading">Privacy notice</h2>
+  <p class="contact-note">
+    An owner-approved preview and privacy notice has not been supplied.
+  </p>
+  <p>
+    <EvidenceText field={GLOBAL_CONTENT.privacyNotice} />
+  </p>
+</section>
+
+<style>
+  .contact-group {
+    margin-top: var(--space-6);
+    min-width: 0;
+  }
+
+  .contact-note {
+    max-width: var(--reading-max);
+    color: var(--color-supporting-ink);
+  }
+
+  .contact-directions-note {
+    display: block;
+    margin-top: var(--space-2);
+    max-width: var(--reading-max);
+  }
+
+  .contact-division {
+    padding-top: var(--space-4);
+  }
+
+  .contact-candidate {
+    padding-top: var(--space-5);
+    min-width: 0;
+  }
+
+  .contact-candidate-link {
+    font-size: 1rem;
+    overflow-wrap: anywhere;
+  }
+</style>

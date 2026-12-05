@@ -1,0 +1,50 @@
+---
+/**
+ * ST-014 (Agent C) — /about/founder/ (routeId "about-founder").
+ * Renders the single ST-006 founder person record (s-santhanam).
+ * Role, positions held, experience history and portrait are field
+ * markers at their positions via PersonSection; the portrait slot
+ * additionally uses M's registered asset-founder-portrait-01
+ * (reconciled from ST-006's planned
+ * asset-company-portrait-s-santhanam) as a ResponsiveAsset gap panel.
+ */
+import PreviewLayout from "../../layouts/PreviewLayout.astro";
+import AboutSubNav from "../../components/company/AboutSubNav.astro";
+import PersonSection from "../../components/company/PersonSection.astro";
+import {
+  FOUNDER_PERSON_ID,
+  PEOPLE_BY_ID,
+} from "../../content/company/company";
+
+const founder = PEOPLE_BY_ID.get(FOUNDER_PERSON_ID);
+if (!founder) {
+  throw new Error(
+    `ST-014 founder page: person record "${FOUNDER_PERSON_ID}" missing from PEOPLE_BY_ID`,
+  );
+}
+---
+
+<PreviewLayout
+  routeId="about-founder"
+  title="Founder — Sattva website preview"
+  description="Captured source founder biography text for review, with role, positions and portrait marked where confirmation is needed."
+>
+  <div class="page-intro">
+    <h1>Founder</h1>
+    <p class="lead">
+      Captured source biography text. Current role, held positions,
+      experience history and portrait need confirmation and are
+      shown as markers at those points.
+    </p>
+  </div>
+
+  <AboutSubNav currentRouteId="about-founder" />
+
+  <div class="narrative-sections">
+    <PersonSection
+      person={founder}
+      headingLevel="h2"
+      portraitAssetId="asset-founder-portrait-01"
+    />
+  </div>
+</PreviewLayout>

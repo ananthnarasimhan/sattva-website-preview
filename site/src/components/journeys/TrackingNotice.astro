@@ -1,0 +1,86 @@
+---
+/**
+ * ST-019 (Agent J) — TrackingNotice presentational pattern (DESIGN.md /
+ * EXPERIENCE.md): an unresolved secure-portal requirement panel.
+ *
+ * Safety rules honoured here:
+ * - The captured source tracking page embeds a raw HTTP IP portal URL.
+ *   It is NEVER linked, embedded, requested or reproduced in this preview.
+ * - No lookup input exists, so nothing can produce a fake shipment result.
+ * - BL/container (or any other) identifier support is NOT assumed; the
+ *   supported-identifier and support-instruction requirements are shown
+ *   as DATA-TRACKING-PORTAL markers until owner evidence is supplied.
+ * - The only next steps are working internal preview links (Contact,
+ *   and the planned Review register). No support phone or SLA is invented.
+ * A future approved HTTPS handoff requires separate approval/stories.
+ */
+import { sitePath } from "../../lib/base-path";
+import MissingData from "../foundation/MissingData.astro";
+
+const contactHref = sitePath("/contact/");
+const reviewHref = sitePath("/review/");
+---
+
+<section class="tracking-notice module" aria-labelledby="tracking-heading">
+  <h2 id="tracking-heading">Tracking is not available in this preview</h2>
+  <p>
+    This preview does not connect to any tracking system. Do not rely on
+    it to check a shipment: no identifier is accepted here and no tracking
+    result is shown.
+  </p>
+
+  <dl class="spec-rows">
+    <div>
+      <dt>Approved secure (HTTPS) tracking portal</dt>
+      <dd><MissingData issueId="DATA-TRACKING-PORTAL" /></dd>
+    </div>
+    <div>
+      <dt>Supported lookup identifiers</dt>
+      <dd>
+        <MissingData issueId="DATA-TRACKING-PORTAL" />
+        <span class="tracking-note">
+          Which identifiers (for example a booking or container reference)
+          the portal supports has not been supplied or confirmed, so no
+          identifier type is assumed here.
+        </span>
+      </dd>
+    </div>
+    <div>
+      <dt>Tracking support instructions</dt>
+      <dd>
+        <MissingData issueId="DATA-TRACKING-PORTAL" />
+        <span class="tracking-note">
+          Approved support instructions have not been supplied, so no
+          support contact or response time is shown here.
+        </span>
+      </dd>
+    </div>
+  </dl>
+
+  <h3>Safe next steps in this preview</h3>
+  <p>
+    <a class="action-link" href={contactHref}>Contact</a>{" "}
+    <a class="action-link action-link--secondary" href={reviewHref}>
+      Review register (planned)
+    </a>
+  </p>
+  <p class="tracking-note">
+    The review register will list this portal requirement with its issue
+    anchor. Until an approved secure portal is supplied, this panel is
+    the intended outcome of the tracking journey.
+  </p>
+</section>
+
+<style>
+  .tracking-notice {
+    margin-top: var(--space-6);
+    min-width: 0;
+  }
+
+  .tracking-note {
+    display: block;
+    margin-top: var(--space-2);
+    max-width: var(--reading-max);
+    color: var(--color-supporting-ink);
+  }
+</style>

@@ -1,0 +1,170 @@
+# Sattva Website Preview — Asset Register (ST-010, Agent M)
+
+Human-readable register for the media inventory in
+`site/src/content/assets/assets.ts` (+ `issues.ts`). Contract v1.
+
+- **Source captured:** `sattva-website-content.md` (retrieved 2026-12-05
+  per its header). Every `sourceUrl` below is **as captured there**
+  (absolute `https://sattva.in/images/...` forms), kept as provenance
+  only — never as a build/runtime dependency.
+- **Downloads made: NONE.** No explicit authorisation and no local
+  copies were supplied in this project, so nothing was fetched from
+  sattva.in or anywhere else, and nothing bypassed. Every record
+  below is therefore `permission = BLOCKED/missing`,
+  `local file = NONE`, `status = missing` with a DataIssue ID.
+- **No guessed identities.** Filenames and page contexts are
+  provenance, not confirmed depictions (ACT-021/028). Where the
+  source does not identify a subject/caption/client/person, this
+  register says **unidentified in source**. Alt text stays an
+  unresolved field for every record; `decorative` is never asserted
+  without a decision.
+- **No stock/generated substitutes, no client-logo wall.** Unresolved
+  slots render bold-red markers via Agent U's media renderer.
+- Counts (from the capture, distinct sources deduped by URL):
+  **59 distinct image files + 1 video-poster slot (no file captured)
+  = 60 AssetRecords**; 61 image occurrences in the document body
+  (two files reused) + the global logo on all 15 captured pages =
+  **76 usages**; 1 commented-only image **excluded** (see §7).
+  (ACT-021's live-HTML audit counted 74 elements / 57 distinct
+  sources; the small difference is capture basis — this register
+  counts only what `sattva-website-content.md` actually captures,
+  e.g. header/footer social icons have no file URLs there.)
+
+## 1. Global brand — issue `DATA-GLOBAL-BRAND`
+
+| Asset ID | Context (page/section) | Source URL (as captured) | Distinct / repeat | Permission | Local file |
+| --- | --- | --- | --- | --- | --- |
+| `asset-logo-01` | Global header top bar, links to home; repeated on every page | `https://sattva.in/images/logo_footer.png` | Distinct file; 15 page usages | BLOCKED/missing | NONE |
+
+Header/footer **social icons** (YouTube/Instagram/X in the header;
+Facebook/Twitter/Tumblr in the footer): the capture lists link
+destinations only — **no image file URLs captured**, so no asset
+records exist for them. The footer three are `#` placeholders and
+must not be recreated (`DATA-GLOBAL-SOCIALS`, Agent G). Any future
+icon artwork needs authorised supply (request via
+`DATA-GLOBAL-BRAND` / global domain).
+
+## 2. Facility images — issue `DATA-ASSETS-PERMISSION-FACILITY-IMAGES`
+
+| Asset ID | Context | Source URL | Distinct / repeat | Permission | Local file |
+| --- | --- | --- | --- | --- | --- |
+| `asset-new-icd-01` | §1 Home — “New ICD and Warehouse at Bengaluru” announcement | `https://sattva.in/images/New-ICD.jpg` | Distinct | BLOCKED/missing | NONE |
+| `asset-bg-01` | §7 CFS Manali (after Infrastructure) **and** §9 Logistics Park Bengaluru (after Infrastructure) | `https://sattva.in/images/bg_1.jpg` | **Repeat: 1 file, 2 usages, 2 different facility contexts — subject unidentified in source; do not label as either site** | BLOCKED/missing | NONE |
+| `asset-vichoor-01` | §7 CFS — Vichoor | `https://sattva.in/images/vichoor.jpg` | Distinct; depiction unconfirmed | BLOCKED/missing | NONE |
+| `asset-ambur-01` | §7 CFS — Ambur | `https://sattva.in/images/ambur.jpg` | Distinct; depiction unconfirmed | BLOCKED/missing | NONE |
+| `asset-visakhapatnam-01` | §7 CFS — Visakhapatnam | `https://sattva.in/images/visakha.jpg` | Distinct; depiction unconfirmed | BLOCKED/missing | NONE |
+| `asset-arakkonam-01` | §8 ICD — SICAL SATTVA ICD (Arakkonam) | `https://sattva.in/images/arakkonam.jpg` | Distinct; depiction unconfirmed | BLOCKED/missing | NONE |
+| `asset-pondicherry-01` | §8 ICD Pondicherry **and** §9 Logistics Park Pondicherry | `https://sattva.in/images/pondicherry.jpg` | **Repeat: 1 file, 2 usages**; depiction unconfirmed | BLOCKED/missing | NONE |
+| `asset-bengaluru-01` | §8 ICD — Bengaluru | `https://sattva.in/images/bengaluru.jpg` | Distinct; depiction unconfirmed | BLOCKED/missing | NONE |
+| `asset-gummidipoondi-01` | §9 Logistics Park — Gummidipoondi | `https://sattva.in/images/gummidipoondi.jpg` | Distinct; depiction unconfirmed | BLOCKED/missing | NONE |
+| `asset-bg-04` | §6 4PL Logistics (after Services) | `https://sattva.in/images/bg_4.jpg` | Distinct; subject unidentified in source | BLOCKED/missing | NONE |
+
+## 3. Portraits — issue `DATA-ASSETS-PERMISSION-PORTRAITS`
+
+| Asset ID | Context | Source URL | Distinct / repeat | Permission | Local file |
+| --- | --- | --- | --- | --- | --- |
+| `asset-founder-portrait-01` | §3 Founder page portrait (person identity **unidentified in source** — not asserted from filename/context) | `https://sattva.in/images/founder.jpg` | Distinct | BLOCKED/missing | NONE |
+
+§4 Management contains **no image elements** in the source capture:
+no management portraits exist to record. Supplying any requires
+authorised files + confirmed identities/consent (see issue text);
+none are inferred here. (§10 Corporate Office likewise has no
+images; §12 Agro and §13 IT pages have no images of their own —
+their Home cards are rows in §6 below.)
+
+## 4. Awards — issue `DATA-ASSETS-PERMISSION-AWARDS`
+
+Captions are as captured in §5 (spelling preserved). **`awards8.png`
+(and awards1–3) do not appear in the capture** — numbering gaps are
+noted, never filled by invention.
+
+| Asset ID | Context / caption as captured | Source URL | Distinct / repeat | Permission | Local file |
+| --- | --- | --- | --- | --- | --- |
+| `asset-award-01` | §5 Awards — caption after image: “Corporate Social Responsibility Award of the year 2012 - SATTVA GROUP” | `https://sattva.in/images/awards4.png` | Distinct | BLOCKED/missing | NONE |
+| `asset-award-02` | §5 Awards — caption after image: “Best Inland Container Depot of the year 2012 - SATTVA LOGISTICS GROUP” | `https://sattva.in/images/awards5.png` | Distinct | BLOCKED/missing | NONE |
+| `asset-award-03` | §5 Awards — **no caption between this image and the next; caption unidentified in source** | `https://sattva.in/images/awards6.png` | Distinct | BLOCKED/missing | NONE |
+| `asset-award-04` | §5 Awards — text “2015 Exim awared” follows this image; **association ambiguous in source** (it follows two consecutive photos) | `https://sattva.in/images/awards7.png` | Distinct | BLOCKED/missing | NONE |
+| `asset-award-05` | §5 Awards — caption after image: “Award shield 1” | `https://sattva.in/images/awards9.png` | Distinct | BLOCKED/missing | NONE |
+| `asset-award-06` | §5 Awards — caption after image: “Chairman Award recd from Nirmala Sitharaman-ministry of shipping -2-2016” | `https://sattva.in/images/awards10.png` | Distinct | BLOCKED/missing | NONE |
+| `asset-award-07` | §5 Awards — caption after image: “Sattva-CFS Specific Award 2015” | `https://sattva.in/images/awards11.png` | Distinct | BLOCKED/missing | NONE |
+| `asset-award-08` | §5 Awards — caption after image: “Sattva-CFS Specific Award 2014” | `https://sattva.in/images/awards12.png` | Distinct | BLOCKED/missing | NONE |
+
+## 5. Client logos — issue `DATA-ASSETS-PERMISSION-CLIENT-LOGOS`
+
+§1 Home “Clients” strip. **The source names no client for any file**
+(all unidentified in source); no logo wall may be published without
+permission + confirmed identities (ACT-028).
+
+| Asset ID | Context | Source URL | Distinct / repeat | Permission | Local file |
+| --- | --- | --- | --- | --- | --- |
+| `asset-client-logo-01` … `asset-client-logo-16` | §1 Home — Clients, logos 1–16 respectively (identities unidentified in source) | `https://sattva.in/images/clients/1.jpg` … `…/16.jpg` (file number = logo position; see `assets.ts` for each exact URL) | 16 distinct files, 1 usage each | BLOCKED/missing | NONE |
+
+## 6. Video artwork + general/editorial images — issues `DATA-ASSETS-PERMISSION-VIDEO-ARTWORK`, `DATA-ASSETS-PERMISSION-GENERAL-IMAGES`
+
+| Asset ID | Context | Source URL | Distinct / repeat | Permission | Local file |
+| --- | --- | --- | --- | --- | --- |
+| `asset-video-poster-01` | §1 Home — Corporate presentation (Vimeo embed `505989028`) | Video page `https://vimeo.com/505989028` (provenance only); **no poster/artwork file captured** | Poster slot only — no file exists to dedupe | BLOCKED/missing | NONE |
+| `asset-hero-01` | §1 Home hero slide 1 — “Entering The Era of Ecologistics” | `https://sattva.in/images/slider2.jpg` | Distinct | BLOCKED/missing | NONE |
+| `asset-hero-02` | §1 Home hero slide 2 — “Logistics For The Present And The Future” | `https://sattva.in/images/slider3.jpg` | Distinct | BLOCKED/missing | NONE |
+| `asset-hero-03` | §1 Home hero slide 3 — “Innovation. Excellence. Accountable.” | `https://sattva.in/images/slider4.jpg` | Distinct | BLOCKED/missing | NONE |
+| `asset-service-cfs-01` | §1 Home Logistics Services — CFS card | `https://sattva.in/images/s2.jpg` | Distinct; subject unidentified | BLOCKED/missing | NONE |
+| `asset-service-icd-01` | §1 Home Logistics Services — ICD card | `https://sattva.in/images/s3.jpg` | Distinct; subject unidentified | BLOCKED/missing | NONE |
+| `asset-service-4pl-01` | §1 Home Logistics Services — 4PL Logistics card | `https://sattva.in/images/s9.jpg` | Distinct; subject unidentified | BLOCKED/missing | NONE |
+| `asset-service-rail-terminal-01` | §1 Home Logistics Services — Container Rail Terminal card | `https://sattva.in/images/s6.jpg` | Distinct; subject unidentified | BLOCKED/missing | NONE |
+| `asset-service-export-warehousing-01` | §1 Home Logistics Services — Export Warehousing card | `https://sattva.in/images/s4.jpg` | Distinct; subject unidentified | BLOCKED/missing | NONE |
+| `asset-service-bonded-warehousing-01` | §1 Home Logistics Services — Public Bonded Warehousing card | `https://sattva.in/images/s8.jpg` | Distinct; subject unidentified | BLOCKED/missing | NONE |
+| `asset-service-logistics-parks-01` | §1 Home Logistics Services — Logistics Parks card | `https://sattva.in/images/s7.jpg` | Distinct; subject unidentified | BLOCKED/missing | NONE |
+| `asset-service-transportation-01` | §1 Home Logistics Services — Transportation card | `https://sattva.in/images/s5.jpg` | Distinct; subject unidentified | BLOCKED/missing | NONE |
+| `asset-multimodal-01` | §1 Home — Multi-modal Logistics section | `https://sattva.in/images/sattva-m.jpg` | Distinct; subject unidentified | BLOCKED/missing | NONE |
+| `asset-sustainability-01` | §1 Home — Sustainability section | `https://sattva.in/images/sustainability.jpg` | Distinct; subject unidentified | BLOCKED/missing | NONE |
+| `asset-focus-background-01` | §1 Home — Our Focus background | `https://sattva.in/images/popup_bg.jpg` | Distinct; subject unidentified; decorative decision unresolved | BLOCKED/missing | NONE |
+| `asset-industry-01` | §1 Home Industries We Serve — Industrial | `https://sattva.in/images/icon-box-img-1.jpg` | Distinct; subject unidentified | BLOCKED/missing | NONE |
+| `asset-industry-02` | §1 Home Industries We Serve — Automotive | `https://sattva.in/images/icon-box-img-2.jpg` | Distinct; subject unidentified | BLOCKED/missing | NONE |
+| `asset-industry-03` | §1 Home Industries We Serve — Consumer and Retail | `https://sattva.in/images/icon-box-img-3.jpg` | Distinct; subject unidentified | BLOCKED/missing | NONE |
+| `asset-industry-04` | §1 Home Industries We Serve — Technology | `https://sattva.in/images/icon-box-img-4.jpg` | Distinct; subject unidentified | BLOCKED/missing | NONE |
+| `asset-footprint-map-01` | §1 Home — Our Footprint map graphic (locations depicted unidentified; an HTML text list must sit beside it per ACT-021) | `https://sattva.in/images/map.jpg` | Distinct | BLOCKED/missing | NONE |
+| `asset-allied-agro-card-01` | §1 Home Allied Services — Agro Processing card | `https://sattva.in/images/blog_img_2.jpg` | Distinct; subject unidentified | BLOCKED/missing | NONE |
+| `asset-allied-it-card-01` | §1 Home Allied Services — IT Services card | `https://sattva.in/images/blog_img_3.jpg` | Distinct; subject unidentified | BLOCKED/missing | NONE |
+| `asset-philosophy-01` | §2 Philosophy (after body text) | `https://sattva.in/images/sattva-abt.jpg` | Distinct; subject unidentified | BLOCKED/missing | NONE |
+| `asset-engineering-01` | §11 Engineering & Construction — Infrastructure section | `https://sattva.in/images/ec_4.jpg` | Distinct; subject unidentified | BLOCKED/missing | NONE |
+
+## 7. Excluded — deliberately NOT asset records (no rendering)
+
+| Reference | Why excluded | Owner / issue |
+| --- | --- | --- |
+| `https://sattva.in/images/blog_img_1.jpg` — Home “Engineering and Construction” Allied card inside HTML comment / `display:none` (Appendix C #2) | **Commented-only asset: excluded** unless deliberately approved. No `AssetRecord` minted, so the renderer cannot pick it up accidentally. | Allied domain (A) if ever approved; `DATA-ALLIED-ENGINEERING` |
+| `http://218.248.16.253/default.aspx` — §14 Tracking `<img src>` | Not an image file: a portal URL placed in an `img` element. No media asset; preview must not load it automatically. | Journeys (J); `DATA-TRACKING-PORTAL` |
+| §15 Contact Google Maps embed URL | Not an image file (JS map embed); no auto-load in preview. | Journeys (J); `DATA-FACILITIES-DIRECTIONS` / contact inputs |
+| 13 visible tariff PDFs under `…/images/pdf/…` + 3 commented-only tariff PDFs (Appendix A/C) | Documents, not images. Inventoried by Agent T (ST-009), not duplicated as M asset records. | Tariffs (T); ST-009 |
+| Header/footer social-icon artwork | No image file URLs captured in the source document (link destinations only); footer `#` placeholders must not be recreated. | Global (G); `DATA-GLOBAL-SOCIALS` |
+| Vimeo video stream itself (`505989028`) | Remote embed only; only its poster slot is recorded above. No auto-embed in preview (ACT-022 facade/marker). | M record + H page; `DATA-ASSETS-PERMISSION-VIDEO-ARTWORK` |
+
+## 8. What unblocks this register
+
+For each row above: (1) an **authorised local copy** of the actual
+file supplied through ordinary permitted access, (2) **confirmed
+identity** (subject/person/client/award-caption association) where
+marked unidentified, and (3) **reuse rights**. Only then does the
+record become `available` with a local path, real dimensions/
+checksum, and a sourced alt (or an explicit decorative decision).
+Until then: markers only — no remote loads, no stock, no generated
+substitutes, no logo wall. See `work-status/ST-010.md`.
+
+## 9. `site/public/assets/` — intentionally empty (ST-010 follow-up)
+
+`site/public/assets/` is **intentionally empty** pending authorised
+local copies (see §8). It contains **no files and no placeholder
+README**: anything placed under `site/public/` is copied verbatim
+into the deployable `site/dist/` artifact (this was flagged by F in
+ST-021/ST-004 when a placeholder README shipped as
+`dist/assets/README.md`; it has been removed). This register lives
+in repo-root `docs/` — it is **not** inside `site/public/` and is
+never deployed as a site asset; this section carries the former
+placeholder's purpose so nothing needs to live in the public dir.
+When authorised files are supplied later, Agent M places the real
+files in `site/public/assets/` and records them in `assets.ts`.
+Note: git does not track empty directories, so the empty folder
+itself may not persist in a fresh checkout — that is expected and
+harmless; recreate `site/public/assets/` when the first authorised
+file arrives. ResponsiveAsset reads the content registry
+(`assets.ts`), not this directory, so gaps are unaffected.

@@ -1,0 +1,114 @@
+---
+/**
+ * ST-015 (Agent A) — Engineering review page (/allied/engineering/,
+ * routeId "allied-engineering").
+ *
+ * Pending-decision page (stories ST-015 AC2, DESIGN PageIntro): the
+ * unresolved publicationDecision field is rendered as the visible
+ * PageIntro qualifier BEFORE any detailed content — this page is a
+ * review record, not evidence the service is currently offered.
+ * Commented-out management panel: NOT rendered (ST-008 exclusion
+ * DATA-ALLIED-ENGINEERING-MANAGEMENT-PANEL; no field exists for it).
+ * Missing main-office address: spec-row label + marker value, never an
+ * empty heading. Media: infrastructure image is an informative
+ * media-gap slot (ST-010-reconciled asset-engineering-01).
+ */
+import PreviewLayout from "../../layouts/PreviewLayout.astro";
+import EvidenceText from "../../components/foundation/EvidenceText.astro";
+import CapturedText from "../../components/allied/CapturedText.astro";
+import AlliedMediaGap from "../../components/allied/AlliedMediaGap.astro";
+import { sitePath } from "../../lib/base-path";
+import { engineering } from "../../content/allied/allied";
+
+const ENGINEERING_INFRA_ASSET_ID = "asset-engineering-01";
+const infraItems =
+  engineering.infrastructureListText.status === "sourced"
+    ? engineering.infrastructureListText.value
+    : [];
+---
+
+<PreviewLayout
+  routeId="allied-engineering"
+  title="Engineering & Construction (review pending decision) — Sattva website preview"
+  description="Engineering and Construction review page pending a business/publication decision: captured source description with confirmation markers where current information still needs confirmation."
+>
+  <div class="page-intro">
+    <h1><EvidenceText field={engineering.displayTitle} /></h1>
+    <p><EvidenceText field={engineering.publicationDecision} /></p>
+    <p class="lead">
+      Captured source descriptions are shown as captured wording.
+      Bold-red markers show where current information still needs
+      confirmation.
+    </p>
+  </div>
+
+  <div class="narrative-sections allied-sections">
+    <section class="narrative-section">
+      <h2>Captured overview</h2>
+      <CapturedText field={engineering.sourceOverviewText} />
+      <p><EvidenceText field={engineering.projectCredentials} /></p>
+      <p><EvidenceText field={engineering.currentServices} /></p>
+    </section>
+
+    <section class="narrative-section">
+      <h2>Infrastructure — captured list</h2>
+      {
+        infraItems.length > 0 ? (
+          <ul>
+            {infraItems.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        ) : (
+          <p>
+            <EvidenceText field={engineering.infrastructureListText} />
+          </p>
+        )
+      }
+      <p><EvidenceText field={engineering.infrastructureScope} /></p>
+      <AlliedMediaGap
+        purposeLabel="Engineering infrastructure image"
+        assetId={ENGINEERING_INFRA_ASSET_ID}
+        field={engineering.infrastructureImage.field}
+      />
+    </section>
+
+    <section class="narrative-section">
+      <h2>Entity and address</h2>
+      <dl class="spec-rows">
+        <div>
+          <dt>Legal entity name</dt>
+          <dd><EvidenceText field={engineering.legalEntityName} /></dd>
+        </div>
+        <div>
+          <dt>Main office address</dt>
+          <dd><EvidenceText field={engineering.mainOfficeAddress} /></dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="narrative-section">
+      <h2>Contact details</h2>
+      <p>
+        No contact details for this allied area are included in the
+        captured content for this preview. The site footer shows the
+        site-level contact marker.
+      </p>
+    </section>
+
+    <section class="narrative-section">
+      <h2>Related allied records</h2>
+      <ul>
+        <li><a href={sitePath("/allied/")}>Allied Services</a></li>
+        <li><a href={sitePath("/allied/agro/")}>Agro Processing</a></li>
+        <li><a href={sitePath("/allied/it/")}>IT services</a></li>
+      </ul>
+    </section>
+  </div>
+</PreviewLayout>
+
+<style>
+  .allied-sections {
+    margin-top: var(--space-6);
+  }
+</style>

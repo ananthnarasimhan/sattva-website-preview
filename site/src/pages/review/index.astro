@@ -1,0 +1,119 @@
+---
+/**
+ * ST-020 (Agent R) — /review/: public-safe missing-data (gap) register.
+ *
+ * Manifest routeId "review" (site/src/config/routes.ts, stories.md §5).
+ * The register itself is aggregated in
+ * ../../components/review/ReviewRegister.astro from the domain-owned
+ * issue records — this page owns only the intro, the source-page coverage
+ * summary, and the deferred-work pointer. Page existence is the trigger
+ * for F/U to enable the route (route-availability); until then links are
+ * not shown in navigation and MissingData markers stay unlinked.
+ */
+import PreviewLayout from "../../layouts/PreviewLayout.astro";
+import ReviewRegister from "../../components/review/ReviewRegister.astro";
+import { sitePath } from "../../lib/base-path";
+import { getRouteById } from "../../config/routes";
+
+interface CoverageRow {
+  sourcePage: string;
+  destinationRouteId: string;
+  destinationLabel: string;
+  note?: string;
+}
+
+/** The 15 captured source pages (stories.md §5; EXPERIENCE source closure). */
+const SOURCE_COVERAGE: CoverageRow[] = [
+  { sourcePage: "§1 Home", destinationRouteId: "home", destinationLabel: "Home" },
+  { sourcePage: "§2 Philosophy", destinationRouteId: "about-philosophy", destinationLabel: "About — Philosophy" },
+  { sourcePage: "§3 Founder", destinationRouteId: "about-founder", destinationLabel: "About — Founder" },
+  { sourcePage: "§4 Management", destinationRouteId: "about-management", destinationLabel: "About — Management" },
+  { sourcePage: "§5 Awards", destinationRouteId: "about-awards", destinationLabel: "About — Awards" },
+  { sourcePage: "§6 4PL Logistics", destinationRouteId: "logistics-4pl", destinationLabel: "Logistics — 4PL" },
+  { sourcePage: "§7 Container Freight Stations", destinationRouteId: "logistics-cfs", destinationLabel: "Logistics — CFS" },
+  { sourcePage: "§8 Inland Container Depots", destinationRouteId: "logistics-icd", destinationLabel: "Logistics — ICD" },
+  { sourcePage: "§9 Logistics Parks", destinationRouteId: "logistics-parks", destinationLabel: "Logistics — Parks" },
+  { sourcePage: "§10 Corporate Office", destinationRouteId: "about-corporate-office", destinationLabel: "About — Corporate Office" },
+  {
+    sourcePage: "§11 Engineering & Construction",
+    destinationRouteId: "allied-engineering",
+    destinationLabel: "Allied — Engineering",
+    note: "Review page pending a business/publication decision; not presented as a current offer.",
+  },
+  { sourcePage: "§12 Agro Processing", destinationRouteId: "allied-agro", destinationLabel: "Allied — Agro Processing" },
+  { sourcePage: "§13 IT Services", destinationRouteId: "allied-it", destinationLabel: "Allied — IT Services" },
+  { sourcePage: "§14 Tracking", destinationRouteId: "tracking", destinationLabel: "Tracking" },
+  { sourcePage: "§15 Contact", destinationRouteId: "contact", destinationLabel: "Contact" },
+];
+
+function coverageHref(row: CoverageRow): string {
+  const route = getRouteById(row.destinationRouteId);
+  return route ? sitePath(route.path) : sitePath("/");
+}
+---
+
+<PreviewLayout
+  routeId="review"
+  title="Review — missing-data register — Sattva website preview"
+  description="Public-safe register of missing, conflicting, unconfirmed and withheld website preview data, with source-page coverage and exclusion decisions."
+>
+  <div class="page-intro">
+    <h1>Review — missing-data register</h1>
+    <p>
+      This read-only page lists every known gap in the website preview: the
+      information still needed, who (by role) should supply it, which preview
+      pages it affects, and where the bold-red marker appears. It contains
+      only public-safe request descriptions — no withheld values, personal
+      contacts, or private evidence. Entries link back and forth with the
+      markers: follow any bold-red marker in the preview to reach its entry
+      here at <code>/review/#&lt;issueId&gt;</code>.
+    </p>
+  </div>
+
+  <ReviewRegister />
+
+  <section aria-labelledby="review-source-coverage" class="narrative-section">
+    <h2 id="review-source-coverage">Source-page coverage</h2>
+    <p>
+      All 15 captured source pages have an explicit preview destination.
+      Hubs, candidate pages, tariffs, the local-only enquiry demo, this
+      register, and the 404 page are derived preview organization — not
+      additional source pages.
+    </p>
+    <dl class="spec-rows">
+      {
+        SOURCE_COVERAGE.map((row) => (
+          <div>
+            <dt>{row.sourcePage}</dt>
+            <dd>
+              <a href={coverageHref(row)}>{row.destinationLabel}</a> ({row.destinationRouteId})
+              {row.note && <> — {row.note}</>}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+    <p>
+      Derived preview destinations with no single source page: the About,
+      Logistics, Locations, and Allied hubs; the eight geography-candidate
+      location pages (preview records, not a verified terminal count); the
+      tariff inventory (built from the source tariff-document appendix); the
+      clearly labelled local-only enquiry demo; this review register; and the
+      static not-found page.
+    </p>
+  </section>
+
+  <section aria-labelledby="review-deferred" class="narrative-section">
+    <h2 id="review-deferred">Deferred live work</h2>
+    <p>
+      Nothing on this page resolves the separately authorized live work
+      deferred in stories.md §10: a real enquiry backend with
+      delivery/privacy/anti-abuse controls, a real secure tracking
+      integration, certification of business facts/identities/tariffs/
+      contacts, and the production release itself (indexing, canonical host,
+      sitemap, analytics, removing the preview banner). Those need their own
+      approvals and stories — the preview neither performs them nor pretends
+      they are done.
+    </p>
+  </section>
+</PreviewLayout>

@@ -1,0 +1,79 @@
+---
+/**
+ * ST-013 (Agent P) — media gap panel for one candidate.
+ *
+ * Maps each candidate to the ST-010/M facility-image asset captured
+ * for its source section (asset IDs are implementation data; M
+ * records carry no confirmed depiction) and renders it through U's
+ * ResponsiveAsset. All M facility-image records are currently
+ * unresolved (no authorised local copies), so each panel renders
+ * the white gap panel with the DATA-ASSETS-PERMISSION-FACILITY-IMAGES
+ * marker — never a remote image, stock photo, or generated substitute.
+ *
+ * Mapping (candidate id -> asset id), from docs/asset-register.md
+ * facility contexts:
+ * - facility-manali -> asset-bg-01 (captured for Manali §7; the same
+ *   file is also captured under Bengaluru §9 — the record asserts no
+ *   facility, and Bengaluru's primary slot uses asset-bengaluru-01)
+ * - facility-vichoor -> asset-vichoor-01
+ * - facility-ambur -> asset-ambur-01
+ * - facility-visakhapatnam -> asset-visakhapatnam-01
+ * - facility-arakkonam -> asset-arakkonam-01
+ * - facility-pondicherry -> asset-pondicherry-01 (same file in §8/§9)
+ * - facility-bengaluru -> asset-bengaluru-01
+ * - facility-gummidipoondi -> asset-gummidipoondi-01
+ */
+import MissingData from "../foundation/MissingData.astro";
+import ResponsiveAsset from "../media/ResponsiveAsset.astro";
+import { getAssetById } from "../../content/assets/assets";
+import type { FacilityCandidate } from "../../contracts/facility";
+
+interface Props {
+  candidate: FacilityCandidate;
+}
+
+const { candidate } = Astro.props as Props;
+
+const ASSET_BY_CANDIDATE: Readonly<Record<string, string>> = {
+  "facility-manali": "asset-bg-01",
+  "facility-vichoor": "asset-vichoor-01",
+  "facility-ambur": "asset-ambur-01",
+  "facility-visakhapatnam": "asset-visakhapatnam-01",
+  "facility-arakkonam": "asset-arakkonam-01",
+  "facility-pondicherry": "asset-pondicherry-01",
+  "facility-bengaluru": "asset-bengaluru-01",
+  "facility-gummidipoondi": "asset-gummidipoondi-01",
+};
+
+const assetId = ASSET_BY_CANDIDATE[candidate.id];
+const assetRecord = assetId ? getAssetById(assetId) : undefined;
+const assetSourceSections = assetRecord
+  ? assetRecord.sourceRefs.map((ref) => ref.section)
+  : [];
+---
+
+<section aria-labelledby="candidate-media" class="locations-section">
+  <h2 id="candidate-media">Photography</h2>
+  {
+    assetId ? (
+      <ResponsiveAsset assetId={assetId} />
+    ) : (
+      <span class="asset-gap-panel">
+        <MissingData issueId="DATA-ASSETS-PERMISSION-FACILITY-IMAGES" />
+      </span>
+    )
+  }
+  <p>
+    Photographs appear here only from authorised local copies. Until then, the
+    panel above shows the media gap for this candidate; no captured source
+    image is loaded automatically in this preview.
+  </p>
+  {
+    assetSourceSections.length > 0 && (
+      <p class="text-small">
+        Captured source context for this image slot:{" "}
+        {assetSourceSections.join(" ")}
+      </p>
+    )
+  }
+</section>

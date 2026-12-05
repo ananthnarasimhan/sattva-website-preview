@@ -1,0 +1,59 @@
+---
+/**
+ * ST-017 (Agent J) — /contact/ directory page (manifest routeId "contact").
+ * Content structure lives in ContactGroups (components/journeys/); this
+ * page owns the intro, the demo CTA, and page-level links only. Every
+ * contact value is unresolved in GLOBAL_CONTENT / facility specs, so
+ * markers render at point of use and nothing here is a tel:/mailto: link.
+ */
+import PreviewLayout from "../../layouts/PreviewLayout.astro";
+import ContactGroups from "../../components/journeys/ContactGroups.astro";
+import { sitePath } from "../../lib/base-path";
+
+const demoHref = sitePath("/request-quote/");
+const reviewHref = sitePath("/review/");
+---
+
+<PreviewLayout
+  routeId="contact"
+  title="Contact — Sattva website preview"
+  description="Preview contact directory. Unresolved contact details are shown as bold-red markers; no detail is approved for publication yet."
+>
+  <div class="page-intro">
+    <h1>Contact</h1>
+    <p class="lead">
+      Sourced head-office, division and geography-candidate structure from
+      the captured website. No public contact detail is approved for
+      publication in this preview yet, so unresolved values appear as
+      bold-red markers where the value belongs.
+    </p>
+  </div>
+
+  <ContactGroups />
+
+  <section class="contact-cta module" aria-labelledby="contact-quote-heading">
+    <h2 id="contact-quote-heading">Request a quote — demo only</h2>
+    <p>
+      The quote journey in this preview is a local-only interface demo for
+      testing layout and validation. Nothing is sent, stored, or quoted.
+    </p>
+    <p>
+      <a class="action-link" href={demoHref}>
+        Open the enquiry demo — local only
+      </a>
+    </p>
+    <p>
+      <a href={reviewHref}>
+        See the missing-data register (planned) for what is needed to
+        publish each contact detail.
+      </a>
+    </p>
+  </section>
+</PreviewLayout>
+
+<style>
+  .contact-cta {
+    margin-top: var(--space-6);
+    min-width: 0;
+  }
+</style>

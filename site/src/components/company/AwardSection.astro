@@ -1,0 +1,62 @@
+---
+/**
+ * ST-014 (Agent C) — one ST-006 award record as historical captured
+ * material. Title uses the record's field state (sourced captured
+ * label, or a marker where no confirmed award name exists); year,
+ * issuer and recipient are separate spec rows, each delegating to
+ * EvidenceText→MissingData. No year, issuer, recipient, date, or
+ * "latest/current" framing is ever produced here. Photographs are
+ * deliberately NOT rendered in this component (pairing unconfirmed);
+ * the Awards page shows them as separate un-paired slots.
+ */
+import type { AwardRecord } from "../../content/company/company";
+import EvidenceText from "../foundation/EvidenceText.astro";
+
+interface Props {
+  award: AwardRecord;
+}
+
+const { award } = Astro.props as Props;
+---
+
+<section class="award-section">
+  <h2>
+    <EvidenceText field={award.title} />
+  </h2>
+  <dl class="spec-rows">
+    <div>
+      <dt>Year</dt>
+      <dd>
+        <EvidenceText field={award.year} />
+      </dd>
+    </div>
+    <div>
+      <dt>Issuer</dt>
+      <dd>
+        <EvidenceText field={award.issuer} />
+      </dd>
+    </div>
+    <div>
+      <dt>Recipient</dt>
+      <dd>
+        <EvidenceText field={award.recipient} />
+      </dd>
+    </div>
+    {
+      award.duration && (
+        <div>
+          <dt>Duration as stated in captured source</dt>
+          <dd>
+            <EvidenceText field={award.duration} />
+          </dd>
+        </div>
+      )
+    }
+  </dl>
+</section>
+
+<style>
+  .award-section {
+    min-width: 0;
+  }
+</style>

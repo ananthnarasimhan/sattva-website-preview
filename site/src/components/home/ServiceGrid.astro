@@ -1,0 +1,254 @@
+---
+/**
+ * ST-011 (Agent H) — structured unequal service cells (Option C
+ * ServiceGrid pattern).
+ *
+ * Desktop from the medium breakpoint (48rem): twelve tracks in
+ * sourced DOM order CFS 7, ICD 5, 4PL 5, Parks 7; ICD/4PL use the
+ * panel alternate ground. Below medium the cells stack in the same
+ * DOM order (never reordered with CSS). Descriptions come from
+ * ST-007 HOME_LOGISTICS_DESCRIPTIONS via EvidenceText; titles and
+ * routeIds from LOGISTICS_SERVICES. Each cell links only to its
+ * planned manifest service route (activation: F/U serial work).
+ * High-risk claim fragments render as markers at point of use via
+ * EvidenceText delegation to MissingData.
+ *
+ * The remaining captured Home descriptions (Container Rail
+ * Terminal, Export Warehousing, Public Bonded Warehousing,
+ * Transportation) are listed below with their Home context and
+ * claim markers. Per ST-007 reuseContext they are not standalone
+ * services or routes, so they carry no service link here.
+ */
+import {
+  LOGISTICS_SERVICES,
+  HOME_LOGISTICS_DESCRIPTIONS,
+  getHomeLogisticsDescriptionById,
+} from "../../content/logistics/services";
+import { getRouteById } from "../../config/routes";
+import { sitePath } from "../../lib/base-path";
+import EvidenceText from "../foundation/EvidenceText.astro";
+
+const ORDER = [
+  { serviceId: "cfs", homeId: "cfs" },
+  { serviceId: "icd", homeId: "icd" },
+  { serviceId: "4pl", homeId: "4pl" },
+  { serviceId: "parks", homeId: "logistics-parks" },
+] as const;
+
+const cells = ORDER.flatMap(({ serviceId, homeId }) => {
+  const service = LOGISTICS_SERVICES.find((s) => s.id === serviceId);
+  const home = getHomeLogisticsDescriptionById(homeId);
+  if (!service || !home) return [];
+  const route = getRouteById(service.routeId);
+  return [
+    {
+      service,
+      home,
+      href: sitePath(route?.path ?? `/logistics/${serviceId}/`),
+      alt: serviceId === "icd" || serviceId === "4pl",
+    },
+  ];
+});
+
+const SECONDARY_IDS = [
+  "container-rail-terminal",
+  "export-warehousing",
+  "public-bonded-warehousing",
+  "transportation",
+] as const;
+
+const secondary = SECONDARY_IDS.flatMap((id) => {
+  const record = HOME_LOGISTICS_DESCRIPTIONS.find((d) => d.id === id);
+  return record ? [record] : [];
+});
+---
+
+<section class="home-services" aria-labelledby="home-services-title">
+  <header class="home-services-head">
+    <h2 id="home-services-title">Logistics services</h2>
+    <p class="home-services-framing">
+      Service names and descriptions below are captured Home copy
+      (snapshot wording), not confirmed current capabilities.
+      Follow a service link to its preview service page.
+    </p>
+  </header>
+
+  <div class="home-service-grid">
+    {
+      cells.map((cell) => (
+        <section
+          class:list={["home-service-cell", cell.alt && "home-service-cell--alt"]}
+          aria-labelledby={`home-service-${cell.service.id}`}
+        >
+          <p class="home-service-code">{cell.home.title}</p>
+          <div>
+            <h3 id={`home-service-${cell.service.id}`}>{cell.service.title}</h3>
+            <p class="home-service-copy">
+              <EvidenceText field={cell.home.description} />
+            </p>
+            {Object.values(cell.home.claims).map((claim) => (
+              <p class="home-service-claim">
+                <EvidenceText field={claim} />
+              </p>
+            ))}
+          </div>
+          <p class="home-service-link-row">
+            <a href={cell.href}>View {cell.service.title} service</a>
+          </p>
+        </section>
+      ))
+    }
+  </div>
+
+  <h3 class="home-secondary-title">Other captured Home service descriptions</h3>
+  <p class="home-services-framing">
+    These captured descriptions are shown with their Home context.
+    They are reuse context within the service pages above — not
+    standalone services or routes in this preview — so they carry
+    no separate service link here.
+  </p>
+  <ul class="home-secondary-list">
+    {
+      secondary.map((record) => (
+        <li class="home-secondary-item">
+          <p class="home-secondary-item-title">{record.title}</p>
+          <p>
+            <EvidenceText field={record.description} />
+          </p>
+          {Object.values(record.claims).map((claim) => (
+            <p class="home-service-claim">
+              <EvidenceText field={claim} />
+            </p>
+          ))}
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .home-services {
+    margin-top: var(--space-8);
+    min-width: 0;
+  }
+
+  @media (min-width: 64rem) {
+    .home-services {
+      margin-top: var(--space-9);
+    }
+  }
+
+  .home-services-head {
+    display: grid;
+    gap: var(--space-4);
+    margin-bottom: var(--space-6);
+    min-width: 0;
+  }
+
+  .home-services-framing {
+    margin: 0;
+    max-width: var(--reading-max);
+    color: var(--color-supporting-ink);
+  }
+
+  .home-service-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    border-top: 1px solid var(--color-divider);
+    border-left: 1px solid var(--color-divider);
+  }
+
+  .home-service-cell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    padding: var(--space-5);
+    background-color: var(--color-canvas);
+    border-bottom: 1px solid var(--color-divider);
+    border-right: 1px solid var(--color-divider);
+    min-width: 0;
+  }
+
+  .home-service-cell--alt {
+    background-color: var(--color-panel);
+  }
+
+  @media (min-width: 48rem) {
+    .home-service-grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    .home-service-cell:nth-child(1),
+    .home-service-cell:nth-child(4) {
+      grid-column: span 7;
+    }
+
+    .home-service-cell:nth-child(2),
+    .home-service-cell:nth-child(3) {
+      grid-column: span 5;
+    }
+
+    .home-service-cell {
+      padding: var(--space-6);
+    }
+  }
+
+  .home-service-code {
+    margin: 0;
+    color: var(--color-brand-blue);
+    font-weight: 700;
+  }
+
+  .home-service-copy {
+    margin: var(--space-3) 0 0;
+    color: var(--color-supporting-ink);
+    max-width: 48ch;
+  }
+
+  .home-service-claim {
+    margin: var(--space-3) 0 0;
+  }
+
+  .home-service-link-row {
+    margin: auto 0 0;
+    padding-top: var(--space-4);
+  }
+
+  .home-secondary-title {
+    margin: var(--space-7) 0 var(--space-4);
+  }
+
+  .home-secondary-list {
+    display: grid;
+    gap: var(--space-5);
+    margin: var(--space-5) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 48rem) {
+    .home-secondary-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .home-secondary-item {
+    background-color: var(--color-canvas);
+    border: 1px solid var(--color-divider);
+    padding: var(--space-5);
+    min-width: 0;
+  }
+
+  .home-secondary-item-title {
+    margin: 0 0 var(--space-3);
+    font-weight: 700;
+  }
+
+  .home-secondary-item p {
+    margin: 0 0 var(--space-3);
+  }
+
+  .home-secondary-item p:last-child {
+    margin-bottom: 0;
+  }
+</style>

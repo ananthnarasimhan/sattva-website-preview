@@ -1,0 +1,55 @@
+---
+/**
+ * ST-003 (Agent U) — EvidenceLink({ field, label }).
+ *
+ * Contract v1 prop shape: EvidenceLinkProps
+ * { field: EvidenceField<string>; label: string }
+ * (site/src/contracts/components.ts).
+ *
+ * - Sourced field with a valid http(s) URL: renders a real <a> in the
+ *   same tab (EXPERIENCE.md EvidenceLink: no forced new tab) with the
+ *   visible link label plus a visible "(opens external site)" hint — a
+ *   deliberate user action, never an automatic remote request.
+ * - Sourced field whose value is NOT an allowed http(s) URL (relative
+ *   path, mailto:/tel:, "#", javascript:, unparseable, userinfo-bearing,
+ *   whitespace-bearing): refuses to create a link. Renders the label as
+ *   plain text only — never href="#", never an unsafe scheme. (The ST-002
+ *   validator rejects placeholder/dummy URLs upstream; this is defence
+ *   in depth at the render point. Internal preview links are NOT this
+ *   component's job — pages build those with sitePath() from lib.)
+ * - Unresolved field: renders MissingData (bold-red marker for the
+ *   field's issueId); the label is not linked and no href="#" appears.
+ *
+ * Import for other agents:
+ *   import EvidenceLink from "../components/foundation/EvidenceLink.astro";
+ *   (adjust the relative prefix to your file's location)
+ */
+import type { EvidenceLinkProps } from "../../contracts/components";
+import { getAllowedHttpUrl } from "../../lib/base-path";
+import MissingData from "./MissingData.astro";
+
+type Props = EvidenceLinkProps;
+
+const { field, label } = Astro.props as Props;
+
+// ST-021 U-4: allowed-URL rule frozen in lib (identical checks to the
+// former local copy: http(s) only, parseable, hostname required, no
+// whitespace, no userinfo; sourced-but-disallowed -> plain label).
+const href =
+  field && field.status === "sourced" ? getAllowedHttpUrl(field.value) : null;
+---
+
+{
+  field && field.status === "sourced" ? (
+    href ? (
+      <a href={href} rel="external">
+        {label}
+        <span class="external-link-hint"> (opens external site)</span>
+      </a>
+    ) : (
+      <span>{label}</span>
+    )
+  ) : field ? (
+    <MissingData issueId={field.issueId} />
+  ) : null
+}

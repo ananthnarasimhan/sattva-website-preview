@@ -1,0 +1,48 @@
+---
+/**
+ * ST-012 (Agent S) — labelled specification rows for unresolved
+ * claim fields (SpecificationRows recipe, DESIGN/EXPERIENCE).
+ *
+ * Every entry renders its label plus EvidenceText(field): a sourced
+ * value as plain text, or — for every L claim rendered here — the
+ * bold-red MissingData marker delegated by EvidenceText. No row is
+ * ever blank, `0`, `N/A`, or a chosen conflict variant. Rows render
+ * on the white/canvas spec surface, never on blue, so markers keep
+ * the shared white backing (see work-status/ST-012.md).
+ */
+import type { EvidenceField } from "../../contracts/evidence-field";
+import EvidenceText from "../../components/foundation/EvidenceText.astro";
+import { labelForFieldKey } from "./servicePresentation";
+
+interface Props {
+  claims: Record<string, EvidenceField<unknown>>;
+}
+
+const { claims } = Astro.props as Props;
+const entries = Object.entries(claims);
+---
+
+{
+  entries.length > 0 && (
+    <dl class="spec-rows logistics-claim-rows">
+      {entries.map(([key, field]) => (
+        <div>
+          <dt>{labelForFieldKey(key)}</dt>
+          <dd>
+            <EvidenceText field={field} />
+          </dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+<style>
+  /* Row surface, borders, responsive label/value stacking and the
+     marker treatment all come from the shared U recipes
+     (.spec-rows / .data-required). Only the local rhythm is scoped
+     here, using U tokens. */
+  .logistics-claim-rows {
+    margin-top: var(--space-4);
+  }
+</style>
