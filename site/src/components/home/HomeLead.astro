@@ -72,26 +72,18 @@ const enquiryDemoHref = plannedHref("request-quote", "/request-quote/");
         <a class="action-link" href={exploreServicesHref}>Explore services</a>
         <a class="action-link action-link--secondary" href={tariffsHref}>View tariffs</a>
       </nav>
-      <p class="home-lead-demo">
-        Preview enquiry only — nothing is sent or quoted:
-        <a href={enquiryDemoHref}>Enquiry demo — local only</a>
-      </p>
+      <p class="home-lead-demo">Preview enquiry only — nothing is sent or quoted. <a href={enquiryDemoHref}>Enquiry demo — local only</a></p>
     </div>
   </div>
   <div class="module-media-gap home-lead-media">
-    <p class="home-media-label">Approved Home photography</p>
+    <p class="home-media-label">Illustrative photography</p>
     <ResponsiveAsset assetId="asset-hero-02" />
     <p class="text-small home-media-caption">
-      No photograph is shown in this slot until an authorised local
-      copy with a confirmed subject and reuse rights is supplied.
-      No stock or generated substitute is presented as a Sattva site.
-    </p>
-    <div class="home-ribs" aria-hidden="true">
-      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-    </div>
-    <p class="text-small home-media-caption">
-      Non-factual decoration only: abstract container-like ribs, not
-      a depiction of Sattva infrastructure, routes or capacity.
+      Illustrative stock photograph — not a Sattva facility: aerial
+      container terminal, Bremerhaven (Carsten Steger, CC BY-SA 4.0,
+      Wikimedia Commons). Approved Sattva photography is still
+      required for this slot; no stock or generated substitute is
+      presented as a Sattva site.
     </p>
   </div>
 </section>
@@ -150,21 +142,5 @@ const enquiryDemoHref = plannedHref("request-quote", "/request-quote/");
   .home-media-caption {
     margin: 0;
     color: var(--color-supporting-ink);
-  }
-
-  .home-ribs {
-    display: flex;
-    height: var(--space-8);
-    border: 1px solid var(--color-divider);
-  }
-
-  .home-ribs span {
-    flex: 1 1 0;
-    border-left: 1px solid var(--color-divider);
-    min-width: 0;
-  }
-
-  .home-ribs span:first-child {
-    border-left: 0;
   }
 </style>

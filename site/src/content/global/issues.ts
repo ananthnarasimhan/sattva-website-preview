@@ -25,6 +25,17 @@
  * source section only and state what is needed. No winner is chosen by
  * first appearance or by frequency. Reviewer is a ROLE only.
  *
+ * OWNER DECISION 2026-12-05 ("Show all existing data as-is"): the
+ * global fields stated in the captured Global/§15 sections were
+ * converted in `./global.ts` to sourced snapshot-preview values.
+ * Every issue record below remains registered unchanged (tracker for
+ * approved-publication confirmation; publication is NOT "approved").
+ * Converted issues no longer render as point-of-use markers, so they
+ * are dispositioned via explicit snapshot-display exclusions below
+ * (exactly-one-disposition rule), each stating that disposition —
+ * see work-status/ST-005.md (2026-12-05 section). Issue labels and
+ * requestedInfo here still carry NO contact values.
+ *
  * These records are loaded generically by the ST-002 registry glob
  * (`site/src/content/global/issues.ts` -> `issues`) once a page imports
  * `site/src/lib/registry.ts`.
@@ -466,8 +477,12 @@ export const GLOBAL_ISSUES: DataIssue[] = issues;
  * GLOBAL_ISSUE_EXCLUSIONS to `validateIssueCoverage` alongside the
  * marker issue IDs. The registration, testimonial, and Home-statistic
  * exclusions below state dispositions already shown on Home (ST-011);
- * the final two entries disposition the ST-026 §3c tracked items whose
- * fields no page emits (see work-status/ST-005.md).
+ * the ST-026 §3c entries disposition tracked items whose fields no
+ * page emits; the snapshot-display entries disposition the fields
+ * converted under the owner show-as-is decision (December 2026),
+ * whose sourced snapshot values render instead of markers (see
+ * work-status/ST-005.md). No `decidedByReviewerRole` is claimed on
+ * the snapshot-display entries either.
  */
 export const GLOBAL_FOOTER_SOCIAL_EXCLUSION: IssueExclusion = {
   issueId: "DATA-GLOBAL-SOCIALS-FOOTER-PLACEHOLDERS",
@@ -511,6 +526,53 @@ export const GLOBAL_FACILITY_OPERATOR_EXCLUSION: IssueExclusion = {
     "Not displayed: no page names which legal entity operates any facility as a current fact, and no operator attribution is rendered. Parent group DATA-GLOBAL-IDENTITY: facility slots render the legal-entity marker (DATA-GLOBAL-IDENTITY-LEGAL-ENTITY, shell/footer) and per-facility identity markers instead; an approved operator mapping is required before any entity attribution. Exclusion disposition per ST-026 §3c (verified in dist: no legal-entity names rendered; operator wording appears only in banner/generic prose/marker texts).",
 };
 
+/**
+ * Snapshot-display exclusions (owner decision, December 2026): the
+ * converted fields in `./global.ts` now carry sourced snapshot-preview
+ * captured values, so their issues emit no point-of-use marker. The
+ * issue records stay registered unchanged as the tracker for any
+ * approved (non-snapshot) publication confirmation. Reasons are
+ * public-safe (no contact values) and, for the brand issue, recorded
+ * here because the review register merges this exclusion list; the
+ * brand issue record itself remains defined in the assets domain
+ * and must be validated against the merged registry.
+ */
+export const GLOBAL_PRIMARY_PHONE_SNAPSHOT_EXCLUSION: IssueExclusion = {
+  issueId: "DATA-GLOBAL-CONTACT-PRIMARY-PHONE",
+  reason:
+    "Displayed as the captured head-office number in the local snapshot preview per the owner show-as-is decision (December 2026), so no point-of-use marker is rendered for this field while the snapshot value is shown. The issue stays registered for approved (non-snapshot) publication confirmation of the primary public number.",
+};
+
+export const GLOBAL_PUBLICATION_APPROVAL_SNAPSHOT_EXCLUSION: IssueExclusion = {
+  issueId: "DATA-GLOBAL-CONTACT-PUBLICATION-APPROVAL",
+  reason:
+    "Global contact details covered by this issue (the preview gate field and the head-office telefax field) are displayed as captured snapshot values in the local preview per the owner show-as-is decision (December 2026), so no point-of-use marker is rendered for them while the snapshot values are shown. This is preview display only, not approved publication; the issue stays registered for approved (non-snapshot) publication confirmation.",
+};
+
+export const GLOBAL_HQ_WORDING_SNAPSHOT_EXCLUSION: IssueExclusion = {
+  issueId: "DATA-GLOBAL-ADDRESS-HQ-WORDING",
+  reason:
+    "The footer head-office address wording is displayed as the captured snapshot primary in the local preview per the owner show-as-is decision (December 2026), so no point-of-use marker is rendered for this field while the snapshot value is shown. The issue stays registered for approved (non-snapshot) publication confirmation of the head-office wording.",
+};
+
+export const GLOBAL_HQ_ENQUIRY_SNAPSHOT_EXCLUSION: IssueExclusion = {
+  issueId: "DATA-GLOBAL-ADDRESS-HQ-ENQUIRY",
+  reason:
+    "The public enquiry postal address and email covered by this issue are displayed as captured snapshot values in the local preview per the owner show-as-is decision (December 2026), so no point-of-use marker is rendered for them while the snapshot values are shown. The issue stays registered for approved (non-snapshot) publication confirmation of the enquiry address and email.",
+};
+
+export const GLOBAL_HEADER_PROFILES_SNAPSHOT_EXCLUSION: IssueExclusion = {
+  issueId: "DATA-GLOBAL-SOCIALS-HEADER-PROFILES",
+  reason:
+    "The header social profile links are carried as sourced captured snapshot values in the content records per the owner show-as-is decision (December 2026), so no point-of-use marker is rendered for this field. The issue stays registered for approved (non-snapshot) confirmation of the official profiles. The separate footer placeholder exclusion is unchanged.",
+};
+
+export const GLOBAL_BRAND_SNAPSHOT_EXCLUSION: IssueExclusion = {
+  issueId: "DATA-GLOBAL-BRAND",
+  reason:
+    "A local logo file now exists under the site assets folder and the assets-domain logo record is sourced, so the global logo field is carried as a sourced snapshot value in the local preview per the owner show-as-is decision (December 2026); no marker is rendered from the global field while the snapshot value is shown. The assets-owned issue stays registered for approved logo files and reuse rights confirmation.",
+};
+
 export const GLOBAL_ISSUE_EXCLUSIONS: IssueExclusion[] = [
   GLOBAL_FOOTER_SOCIAL_EXCLUSION,
   GLOBAL_PROOF_TESTIMONIALS_EXCLUSION,
@@ -519,6 +581,12 @@ export const GLOBAL_ISSUE_EXCLUSIONS: IssueExclusion[] = [
   GLOBAL_SOLAR_CAPACITY_EXCLUSION,
   GLOBAL_HOME_HEADER_LABEL_EXCLUSION,
   GLOBAL_FACILITY_OPERATOR_EXCLUSION,
+  GLOBAL_PRIMARY_PHONE_SNAPSHOT_EXCLUSION,
+  GLOBAL_PUBLICATION_APPROVAL_SNAPSHOT_EXCLUSION,
+  GLOBAL_HQ_WORDING_SNAPSHOT_EXCLUSION,
+  GLOBAL_HQ_ENQUIRY_SNAPSHOT_EXCLUSION,
+  GLOBAL_HEADER_PROFILES_SNAPSHOT_EXCLUSION,
+  GLOBAL_BRAND_SNAPSHOT_EXCLUSION,
 ];
 
 /**

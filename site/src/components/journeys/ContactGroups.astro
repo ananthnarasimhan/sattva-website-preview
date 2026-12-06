@@ -4,18 +4,23 @@
  * EXPERIENCE.md): HQ + division + geography-candidate contact structure.
  *
  * Consumes ONLY existing domain records:
- * - GLOBAL_CONTENT fields (Agent G, ST-005) via EvidenceText — every
- *   contact value is currently unresolved/withheld, so each renders a
- *   bold-red MissingData marker at the point of use and is never a link.
- * - FACILITY_CANDIDATES specs (Agent L, ST-007): postalAddress,
- *   contacts (withheld) and directions (missing) per candidate.
- * No phone/email/address value, working hour, map, pin or coordinate is
- * copied or invented here. If a field later becomes sourced, EvidenceText
- * renders its plain text; tel:/mailto: links would still require an
- * approved publication decision (ST-005 gate) and are not added speculatively.
+ * - GLOBAL_CONTENT fields (Agent G, ST-005) via EvidenceText. Under the
+ *   owner show-as-is decision (2026-12-05) the captured head-office
+ *   address, phone, enquiry email/postal address and telefax are sourced
+ *   snapshot-preview values and render as plain text; fields with no
+ *   captured value (named staff contacts, privacy notice) still render
+ *   bold-red MissingData markers at the point of use. The internal
+ *   `contactPublicationApproval` boolean gate is deliberately NOT rendered
+ *   (it is not visitor content).
+ * - FACILITY_CANDIDATES specs (Agent L, ST-007): postalAddress and
+ *   contacts are now sourced snapshot values shown as captured;
+ *   directions remain missing per candidate.
+ * No working hour, map, pin or coordinate is invented here. Sourced
+ * phone/email values render as plain text (no tel:/mailto: links added).
  *
- * Directions: no destination evidence exists (DATA-FACILITIES-DIRECTIONS),
- * so there is deliberately no map iframe, pin, or automatic remote load.
+ * Directions: no coordinates/destination evidence exists
+ * (DATA-FACILITIES-DIRECTIONS), so there is deliberately no map iframe,
+ * pin, or automatic remote load; the marker stays at point of use.
  */
 import { GLOBAL_CONTENT } from "../../content/global/global";
 import { FACILITY_CANDIDATES } from "../../content/facilities/candidates";
@@ -39,9 +44,9 @@ const DIVISION_GROUPS: readonly string[] = [
 <section class="contact-group module" aria-labelledby="contact-hq-heading">
   <h2 id="contact-hq-heading">Head office</h2>
   <p class="contact-note">
-    The captured source lists this group heading with head-office details.
-    No public contact detail in this preview has publication approval yet,
-    so each value below shows its missing-data marker instead of a value.
+    Head-office details as captured from the source website, shown as-is
+    for this preview. Where the source supplies no value, a bold-red
+    marker appears in its place.
   </p>
   <dl class="spec-rows">
     <div>
@@ -63,10 +68,6 @@ const DIVISION_GROUPS: readonly string[] = [
     <div>
       <dt>Telefax</dt>
       <dd><EvidenceText field={GLOBAL_CONTENT.hqTelefax} /></dd>
-    </div>
-    <div>
-      <dt>Publication approval for contact details</dt>
-      <dd><EvidenceText field={GLOBAL_CONTENT.contactPublicationApproval} /></dd>
     </div>
     <div>
       <dt>Named staff contact details</dt>
@@ -114,9 +115,9 @@ const DIVISION_GROUPS: readonly string[] = [
   <h2 id="contact-facilities-heading">Geography candidates</h2>
   <p class="contact-note">
     These are source-geography preview records, not a verified count of
-    operational terminals. Each candidate&rsquo;s postal address is
-    unresolved, its contacts are withheld pending publication approval,
-    and no directions destination has been supplied.
+    operational terminals. Postal addresses and contacts are shown as
+    captured from the source. No directions destination or coordinates
+    have been supplied, so directions remain marked below.
   </p>
   {
     FACILITY_CANDIDATES.map((candidate) => {

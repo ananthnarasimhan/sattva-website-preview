@@ -1,12 +1,13 @@
 ---
 /**
  * ST-014 (Agent C) — /about/founder/ (routeId "about-founder").
- * Renders the single ST-006 founder person record (s-santhanam).
- * Role, positions held, experience history and portrait are field
- * markers at their positions via PersonSection; the portrait slot
- * additionally uses M's registered asset-founder-portrait-01
- * (reconciled from ST-006's planned
- * asset-company-portrait-s-santhanam) as a ResponsiveAsset gap panel.
+ * Renders the single ST-006 founder person record (s-santhanam) as
+ * published on the current website (source §3): role, positions
+ * held and experience history display as sourced snapshot values
+ * (2026-12-05 show-as-is conversion). The portrait slot uses M's
+ * registered asset-founder-portrait-01 (reconciled from ST-006's
+ * planned asset-company-portrait-s-santhanam) and renders the
+ * published photograph.
  */
 import PreviewLayout from "../../layouts/PreviewLayout.astro";
 import AboutSubNav from "../../components/company/AboutSubNav.astro";
@@ -27,14 +28,14 @@ if (!founder) {
 <PreviewLayout
   routeId="about-founder"
   title="Founder — Sattva website preview"
-  description="Captured source founder biography text for review, with role, positions and portrait marked where confirmation is needed."
+  description="Founder biography as published on the current website, including role, positions held and the portrait photograph."
 >
   <div class="page-intro">
     <h1>Founder</h1>
     <p class="lead">
-      Captured source biography text. Current role, held positions,
-      experience history and portrait need confirmation and are
-      shown as markers at those points.
+      As published on the current website (§3): biography text
+      including role, positions held and experience history as
+      stated there, with the portrait photograph shown below.
     </p>
   </div>
 

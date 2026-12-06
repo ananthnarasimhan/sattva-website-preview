@@ -3,21 +3,28 @@
  * sourced Home §1 rail / warehousing / transport descriptions reused
  * with their actual source context (stories ST-007/ST-012).
  *
- * Publication model:
- *  - `overview`, `highlights` and Home `description` values are captured
- *    descriptive copy, published "snapshot-preview" with sourceRefs —
- *    ST-012 should validate them with claimKind "descriptive" and frame
- *    them as captured website copy under the preview banner.
- *  - Every high-risk assertion (authorisations, customs processing,
- *    capacities/figures, fleet numbers, exclusivity, absolute benefit
- *    or risk-elimination wording, round-the-clock-style operations) is
- *    split out into `claims` as a needs-confirmation/conflicting
- *    EvidenceField referencing a real issue in ./issues.ts (or, for the
- *    Bengaluru place-name, the facilities place-spelling issue). No
- *    high-risk claim is "sourced" and no value is chosen for a conflict.
- *  - The §6 published editing instruction about warehousing space has
- *    been REMOVED entirely; its figure is not certified here and lives
- *    only in the restricted ledger (DATA-FACILITIES-4PL-WAREHOUSING-FIGURE).
+ * Publication model (USER DECISION 2026-12-05, "Show all existing data
+ * as-is"):
+ *  - `overview`, `highlights`, Home `description` and every `claims`
+ *    value are captured source copy shown exactly as published, as
+ *    sourced "snapshot-preview" fields with sourceRefs. Sourced
+ *    snapshot is NOT verified/approved and nothing is badged verified.
+ *    Claim-kind contexts for ST-012 validation remain as previously
+ *    mapped in work-status/ST-007.md §6 (warehousingSpaceFigure→
+ *    capacity; start years/fleetSize→numeric-current; infrastructure/
+ *    shipping-line/park/cold-storage/open-access/project/opening→
+ *    operational-current; customs/bonded/export→certification;
+ *    pilferage/bonded-benefit→other-high-risk; cost/bonded-benefit/
+ *    efficiency→commercial; placeNameSpelling→identity) — display is
+ *    by owner decision despite the snapshot/high-risk validator rule,
+ *    and the issue records in ./issues.ts stay registered as the
+ *    review tracker (reconciliation is coordinator/R follow-up).
+ *  - The §6 published editing instruction sentence about warehousing
+ *    space is OMITTED; its `warehousingSpaceFigure` claim displays
+ *    only the underlying figure ("10,00,000 sq.ft", which also appears
+ *    in the Home §1 statistics) with the instruction verb removed.
+ *  - Definite spelling fix logged in work-status/ST-007.md §10:
+ *    §6 fleet wording "Trailors" is displayed as "Trailers".
  *  - Home rail/warehousing/transport cards are reuse context only —
  *    there is no standalone rail, warehousing or transport service
  *    record or route, and none may be created from them.
@@ -41,11 +48,13 @@ const ref = (section: string, sourceUrl?: string): SourceRef =>
 function sourcedText(value: string, sourceRefs: SourceRef[]): EvidenceField<string> {
   return { status: "sourced", value, sourceRefs, publication: "snapshot-preview" };
 }
-function needsConfirmation(issueId: string, sourceRefs: SourceRef[]): EvidenceField<unknown> {
-  return { status: "needs-confirmation", issueId, sourceRefs };
-}
-function conflicting(issueId: string, sourceRefs: SourceRef[]): EvidenceField<unknown> {
-  return { status: "conflicting", issueId, sourceRefs };
+/**
+ * Captured claim wording shown as-is (snapshot-preview; never
+ * "approved"/verified). The local type is EvidenceField<string>; the
+ * `claims` records accept it as EvidenceField<unknown>.
+ */
+function claimText(value: string, sourceRefs: SourceRef[]): EvidenceField<string> {
+  return { status: "sourced", value, sourceRefs, publication: "snapshot-preview" };
 }
 
 const S6_REFS: SourceRef[] = [ref("§6 4PL Logistics (Overview; Services)", H4PL_URL)];
@@ -57,7 +66,8 @@ const HOME_REFS: SourceRef[] = [ref("§1 Home — Logistics Services cards", HOM
 
 /**
  * One §§6–9 service overview. `claims` keys are stable short-names for
- * ST-012 specification/claim slots; each claim value is unresolved.
+ * ST-012 specification/claim slots; claim values are captured source
+ * wording shown as-is (snapshot-preview) per the 2026-12-05 decision.
  */
 export interface LogisticsServiceRecord {
   /** Implementation ID, e.g. "4pl". Not a business fact. */
@@ -71,7 +81,7 @@ export interface LogisticsServiceRecord {
   overview: EvidenceField<string>;
   /** Captured descriptive service points, where the source lists them. */
   highlights: EvidenceField<string>[];
-  /** High-risk claims as unresolved fields (see ./issues.ts). */
+  /** High-risk claims as captured snapshot fields (see ./issues.ts tracker). */
   claims: Record<string, EvidenceField<unknown>>;
   /** FacilityCandidate IDs actually listed in this service section. */
   facilityCandidateIds: string[];
@@ -108,15 +118,21 @@ export const LOGISTICS_SERVICES: readonly LogisticsServiceRecord[] = [
       ),
     ],
     claims: {
-      startedOperations: needsConfirmation("DATA-LOGISTICS-4PL-START-YEAR", S6_INFRA_REFS),
-      networkInfrastructureClaims: needsConfirmation(
-        "DATA-LOGISTICS-4PL-INFRASTRUCTURE-CLAIMS",
+      startedOperations: claimText("Started its operations in 1996.", S6_INFRA_REFS),
+      networkInfrastructureClaims: claimText(
+        "State of the Art Container Freight Stations (CFS). Well-equipped Inland Container Depot (ICD) with Container Rail Terminal and Domestic Rail Terminal. Pioneering Logistics Parks with excellent connectivity through road and rail.",
         S6_INFRA_REFS,
       ),
-      fleetSize: needsConfirmation("DATA-LOGISTICS-TRANSPORT-FLEET-SIZE", S6_INFRA_REFS),
-      // The published editing instruction was removed; its figure is not
-      // certified or carried here (see issues.ts / ST-007 ledger).
-      warehousingSpaceFigure: needsConfirmation("DATA-FACILITIES-4PL-WAREHOUSING-FIGURE", S6_INFRA_REFS),
+      // Source spelling "Trailors" fixed to "Trailers" (definite
+      // spelling; logged in work-status/ST-007.md §10).
+      fleetSize: claimText(
+        "Fleet of our own and Contracted Transport of over 500 Trailers and Trucks.",
+        S6_INFRA_REFS,
+      ),
+      // The §6 editing-instruction sentence is omitted; only the
+      // underlying figure is displayed, with the instruction verb
+      // ("change warehousing space as…") removed (see §10).
+      warehousingSpaceFigure: claimText("Warehousing space: 10,00,000 sq.ft.", S6_INFRA_REFS),
     },
     facilityCandidateIds: [],
     reusedHomeDescriptionIds: ["4pl", "container-rail-terminal", "transportation"],
@@ -132,10 +148,19 @@ export const LOGISTICS_SERVICES: readonly LogisticsServiceRecord[] = [
     ),
     highlights: [],
     claims: {
-      customsNotified: needsConfirmation("DATA-FACILITIES-SPECS-CFS-CUSTOMS-NOTIFIED", S7_REFS),
-      shippingLineCoverage: needsConfirmation("DATA-LOGISTICS-CFS-SHIPPING-LINES", S7_REFS),
-      publicBondedWarehouses: needsConfirmation("DATA-LOGISTICS-CFS-BONDED-WAREHOUSES", S7_REFS),
-      pilferageRiskElimination: needsConfirmation("DATA-FACILITIES-SPECS-PILFERAGE-ABSOLUTE", S7_REFS),
+      customsNotified: claimText("customs notified Container Freight Stations (CFS)", S7_REFS),
+      shippingLineCoverage: claimText(
+        "Almost all Shipping Lines are moving their import containers to our CFS.",
+        S7_REFS,
+      ),
+      publicBondedWarehouses: claimText(
+        "Ours is one of the few CFS that encompasses Public Bonded Warehouses (open and covered) within the premises.",
+        S7_REFS,
+      ),
+      pilferageRiskElimination: claimText(
+        "It facilitates better logistics, avoids additional transport and handling charges, and completely eliminates the risk of pilferage during transit.",
+        S7_REFS,
+      ),
     },
     // Visible §7 location tabs only. The commented-out Bengaluru CFS tab
     // is excluded (see ST-007 ledger / facilityIssueExclusions pattern).
@@ -158,8 +183,14 @@ export const LOGISTICS_SERVICES: readonly LogisticsServiceRecord[] = [
     ),
     highlights: [],
     claims: {
-      onPremisesCustomsProcessing: needsConfirmation("DATA-LOGISTICS-ICD-CUSTOMS-PROCESSING", S8_REFS),
-      publicBondedWarehouseBenefit: needsConfirmation("DATA-LOGISTICS-ICD-BONDED-BENEFIT", S8_REFS),
+      onPremisesCustomsProcessing: claimText(
+        "Containers from gateway ports can be brought directly to our Inland Container Depots (ICD) and the processing of the bill of entry, customs examination and payment of duty can be done on premises, saving time and money.",
+        S8_REFS,
+      ),
+      publicBondedWarehouseBenefit: claimText(
+        "Importers have an additional advantage of keeping the goods under the Public Bonded Warehouse, which eliminates additional handling, transportation and creation of bonded storage area. This also helps them clear the cargo in piecemeal to reduce the financial strain on transport and time.",
+        S8_REFS,
+      ),
     },
     facilityCandidateIds: ["facility-arakkonam", "facility-pondicherry", "facility-bengaluru"],
     reusedHomeDescriptionIds: [
@@ -182,9 +213,18 @@ export const LOGISTICS_SERVICES: readonly LogisticsServiceRecord[] = [
     ),
     highlights: [],
     claims: {
-      parkFacilities: needsConfirmation("DATA-LOGISTICS-PARKS-FACILITIES", S9_REFS),
-      coldStorage: needsConfirmation("DATA-LOGISTICS-PARKS-COLD-STORAGE", S9_REFS),
-      costBenefitClaim: needsConfirmation("DATA-LOGISTICS-PARKS-COST-CLAIM", S9_REFS),
+      parkFacilities: claimText(
+        "With state-of-the-art warehousing, cold storage and transportation facilities our logistics parks can move your cargo from your factories and manufacturing plants to ports and ICDs, and vice versa, with ease.",
+        S9_REFS,
+      ),
+      coldStorage: claimText(
+        "With state-of-the-art warehousing, cold storage and transportation facilities our logistics parks can move your cargo from your factories and manufacturing plants to ports and ICDs, and vice versa, with ease.",
+        S9_REFS,
+      ),
+      costBenefitClaim: claimText(
+        "Our logistics park makes it easy and cheap by setting up logistics and support services directly at major industrial belts.",
+        S9_REFS,
+      ),
     },
     facilityCandidateIds: ["facility-gummidipoondi", "facility-pondicherry", "facility-bengaluru"],
     reusedHomeDescriptionIds: ["logistics-parks", "bengaluru-announcement"],
@@ -216,7 +256,7 @@ export interface HomeLogisticsDescription {
   title: string;
   /** Captured descriptive copy (snapshot-preview). */
   description: EvidenceField<string>;
-  /** High-risk parts split out as unresolved claim fields. */
+  /** High-risk parts split out as captured snapshot claim fields. */
   claims: Record<string, EvidenceField<unknown>>;
   sourceRefs: SourceRef[];
   /** Actual source context the description must keep when reused. */
@@ -236,7 +276,7 @@ export const HOME_LOGISTICS_DESCRIPTIONS: readonly HomeLogisticsDescription[] = 
       HOME_REFS,
     ),
     claims: {
-      bondedWarehousingOnPremises: needsConfirmation("DATA-LOGISTICS-CFS-BONDED-WAREHOUSES", HOME_REFS),
+      bondedWarehousingOnPremises: claimText("bonded warehousing facility on premises", HOME_REFS),
     },
     sourceRefs: HOME_REFS,
     reuseContext:
@@ -252,7 +292,7 @@ export const HOME_LOGISTICS_DESCRIPTIONS: readonly HomeLogisticsDescription[] = 
       HOME_REFS,
     ),
     claims: {
-      roadAndRailServices: needsConfirmation("DATA-LOGISTICS-HOME-ICD-RAIL", HOME_REFS),
+      roadAndRailServices: claimText("through road and rail", HOME_REFS),
     },
     sourceRefs: HOME_REFS,
     reuseContext:
@@ -282,7 +322,10 @@ export const HOME_LOGISTICS_DESCRIPTIONS: readonly HomeLogisticsDescription[] = 
       HOME_REFS,
     ),
     claims: {
-      openAccess: needsConfirmation("DATA-LOGISTICS-HOME-RAIL-OPEN-ACCESS", HOME_REFS),
+      openAccess: claimText(
+        "Our open access Container Rail Terminals allow pan India private cargo train operators to store and transport goods across the country.",
+        HOME_REFS,
+      ),
     },
     sourceRefs: HOME_REFS,
     reuseContext:
@@ -298,7 +341,10 @@ export const HOME_LOGISTICS_DESCRIPTIONS: readonly HomeLogisticsDescription[] = 
       HOME_REFS,
     ),
     claims: {
-      exportWarehousingCapabilities: needsConfirmation("DATA-LOGISTICS-EXPORT-WAREHOUSING-CUSTOMS", HOME_REFS),
+      exportWarehousingCapabilities: claimText(
+        "Our export services include shared and dedicated warehousing spaces, in-house customs processing, and state of the art warehouse machinery.",
+        HOME_REFS,
+      ),
     },
     sourceRefs: HOME_REFS,
     reuseContext:
@@ -314,7 +360,10 @@ export const HOME_LOGISTICS_DESCRIPTIONS: readonly HomeLogisticsDescription[] = 
       HOME_REFS,
     ),
     claims: {
-      bondedBenefitClaim: needsConfirmation("DATA-LOGISTICS-HOME-BONDED-BENEFIT", HOME_REFS),
+      bondedBenefitClaim: claimText(
+        "Having bonded warehousing within the premises leads to better logistics. Importers can avoid additional transport and handling charges.",
+        HOME_REFS,
+      ),
     },
     sourceRefs: HOME_REFS,
     reuseContext:
@@ -339,20 +388,22 @@ export const HOME_LOGISTICS_DESCRIPTIONS: readonly HomeLogisticsDescription[] = 
   {
     id: "transportation",
     title: "Transportation",
-    // Captured card copy with the fleet number deliberately omitted:
-    // the number is a high-risk claim carried only as the unresolved
-    // fleetSize field below (DATA-LOGISTICS-TRANSPORT-FLEET-SIZE).
+    // Captured card copy with the fleet number split into the
+    // fleetSize claim below (shown as-is per the 2026-12-05 decision).
     description: sourcedText(
       "A fleet of our own and contracted transport incorporates best practices for speedy, cost and fuel efficient transportation.",
       HOME_REFS,
     ),
     claims: {
-      fleetSize: needsConfirmation("DATA-LOGISTICS-TRANSPORT-FLEET-SIZE", HOME_REFS),
-      efficiencyClaim: needsConfirmation("DATA-LOGISTICS-TRANSPORT-EFFICIENCY", HOME_REFS),
+      fleetSize: claimText("over 500 Trailers and Trucks", HOME_REFS),
+      efficiencyClaim: claimText(
+        "incorporates best practices for speedy, cost and fuel efficient transportation",
+        HOME_REFS,
+      ),
     },
     sourceRefs: HOME_REFS,
     reuseContext:
-      "Home Logistics Services card (Transportation). Reuse only as transport context within the 4PL service page / logistics hub; not a standalone transport service. The captured fleet number is excluded pending the fleet claim.",
+      "Home Logistics Services card (Transportation). Reuse only as transport context within the 4PL service page / logistics hub; not a standalone transport service. The captured fleet number is carried in the fleetSize claim.",
     serviceRouteIds: ["logistics-4pl", "logistics"],
     facilityCandidateIds: [],
   },
@@ -364,16 +415,21 @@ export const HOME_LOGISTICS_DESCRIPTIONS: readonly HomeLogisticsDescription[] = 
       [ref("§1 Home — New ICD and Warehouse at Bengaluru (announcement)", HOME_URL)],
     ),
     claims: {
-      openingStatusAndDate: needsConfirmation("DATA-LOGISTICS-HOME-BENGALURU-OPENING", [
-        ref("§1 Home — New ICD and Warehouse at Bengaluru (announcement)", HOME_URL),
-      ]),
-      placeNameSpelling: conflicting("DATA-FACILITIES-BENGALURU-PLACE-SPELLING", [
+      openingStatusAndDate: claimText(
+        "We have opened a new Inland Container Depot and Public Bonded Warehouse in Vemagal Industrial Area of Kolar Taluk, Bengaluru, to provide logistics support to exporters and importers in the Chennai-Bengaluru Industrial Corridor.",
+        [ref("§1 Home — New ICD and Warehouse at Bengaluru (announcement)", HOME_URL)],
+      ),
+      // Primary variant (owner decision): §8 "Vemgal" wins over the
+      // Home announcement's "Vemagal" (discarded variant logged only
+      // in work-status/ST-007.md §10).
+      placeNameSpelling: claimText("Vemgal", [
+        ref("§8 Inland Container Depots — Bengaluru (Office Address)", ICD_URL),
         ref("§1 Home — New ICD and Warehouse at Bengaluru (announcement)", HOME_URL),
       ]),
     },
     sourceRefs: [ref("§1 Home — New ICD and Warehouse at Bengaluru (announcement)", HOME_URL)],
     reuseContext:
-      "Captured Home announcement headed 'New ICD and Warehouse at Bengaluru' — a dated announcement snapshot about the single Bengaluru candidate, not a standalone service and not verified current status. The place name in this copy is itself unresolved (placeNameSpelling claim).",
+      "Captured Home announcement headed 'New ICD and Warehouse at Bengaluru' — a dated announcement snapshot about the single Bengaluru candidate, not a standalone service and not verified current status. Its place-name spelling is superseded for display by the §8 primary variant (placeNameSpelling claim: 'Vemgal').",
     serviceRouteIds: ["logistics-icd", "logistics-parks"],
     facilityCandidateIds: ["facility-bengaluru"],
   },
@@ -385,9 +441,10 @@ export const HOME_LOGISTICS_DESCRIPTIONS: readonly HomeLogisticsDescription[] = 
       [ref("§1 Home — Multi-modal Logistics", HOME_URL)],
     ),
     claims: {
-      roadRailProject: needsConfirmation("DATA-LOGISTICS-HOME-ROAD-RAIL-PROJECT", [
-        ref("§1 Home — Multi-modal Logistics", HOME_URL),
-      ]),
+      roadRailProject: claimText(
+        "We established the Road-Rail Project in collaboration with APL to move goods across the country efficiently.",
+        [ref("§1 Home — Multi-modal Logistics", HOME_URL)],
+      ),
     },
     sourceRefs: [ref("§1 Home — Multi-modal Logistics", HOME_URL)],
     reuseContext:

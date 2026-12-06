@@ -5,26 +5,38 @@
  * Joins ST-009/T's TARIFF_RECORDS by `facilityCandidateId` =
  * candidate `id` (`facility-<geography>`; L's candidate IDs and T's
  * assumed facilityCandidateId values agree exactly — see
- * work-status/ST-013.md ID reconciliation for F/T). Records are
- * listed, never endorsed: source identity (filename, record ID) is
- * shown as provenance; document type, internal date, applicability
- * and local-file state each render their sourced value or their own
- * bold-red marker. A filename date token is labelled provenance only,
- * never an effective date. No rates are shown, no file is linked or
- * loaded automatically, and no "current tariff" claim is made.
+ * work-status/ST-013.md ID reconciliation for F/T).
  *
- * Bengaluru T12: the sourced internal date (snapshot provenance of
- * reader content) is shown beside the
- * DATA-TARIFFS-BENGALURU-IMPORT-DATE-MISMATCH marker, and its CFS/ICD
- * facility-classification conflict renders as its own marker row.
+ * Rendering mirrors T's TariffRow (ST-016) and the T2 owner-decision
+ * conversions of 2026-12-05 ("show all existing data as-is"): the
+ * mini-table displays the same fields and wording as /tariffs/ —
+ * Document date (sourced snapshot value; filename-derived values
+ * carry the "(filename token — not a certified effective date)"
+ * qualifier, and T12's combined value names both its document-
+ * content effective date and its filename token, so NO separate
+ * DATA-TARIFFS-BENGALURU-IMPORT-DATE-MISMATCH marker is rendered
+ * here — that issue remains registered and renders in /review/),
+ * Document type (sourced enum human-labelled, or the sourced
+ * source-context sentence), Facility classification where present
+ * (both published contexts as text), Applicability / approval
+ * (as-published sentence; confirmation still pending, tracked in
+ * /review/), Local file in this preview (the only remaining marker:
+ * `localBinary` stays unresolved on all 13 — no authorised local
+ * PDF, no download link), and Original source (deliberate
+ * EvidenceLink only, labelled as leaving the preview). No rates are
+ * shown and nothing is loaded automatically.
  *
  * Gummidipoondi (no joined records): a truthful source-scope sentence
  * only — no marker, because no field is unresolved there
  * (EXPERIENCE.md State Patterns, "No related records").
  */
+import type { EvidenceField } from "../../contracts/evidence-field";
+import EvidenceLink from "../foundation/EvidenceLink.astro";
 import EvidenceText from "../foundation/EvidenceText.astro";
-import MissingData from "../foundation/MissingData.astro";
-import { getTariffRecordsByFacilityCandidateId } from "../../content/tariffs/tariffs";
+import {
+  getTariffRecordsByFacilityCandidateId,
+  type TariffInventoryRecord,
+} from "../../content/tariffs/tariffs";
 import type { FacilityCandidate } from "../../contracts/facility";
 
 interface Props {
@@ -35,16 +47,53 @@ const { candidate } = Astro.props as Props;
 
 const tariffs = getTariffRecordsByFacilityCandidateId(candidate.id);
 
-const DOCUMENT_TYPE_LABELS: Readonly<Record<string, string>> = {
-  "import-export": "Import / export",
-  bond: "Bond",
-  lcl: "LCL",
-  other: "Other",
-  unknown: "Unknown",
+// Mirrors TariffRow (ST-016) exactly: sourced enum -> human label,
+// provenance kept; sourced source-context sentences (T07/T10/T11)
+// pass through unchanged via the fallback.
+const TYPE_LABEL: Readonly<Record<string, string>> = {
+  "import-export": "Import and export tariff",
+  bond: "Bond tariff",
+  lcl: "LCL tariff",
+  other: "Other tariff",
+  unknown: "Tariff source record",
 };
 
-function documentTypeLabel(value: string): string {
-  return DOCUMENT_TYPE_LABELS[value] ?? value;
+function typeDisplayField(record: TariffInventoryRecord): EvidenceField<string> {
+  return record.documentTypeField.status === "sourced"
+    ? {
+        ...record.documentTypeField,
+        value:
+          TYPE_LABEL[record.documentTypeField.value] ??
+          record.documentTypeField.value,
+      }
+    : record.documentTypeField;
+}
+
+// Mirrors TariffRow's qualifier rule: filename-derived date values
+// ("… (per filename)") keep the token-not-certified qualifier, and
+// T12's combined effective-date/token value carries it too.
+function showsFilenameTokenQualifier(record: TariffInventoryRecord): boolean {
+  return (
+    record.id === "tariff-bengaluru-import-export" ||
+    (record.observedDocumentDateField.status === "sourced" &&
+      record.observedDocumentDateField.value.includes("(per filename"))
+  );
+}
+
+// Original-source link field (sourced identity only — not an approved
+// or current link claim; EvidenceLink refuses anything but valid
+// http(s)). Mirrors TariffRow.
+function sourceLinkField(
+  record: TariffInventoryRecord,
+): EvidenceField<string> | undefined {
+  return record.sourceUrl
+    ? {
+        status: "sourced",
+        value: record.sourceUrl,
+        sourceRefs: record.sourceRefs,
+        publication: "snapshot-preview",
+      }
+    : undefined;
 }
 ---
 
@@ -59,9 +108,13 @@ function documentTypeLabel(value: string): string {
     ) : (
       <>
         <p>
-          Source documents captured for this geography. Listing a source record
-          does not confirm that it is a current or approved tariff; applicability
-          and local-file state are marked on each record below.
+          Source documents captured for this geography, displayed as published
+          on the current website per owner decision 2026-12-05 (shown as-is in
+          this preview). No tariff rates are shown here; applicability
+          confirmation is tracked in the review register. No local PDF is
+          published in this preview — the local-file row on each record below
+          remains marked — and the original-source link leaves this preview
+          only when you choose it.
         </p>
         <div class="locations-tariffs">
           {tariffs.map((record) => (
@@ -70,13 +123,21 @@ function documentTypeLabel(value: string): string {
               <p class="text-small">Tariff source record ID: {record.id}</p>
               <dl class="spec-rows">
                 <div>
-                  <dt>Document type (source label)</dt>
+                  <dt>Document date</dt>
                   <dd>
-                    {record.documentTypeField.status === "sourced" ? (
-                      documentTypeLabel(record.documentTypeField.value)
-                    ) : (
-                      <EvidenceText field={record.documentTypeField} />
+                    <EvidenceText field={record.observedDocumentDateField} />
+                    {showsFilenameTokenQualifier(record) && (
+                      <span class="text-small">
+                        {" "}
+                        (filename token — not a certified effective date)
+                      </span>
                     )}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Document type</dt>
+                  <dd>
+                    <EvidenceText field={typeDisplayField(record)} />
                   </dd>
                 </div>
                 {record.facilityClassificationField && (
@@ -87,40 +148,29 @@ function documentTypeLabel(value: string): string {
                     </dd>
                   </div>
                 )}
-                {record.filenameDateToken && (
-                  <div>
-                    <dt>Filename date token</dt>
-                    <dd>
-                      {record.filenameDateToken}{" "}
-                      <span class="text-small">
-                        (verbatim filename token — provenance only, not an
-                        effective date)
-                      </span>
-                    </dd>
-                  </div>
-                )}
                 <div>
-                  <dt>Internal document date</dt>
-                  <dd>
-                    <EvidenceText field={record.observedDocumentDateField} />
-                    {record.id === "tariff-bengaluru-import-export" && (
-                      <span class="locations-tariff-mismatch">
-                        {" "}
-                        <MissingData issueId="DATA-TARIFFS-BENGALURU-IMPORT-DATE-MISMATCH" />
-                      </span>
-                    )}
-                  </dd>
-                </div>
-                <div>
-                  <dt>Current applicability</dt>
+                  <dt>Applicability / approval</dt>
                   <dd>
                     <EvidenceText field={record.applicability} />
                   </dd>
                 </div>
                 <div>
-                  <dt>Local PDF in this preview</dt>
+                  <dt>Local file in this preview</dt>
                   <dd>
                     <EvidenceText field={record.localBinary} />
+                  </dd>
+                </div>
+                <div>
+                  <dt>Original source</dt>
+                  <dd>
+                    {sourceLinkField(record) ? (
+                      <EvidenceLink
+                        field={sourceLinkField(record) as EvidenceField<string>}
+                        label="Original source — leaves preview; availability and current prices not promised"
+                      />
+                    ) : (
+                      "No original source URL recorded."
+                    )}
                   </dd>
                 </div>
               </dl>
@@ -148,10 +198,5 @@ function documentTypeLabel(value: string): string {
   .locations-tariff h3 {
     margin-top: 0;
     overflow-wrap: anywhere;
-  }
-
-  .locations-tariff-mismatch {
-    display: block;
-    margin-top: var(--space-2);
   }
 </style>

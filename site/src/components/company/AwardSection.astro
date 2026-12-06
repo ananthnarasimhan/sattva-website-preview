@@ -1,13 +1,15 @@
 ---
 /**
- * ST-014 (Agent C) — one ST-006 award record as historical captured
- * material. Title uses the record's field state (sourced captured
- * label, or a marker where no confirmed award name exists); year,
- * issuer and recipient are separate spec rows, each delegating to
- * EvidenceText→MissingData. No year, issuer, recipient, date, or
- * "latest/current" framing is ever produced here. Photographs are
- * deliberately NOT rendered in this component (pairing unconfirmed);
- * the Awards page shows them as separate un-paired slots.
+ * ST-014 (Agent C) — one ST-006 award record as historical material
+ * as published on the current website (§5). Title uses the record's
+ * field state (sourced captured label, or a marker where the source
+ * states no award name); year, issuer and recipient are separate
+ * spec rows — sourced values display as published, and a field the
+ * source does not state delegates to EvidenceText→MissingData. No
+ * invented year/issuer/recipient and no "latest/current" framing is
+ * ever produced here. Photographs are not rendered in this
+ * component; the Awards page shows them in a separate section in
+ * captured-source order and claims no photograph-to-record pairing.
  */
 import type { AwardRecord } from "../../content/company/company";
 import EvidenceText from "../foundation/EvidenceText.astro";

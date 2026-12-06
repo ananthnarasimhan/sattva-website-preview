@@ -12,11 +12,14 @@
  * - The persistent preview banner (PREVIEW_BANNER_TEXT from lib/metadata).
  * - A skip link to the <main id="main-content"> landmark.
  * - Semantic <header> / <nav> / <main> / <footer> landmarks.
- * - Header: sourced text wordmark "Sattva" (no invented logo) followed
- *   by the DATA-GLOBAL-BRAND marker via MissingData, plus primary
- *   navigation inside a native <details> disclosure labelled "Menu"
- *   (keyboard-operable, works without JavaScript, :focus-visible styles
- *   live in the shared stylesheet). No JavaScript is emitted or needed.
+ * - Header: the real logo via ResponsiveAsset (asset-logo-01, M-owned
+ *   available record; owner show-as-is conversion 2026-12-05) inside the
+ *   home link (aria-label "Sattva — home"; record alt is the verbose
+ *   as-published text), height-constrained by header CSS. The former
+ *   DATA-GLOBAL-BRAND header marker is gone — the issue stays in the
+ *   /review/ tracker. Primary navigation sits in a native <details>
+ *   disclosure labelled "Menu" (keyboard-operable, works without
+ *   JavaScript, :focus-visible styles live in the shared stylesheet).
  * - Breadcrumbs derived from the manifest path of `routeId`
  *   (Home › … › current page). Rendered only when there is a parent
  *   (never on home). Parent crumbs link only when that parent route is
@@ -24,28 +27,22 @@
  *   breadcrumb can never point at a dead route. The 404 page gets
  *   Home › Page not found.
  * - Footer: text wordmark, the same enabled-only nav links, and
- *   Contact / Address / Social profiles / Company name sections whose
- *   values are MissingData markers. ST-005 (Agent G, landed in Wave 1
- *   in parallel) split the stories §4 DATA-GLOBAL-* parent groups into
- *   field-level child issues, so the shell references the specific
- *   child covering each footer slot:
- *     Contact        -> DATA-GLOBAL-CONTACT-PRIMARY-PHONE (conflicting)
- *     Address        -> DATA-GLOBAL-ADDRESS-HQ-WORDING (conflicting)
- *     Social profiles-> DATA-GLOBAL-SOCIALS-HEADER-PROFILES
- *                       (needs-confirmation; the footer-placeholder
- *                       child is an exclusion disposition in ST-005,
- *                       deliberately NOT rendered as a marker here)
- *     Company name   -> DATA-GLOBAL-IDENTITY-LEGAL-ENTITY
- *                       (needs-confirmation)
- *   Because MissingData fails visible with an "unresolved issue"
- *   marker for any ID missing from the registry, these references stay
- *   safe (never silently dropped) if G renames a child later.
- *   No phone numbers, emails, addresses, or placeholder social links
- *   from the source audit are copied into the shell — those values are
- *   unresolved business data owned by Agent G (ST-005). The source
+ *   Contact / Address / Social profiles / Company name sections fed by
+ *   GLOBAL_CONTENT (G-owned, content/global/global.ts) through
+ *   EvidenceText — owner show-as-is conversion 2026-12-05: phone,
+ *   email, telefax, HQ address wording, and header social URLs are now
+ *   sourced snapshot-preview values, so their former hardcoded markers
+ *   were removed and the real values render (tel:/mailto: links only
+ *   when the field is sourced and well-formed; socials as labelled
+ *   external links with the visible hint). Company name still renders
+ *   EvidenceText on legalEntityName, which delegates to MissingData
+ *   while that field stays needs-confirmation — the one remaining
+ *   shell marker; it links to /review/ like every marker. Values are
+ *   never copied into this layout: the shell consumes G's fields, so a
+ *   future G change flows through automatically (and any field reverting
+ *   to unresolved renders its marker at the same slot). The source
  *   footer copyright/developer line is likewise not reproduced: entity
- *   name and date are unverified (DATA-GLOBAL-IDENTITY-LEGAL-ENTITY;
- *   ST-005 excludes the dated line as a current fact).
+ *   name and date are unverified (ST-005 excludes the dated line).
  *
  * Navigation follows the Option C peer contracts (EXPERIENCE.md
  * Information Architecture): primary nav = Home, Logistics, Locations,
@@ -73,7 +70,8 @@
  */
 import type { PreviewLayoutProps } from "../contracts/components";
 import { getRouteById, getRouteByPath } from "../config/routes";
-import { sitePath } from "../lib/base-path";
+import { getAllowedHttpUrl, sitePath } from "../lib/base-path";
+import { GLOBAL_CONTENT } from "../content/global/global";
 import {
   PREVIEW_BANNER_TEXT,
   PREVIEW_ROBOTS_CONTENT,
@@ -81,7 +79,8 @@ import {
 } from "../lib/metadata";
 import { assertNoValidationErrors } from "../lib/validation";
 import "../styles/global.css";
-import MissingData from "../components/foundation/MissingData.astro";
+import EvidenceText from "../components/foundation/EvidenceText.astro";
+import ResponsiveAsset from "../components/media/ResponsiveAsset.astro";
 import {
   getPreviewEnabledRoutes,
   isPreviewRouteEnabled,
@@ -187,6 +186,43 @@ const metaDescription =
   typeof description === "string" && description.trim() !== ""
     ? description
     : undefined;
+
+// --- footer global fields (GLOBAL_CONTENT via EvidenceText; tel:/mailto:
+// only for sourced, well-formed values — otherwise EvidenceText renders
+// the plain value or delegates to MissingData at the same slot) ----------
+const phoneField = GLOBAL_CONTENT.primaryPhone;
+const phoneValue = phoneField.status === "sourced" ? phoneField.value.trim() : null;
+const phoneHref =
+  phoneValue && /^[+0-9][0-9\s().-]*$/.test(phoneValue)
+    ? `tel:${phoneValue.replace(/\s+/g, "")}`
+    : null;
+
+const emailField = GLOBAL_CONTENT.enquiryEmail;
+const emailValue = emailField.status === "sourced" ? emailField.value.trim() : null;
+const emailHref =
+  emailValue && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue)
+    ? `mailto:${emailValue}`
+    : null;
+
+const socialField = GLOBAL_CONTENT.headerSocialProfiles;
+function socialLabel(rawUrl: string): string {
+  try {
+    const host = new URL(rawUrl).hostname.replace(/^www\./, "");
+    if (host === "youtube.com") return "YouTube";
+    if (host === "instagram.com") return "Instagram";
+    if (host === "x.com" || host === "twitter.com") return "X";
+    return host;
+  } catch {
+    return rawUrl;
+  }
+}
+const socialLinks =
+  socialField.status === "sourced"
+    ? socialField.value.flatMap((url) => {
+        const href = getAllowedHttpUrl(url);
+        return href ? [{ href, label: socialLabel(href) }] : [];
+      })
+    : null;
 ---
 
 <!doctype html>
@@ -210,8 +246,9 @@ const metaDescription =
     <header class="site-header">
       <div class="shell-container site-header__inner">
         <div class="site-header__brand">
-          <a class="site-wordmark" href={homeHref}>Sattva</a>
-          <MissingData issueId="DATA-GLOBAL-BRAND" />
+          <a class="site-wordmark" href={homeHref} aria-label="Sattva — home">
+            <ResponsiveAsset assetId="asset-logo-01" />
+          </a>
         </div>
 
         <details class="site-nav-details">
@@ -312,25 +349,55 @@ const metaDescription =
           <div class="site-footer__section">
             <h2 class="site-footer__heading">Contact</h2>
             <p>
-              <MissingData issueId="DATA-GLOBAL-CONTACT-PRIMARY-PHONE" />
+              <span class="site-footer__field-label">Phone</span>{" "}
+              {phoneHref && phoneValue ? (
+                <a href={phoneHref}>{phoneValue}</a>
+              ) : (
+                <EvidenceText field={phoneField} />
+              )}
+            </p>
+            <p>
+              <span class="site-footer__field-label">Email</span>{" "}
+              {emailHref && emailValue ? (
+                <a href={emailHref}>{emailValue}</a>
+              ) : (
+                <EvidenceText field={emailField} />
+              )}
+            </p>
+            <p>
+              <span class="site-footer__field-label">Telefax</span>{" "}
+              <EvidenceText field={GLOBAL_CONTENT.hqTelefax} />
             </p>
           </div>
           <div class="site-footer__section">
             <h2 class="site-footer__heading">Address</h2>
-            <p>
-              <MissingData issueId="DATA-GLOBAL-ADDRESS-HQ-WORDING" />
-            </p>
+            <address>
+              <EvidenceText field={GLOBAL_CONTENT.hqAddressWording} />
+            </address>
           </div>
           <div class="site-footer__section">
             <h2 class="site-footer__heading">Social profiles</h2>
-            <p>
-              <MissingData issueId="DATA-GLOBAL-SOCIALS-HEADER-PROFILES" />
-            </p>
+            {socialLinks ? (
+              <ul class="site-footer__socials">
+                {socialLinks.map((link) => (
+                  <li>
+                    <a href={link.href} rel="external">
+                      {link.label}
+                      <span class="external-link-hint"> (opens external site)</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>
+                <EvidenceText field={socialField} />
+              </p>
+            )}
           </div>
           <div class="site-footer__section">
             <h2 class="site-footer__heading">Company name</h2>
             <p>
-              <MissingData issueId="DATA-GLOBAL-IDENTITY-LEGAL-ENTITY" />
+              <EvidenceText field={GLOBAL_CONTENT.legalEntityName} />
             </p>
           </div>
         </div>

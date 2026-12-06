@@ -6,9 +6,10 @@
  * The register itself is aggregated in
  * ../../components/review/ReviewRegister.astro from the domain-owned
  * issue records — this page owns only the intro, the source-page coverage
- * summary, and the deferred-work pointer. Page existence is the trigger
- * for F/U to enable the route (route-availability); until then links are
- * not shown in navigation and MissingData markers stay unlinked.
+ * summary, and the deferred-work pointer. Updated 2026-12-05 for the
+ * owner show-as-is conversions: most captured values now display as
+ * published snapshot-preview text; the register remains the confirmation
+ * tracker (see ReviewRegister header).
  */
 import PreviewLayout from "../../layouts/PreviewLayout.astro";
 import ReviewRegister from "../../components/review/ReviewRegister.astro";
@@ -38,7 +39,7 @@ const SOURCE_COVERAGE: CoverageRow[] = [
     sourcePage: "§11 Engineering & Construction",
     destinationRouteId: "allied-engineering",
     destinationLabel: "Allied — Engineering",
-    note: "Review page pending a business/publication decision; not presented as a current offer.",
+    note: "Shown as published per the owner decision of 2026-12-05 (display decision stated on the page, not a verification claim); hidden management panel stays excluded; empty source address remains a marker.",
   },
   { sourcePage: "§12 Agro Processing", destinationRouteId: "allied-agro", destinationLabel: "Allied — Agro Processing" },
   { sourcePage: "§13 IT Services", destinationRouteId: "allied-it", destinationLabel: "Allied — IT Services" },
@@ -55,15 +56,20 @@ function coverageHref(row: CoverageRow): string {
 <PreviewLayout
   routeId="review"
   title="Review — missing-data register — Sattva website preview"
-  description="Public-safe register of missing, conflicting, unconfirmed and withheld website preview data, with source-page coverage and exclusion decisions."
+  description="Public-safe register tracking missing, conflicting, snapshot-displayed and withheld website preview data pending business confirmation, with source-page coverage and exclusion decisions."
 >
   <div class="page-intro">
     <h1>Review — missing-data register</h1>
     <p>
-      This read-only page lists every known gap in the website preview: the
-      information still needed, who (by role) should supply it, which preview
-      pages it affects, and where the bold-red marker appears. It contains
-      only public-safe request descriptions — no withheld values, personal
+      This read-only page is the confirmation tracker for the website
+      preview. Per the owner decision of 2026-12-05, values stated on the
+      current website are <strong>displayed as published</strong> in the
+      preview (snapshot-preview, pending business confirmation — display
+      is not approval), while genuinely absent or conflict-left fields
+      still show bold-red markers. Every entry below names what still
+      needs business confirmation or correction, who (by role) should
+      supply it, and which preview pages it affects. It contains only
+      public-safe request descriptions — no issue values, personal
       contacts, or private evidence. Entries link back and forth with the
       markers: follow any bold-red marker in the preview to reach its entry
       here at <code>/review/#&lt;issueId&gt;</code>.

@@ -152,9 +152,12 @@ substitutes, no logo wall. See `work-status/ST-010.md`.
 
 ## 9. `site/public/assets/` — intentionally empty (ST-010 follow-up)
 
-`site/public/assets/` is **intentionally empty** pending authorised
-local copies (see §8). It contains **no files and no placeholder
-README**: anything placed under `site/public/` is copied verbatim
+> Superseded in part by §11 (2026-12-05): originals are now present
+> under `originals/` and `brand/`; this section's history stands.
+
+`site/public/assets/` contained **no files and no placeholder
+README** (see §10 for the five illustrative stock files added
+2026-12-05 under `stock/`): anything placed under `site/public/` is copied verbatim
 into the deployable `site/dist/` artifact (this was flagged by F in
 ST-021/ST-004 when a placeholder README shipped as
 `dist/assets/README.md`; it has been removed). This register lives
@@ -168,3 +171,82 @@ itself may not persist in a fresh checkout — that is expected and
 harmless; recreate `site/public/assets/` when the first authorised
 file arrives. ResponsiveAsset reads the content registry
 (`assets.ts`), not this directory, so gaps are unaffected.
+
+## 10. Illustrative stock photographs (user-requested, 2026-12-05)
+
+Five slots now carry local freely-licensed Wikimedia Commons stock
+files under `site/public/assets/stock/`, used ONLY as clearly-labelled
+illustrative imagery (captions on Home + logistics service pages say
+"not a Sattva facility"). They do **not** satisfy the
+`DATA-ASSETS-PERMISSION-*` requirements for approved Sattva
+photography — those issues remain open for real authorised assets.
+Per-facility, portrait, award, client-logo and video slots remain
+unresolved markers (stock people/facilities are never substituted).
+
+| Asset ID | Local file | Subject (actual) | Credit / licence |
+|---|---|---|---|
+| asset-hero-02 | stock/hero-container-terminal.jpg | Bremerhaven container terminal aerial | Carsten Steger, CC BY-SA 4.0 |
+| asset-service-cfs-01 | stock/cfs-container-ship.jpg | NYK Themis, Port of Los Angeles | Downtowngal, CC BY-SA 4.0 |
+| asset-service-icd-01 | stock/icd-container-terminal.jpg | Container terminal, Bremerhaven | Olga Ernst, CC BY-SA 4.0 |
+| asset-service-4pl-01 | stock/transport-cargo-trucks.jpg | Trucks, Karakoram Highway | Anthony Maw, CC BY-SA 3.0 |
+| asset-service-logistics-parks-01 | stock/parks-warehouse-forklift.jpg | Forklift loading, Thailand | Goterrestrial, CC BY 4.0 |
+
+Checksums (SHA-256) are recorded on each AssetRecord in
+`site/src/content/assets/assets.ts`.
+
+> **Superseding note (2026-12-05):** the §10 statement that
+> per-facility, portrait and award slots remain unresolved markers
+> is superseded by §11 below — those slots now carry the company's
+> own published images (downloaded locally per the owner's
+> "show all existing data as-is" decision). The five stock slots
+> above are unchanged. Client logos, the video poster and all
+> other non-§11 slots remain unresolved markers.
+
+## 11. Company's own published images downloaded (owner show-as-is decision, 2026-12-05)
+
+> **Supersedes §9/§10 wording conflicts:** `site/public/assets/`
+> is no longer empty and per-facility/portrait/award slots are no
+> longer all unresolved — the 21 originals below are now present
+> locally under `site/public/assets/originals/` (logo under
+> `site/public/assets/brand/`), and their AssetRecords are
+> `status: "available"` with no `issueId` (the DataIssues remain
+> registered in `issues.ts` for the still-unresolved assets).
+> Alt text is as-published framing only ("as published on the
+> current website for … (source §N)") — it does not assert verified
+> depiction beyond the published source context. Full SHA-256
+> checksums are on each record in `assets.ts`; prefix = first
+> 16 hex characters. Management portraits: **none exist** — §4
+> Management captured no images and no management portrait records
+> exist in `assets.ts`, so none were downloaded.
+
+| Asset ID | Local file | Dims (px) | SHA-256 prefix | Source URL (as captured) | Status |
+| --- | --- | --- | --- | --- | --- |
+| `asset-logo-01` | `brand/logo.png` (`/assets/brand/logo.png`) | 893×189 | `a591604a5c09bdab` | `https://sattva.in/images/logo_footer.png` | available |
+| `asset-new-icd-01` | `originals/asset-new-icd-01.jpg` | 1000×646 | `84dc65eb3fc4e6b3` | `https://sattva.in/images/New-ICD.jpg` | available |
+| `asset-bg-01` | `originals/asset-bg-01.jpg` | 1600×900 | `d9a5a443a8f327db` | `https://sattva.in/images/bg_1.jpg` | available |
+| `asset-vichoor-01` | `originals/asset-vichoor-01.jpg` | 800×600 | `171e273d2b3d1ddb` | `https://sattva.in/images/vichoor.jpg` | available |
+| `asset-ambur-01` | `originals/asset-ambur-01.jpg` | 800×600 | `69d1e4b102ee4984` | `https://sattva.in/images/ambur.jpg` | available |
+| `asset-visakhapatnam-01` | `originals/asset-visakhapatnam-01.jpg` | 800×600 | `a8d06db2a96862ec` | `https://sattva.in/images/visakha.jpg` | available |
+| `asset-arakkonam-01` | `originals/asset-arakkonam-01.jpg` | 800×600 | `99f1889ee03ae9b8` | `https://sattva.in/images/arakkonam.jpg` | available |
+| `asset-pondicherry-01` | `originals/asset-pondicherry-01.jpg` | 800×600 | `e0b6fd7a42713183` | `https://sattva.in/images/pondicherry.jpg` | available |
+| `asset-bengaluru-01` | `originals/asset-bengaluru-01.jpg` | 800×600 | `e19e6e2b055df8d2` | `https://sattva.in/images/bengaluru.jpg` | available |
+| `asset-gummidipoondi-01` | `originals/asset-gummidipoondi-01.jpg` | 800×600 | `ecff9685c3a4f14d` | `https://sattva.in/images/gummidipoondi.jpg` | available |
+| `asset-bg-04` | `originals/asset-bg-04.jpg` | 1600×900 | `a276904256d0b2ed` | `https://sattva.in/images/bg_4.jpg` | available |
+| `asset-philosophy-01` | `originals/asset-philosophy-01.jpg` | 972×538 | `3a77ea73b48c5741` | `https://sattva.in/images/sattva-abt.jpg` | available |
+| `asset-founder-portrait-01` | `originals/asset-founder-portrait-01.jpg` | 282×281 | `74c73e70600bebda` | `https://sattva.in/images/founder.jpg` | available |
+| `asset-award-01` | `originals/asset-award-01.png` | 251×178 | `74367a25da12fe97` | `https://sattva.in/images/awards4.png` | available |
+| `asset-award-02` | `originals/asset-award-02.png` | 251×178 | `7b1fdff8298940b0` | `https://sattva.in/images/awards5.png` | available |
+| `asset-award-03` | `originals/asset-award-03.png` | 251×178 | `915364763ffa497c` | `https://sattva.in/images/awards6.png` | available |
+| `asset-award-04` | `originals/asset-award-04.png` | 251×178 | `84299813d56b02f4` | `https://sattva.in/images/awards7.png` | available |
+| `asset-award-05` | `originals/asset-award-05.png` | 251×178 | `e5bc34b175fcaec9` | `https://sattva.in/images/awards9.png` | available |
+| `asset-award-06` | `originals/asset-award-06.png` | 251×178 | `a93a2b741dabce42` | `https://sattva.in/images/awards10.png` | available |
+| `asset-award-07` | `originals/asset-award-07.png` | 251×178 | `270705da710b0ca4` | `https://sattva.in/images/awards11.png` | available |
+| `asset-award-08` | `originals/asset-award-08.png` | 251×178 | `db14707744c09642` | `https://sattva.in/images/awards12.png` | available |
+
+All 21 downloads returned HTTP 200 with verified image bytes
+(`file`/`sips`: JPEG/PNG, dimensions above); no URL failed, so no
+record was left missing for a download error and no substitutes
+were used. Excluded as instructed: client logos (16 third-party
+trademarks remain markers), the video poster (no file), the
+commented-only `blog_img_1.jpg`, and the five §10 stock slots
+(untouched).

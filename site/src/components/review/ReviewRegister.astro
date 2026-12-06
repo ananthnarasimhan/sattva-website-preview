@@ -1,36 +1,64 @@
 ---
 /**
  * ST-020 (Agent R) — ReviewRegister: the public-safe missing-data register
- * behind `/review/` (routeId "review").
+ * behind `/review/` (routeId "review"), updated for the 2026-12-05
+ * owner "show-as-is" conversions.
  *
  * Read-only deterministic aggregation. Every count on this page is derived
  * from the live records at build time — nothing is hard-coded:
  *  - issues come from `ALL_ISSUES` (lib/registry.ts, the ST-002 eager glob
  *    over domain-owned `content/<domain>/issues.ts` files);
  *  - each issue's domain is resolved from that domain's own `issues` array;
- *  - exclusions are merged from the domain exclusion exports that exist
- *    today (GLOBAL_ISSUE_EXCLUSIONS, facilityIssueExclusions,
- *    alliedExclusions — the only three exclusion exports under
- *    `src/content/`; company/logistics/tariffs/assets export none);
- *  - marker references are collected by walking the domain evidence-field
- *    collections (global/allied contextual fields, facility candidates,
- *    logistics services + home descriptions, company records, tariff
- *    records, asset records) for unresolved fields carrying an `issueId`;
- *  - `validateIssueCoverage(ALL_ISSUES, markerIssueIds, exclusions)` from
- *    lib/validation.ts is run at build time and its result (covered /
- *    excluded / orphan counts) is shown honestly below. Orphans are
- *    implementation defects for F/domain owners, never silent passes.
+ *  - exclusions are merged from the domain exclusion exports
+ *    (GLOBAL_ISSUE_EXCLUSIONS, facilityIssueExclusions, alliedExclusions —
+ *    imported live from the domains, never re-listed here);
+ *  - marker-referenced IDs are collected from (i) unresolved domain
+ *    evidence fields (walked over the domain content collections) and
+ *    (ii) `MissingData` issueId literals rendered by feature pages/
+ *    components (build-time source scan; the shared shell layout and
+ *    foundation primitives are excluded from the scan — see below).
+ *
+ * Display reality after the owner decision of 2026-12-05 ("Show all
+ * existing data as-is"): values stated in the captured source are
+ * DISPLAYED AS PUBLISHED on the preview pages as sourced
+ * `snapshot-preview` text, pending business confirmation — snapshot
+ * display is not approval. Bold-red markers remain only where no
+ * defensible captured value exists (genuinely absent fields,
+ * conflict-left fields, missing local binaries, no tracking portal,
+ * directions/entrances). This register therefore has three disposition
+ * buckets, computed in this precedence:
+ *   (a) marker-referenced — referenced by an unresolved field or
+ *       rendered as a point-of-use marker; still shows a bold-red marker;
+ *   (b) excluded — covered by a merged domain IssueExclusion (either a
+ *       snapshot-display disposition for a converted field, or a
+ *       deliberate non-display decision); reasons render in Exclusions;
+ *   (c) snapshot-displayed, confirmation still tracked — registered
+ *       issues neither referenced nor excluded: their values display as
+ *       published snapshot text and the issue remains here as the
+ *       confirmation tracker until the business owner confirms/corrects
+ *       the record (then the domain owner may retire the issue).
+ * Bucket (c) catches every remaining registered issue by construction,
+ * so (a)+(b)+(c) always equals the registry total. `validateIssueCoverage`
+ * is still run at build time; under the show-as-is decision its
+ * "orphan-issue" reports correspond to bucket (c) and are expected
+ * tracking entries, not build errors. Any other coverage error is shown.
+ *
+ * Why the literal scan excludes the shell: PreviewLayout (U-owned) still
+ * hard-codes MissingData for slots whose global fields were converted to
+ * snapshot values (ST-005 flagged this). Counting those stale shell
+ * markers as "referenced" would misclassify snapshot-displayed global
+ * fields; their buckets come from the domain field walk + exclusions.
  *
  * Privacy (stories.md §3 public/private separation): only public-safe
  * `DataIssue`/`IssueExclusion` fields are rendered — label, requestedInfo,
  * status, requestedReviewerRole (a ROLE, never a person), priority,
  * publicationBlocked, fieldPaths, affectedRoutes, and source references at
  * SECTION level (document + section as stored; `sourceUrl` values are
- * deliberately not rendered as links or text). A defensive pattern guard
- * (email / phone-shaped digit runs / tel: / mailto:) omits any field that
- * looks unsafe instead of rendering it; the build-time count of such
- * omissions is shown only if non-zero. No withheld values, no personal
- * contacts, no private evidence links, no upload/edit/approve control.
+ * deliberately not rendered as links or text; no issue values are rendered
+ * here ever). A defensive pattern guard (email / phone-shaped digit runs /
+ * tel: / mailto:) omits any field that looks unsafe instead of rendering
+ * it; the build-time count of such omissions is shown only if non-zero.
+ * No personal contacts, no private evidence links, no upload/edit control.
  *
  * No-JS contract: the complete register is plain HTML. Domain groups use
  * native `<details open>` so every issue is visible with JavaScript off;
@@ -39,7 +67,7 @@
  *
  * Deep links: each issue article carries `id="<issueId>"` (plus
  * tabindex="-1") so point-of-use MissingData links to `/review/#<issueId>`
- * land here once F/U enable the review route.
+ * land here.
  */
 import { ALL_ISSUES } from "../../lib/registry";
 import { validateIssueCoverage } from "../../lib/validation";
@@ -111,7 +139,7 @@ function safeText(value: string | undefined): string | null {
 
 // ------------------------------------------------------------ exclusions
 
-/** Merged domain exclusions (complete list of exclusion exports in content/). */
+/** Merged domain exclusions, imported live from the domain exports. */
 const MERGED_EXCLUSIONS: IssueExclusion[] = [
   ...GLOBAL_ISSUE_EXCLUSIONS,
   ...facilityIssueExclusions,
@@ -132,11 +160,10 @@ const UNRESOLVED_STATUSES = new Set([
 
 /**
  * Collect issue IDs actually referenced by an unresolved EvidenceField in
- * the domain content collections named above. This is the marker set the
- * coverage validator checks issues against — derived from fields, never
+ * the domain content collections named above — derived from fields, never
  * assumed from the issue list itself.
  */
-function collectMarkerIssueIds(roots: readonly unknown[]): Set<string> {
+function collectFieldMarkerIssueIds(roots: readonly unknown[]): Set<string> {
   const ids = new Set<string>();
   const seen = new Set<object>();
   const visit = (value: unknown): void => {
@@ -165,7 +192,7 @@ function collectMarkerIssueIds(roots: readonly unknown[]): Set<string> {
   return ids;
 }
 
-const MARKER_ISSUE_IDS = collectMarkerIssueIds([
+const FIELD_MARKER_ISSUE_IDS = collectFieldMarkerIssueIds([
   GLOBAL_EVIDENCE_FIELDS,
   ALLIED_EVIDENCE_FIELDS,
   FACILITY_CANDIDATES,
@@ -182,25 +209,45 @@ const MARKER_ISSUE_IDS = collectMarkerIssueIds([
   ASSET_RECORDS,
 ]);
 
-// ---------------------------------------------------------------- coverage
+/**
+ * Issue IDs rendered as point-of-use MissingData literals by feature
+ * pages/components (e.g. the tracking portal markers, tariff candidate
+ * rows) that have no unresolved domain evidence field. Build-time source
+ * scan of .astro files; the shared shell (layouts, foundation primitives,
+ * and this review component) is excluded — see header note.
+ */
+const astroSourceModules = import.meta.glob(
+  ["../../pages/**/*.astro", "../../components/**/*.astro"],
+  { eager: true, query: "?raw", import: "default" },
+) as unknown as Record<string, string>;
 
-const coverageErrors = validateIssueCoverage(
-  ALL_ISSUES,
-  MARKER_ISSUE_IDS,
-  MERGED_EXCLUSIONS,
-);
-const orphanIds = coverageErrors
-  .filter((error) => error.code === "orphan-issue")
-  .map((error) => error.issueId)
-  .filter((id): id is string => typeof id === "string")
-  .sort((a, b) => a.localeCompare(b));
-const otherCoverageErrors = coverageErrors.filter(
-  (error) => error.code !== "orphan-issue",
-);
-const ORPHAN_ID_SET = new Set(orphanIds);
-const markerReferencedCount = ALL_ISSUES.filter((issue) =>
-  MARKER_ISSUE_IDS.has(issue.id),
-).length;
+function collectPageRenderedMarkerIssueIds(): Set<string> {
+  const ids = new Set<string>();
+  for (const [path, source] of Object.entries(astroSourceModules)) {
+    if (
+      path.includes("/components/review/") ||
+      path.includes("/components/foundation/") ||
+      path.includes("/layouts/")
+    ) {
+      continue;
+    }
+    if (typeof source !== "string") continue;
+    for (const match of source.matchAll(
+      /(?<![-\w])issueId="([A-Z0-9][A-Z0-9-]*)"/g,
+    )) {
+      ids.add(match[1]);
+    }
+  }
+  return ids;
+}
+
+const PAGE_RENDERED_MARKER_ISSUE_IDS = collectPageRenderedMarkerIssueIds();
+
+/** Bucket-(a) reference set: unresolved domain field OR page marker. */
+const REFERENCED_ISSUE_IDS = new Set<string>([
+  ...FIELD_MARKER_ISSUE_IDS,
+  ...PAGE_RENDERED_MARKER_ISSUE_IDS,
+]);
 
 // ------------------------------------------------------------------ domains
 
@@ -223,6 +270,10 @@ const DOMAIN_DEFS: readonly { key: string; label: string; issues: DataIssue[] }[
 const DOMAIN_BY_ISSUE_ID = new Map<string, string>();
 for (const def of DOMAIN_DEFS) {
   for (const issue of def.issues) DOMAIN_BY_ISSUE_ID.set(issue.id, def.key);
+}
+
+function domainKeyFor(issueId: string): string {
+  return DOMAIN_BY_ISSUE_ID.get(issueId) ?? "other";
 }
 
 function domainLabelFor(issueId: string): string {
@@ -250,6 +301,63 @@ if (ungroupedIssues.length > 0) {
     issues: ungroupedIssues,
   });
 }
+
+// ------------------------------------------------------------------ buckets
+
+type DispositionBucket = "marker" | "excluded" | "snapshot";
+
+/**
+ * Display-state bucket per issue, in the precedence (a) marker-referenced,
+ * (b) excluded, (c) snapshot-displayed. Bucket (c) is the remainder by
+ * construction, so (a)+(b)+(c) always equals the registry total.
+ */
+function bucketFor(issue: DataIssue): DispositionBucket {
+  if (REFERENCED_ISSUE_IDS.has(issue.id)) return "marker";
+  if (EXCLUSION_BY_ID.has(issue.id)) return "excluded";
+  return "snapshot";
+}
+
+const BUCKET_BY_ISSUE_ID = new Map<string, DispositionBucket>(
+  sortedIssues.map((issue) => [issue.id, bucketFor(issue)]),
+);
+
+function issuesInBucket(bucket: DispositionBucket): DataIssue[] {
+  return sortedIssues.filter((issue) => BUCKET_BY_ISSUE_ID.get(issue.id) === bucket);
+}
+
+const markerBucketIssues = issuesInBucket("marker");
+const excludedBucketIssues = issuesInBucket("excluded");
+const snapshotBucketIssues = issuesInBucket("snapshot");
+
+/** Bucket issues grouped by domain (for the bucket index lists). */
+function bucketGroupsByDomain(issues: DataIssue[]): DomainGroup[] {
+  return domainGroups
+    .map((group) => ({
+      key: group.key,
+      label: group.label,
+      issues: issues.filter((issue) => domainKeyFor(issue.id) === group.key),
+    }))
+    .filter((group) => group.issues.length > 0);
+}
+
+const markerBucketGroups = bucketGroupsByDomain(markerBucketIssues);
+const snapshotBucketGroups = bucketGroupsByDomain(snapshotBucketIssues);
+
+// ---------------------------------------------------------------- coverage
+
+const coverageErrors = validateIssueCoverage(
+  ALL_ISSUES,
+  REFERENCED_ISSUE_IDS,
+  MERGED_EXCLUSIONS,
+);
+const orphanIds = coverageErrors
+  .filter((error) => error.code === "orphan-issue")
+  .map((error) => error.issueId)
+  .filter((id): id is string => typeof id === "string")
+  .sort((a, b) => a.localeCompare(b));
+const otherCoverageErrors = coverageErrors.filter(
+  (error) => error.code !== "orphan-issue",
+);
 
 // ------------------------------------------------------------------ indexes
 
@@ -317,7 +425,7 @@ function dedupedSourceRefs(issue: DataIssue): SourceRef[] {
   const seen = new Set<string>();
   const result: SourceRef[] = [];
   for (const ref of issue.sourceRefs ?? []) {
-    const key = `${ref.document} ${ref.section} ${ref.capturedAt ?? ""}`;
+    const key = `${ref.document}|${ref.section}|${ref.capturedAt ?? ""}`;
     if (seen.has(key)) continue;
     seen.add(key);
     result.push(ref);
@@ -377,47 +485,45 @@ function parentGroupFor(issue: DataIssue): string | undefined {
 }
 
 function dispositionFor(issue: DataIssue): string {
-  if (EXCLUSION_BY_ID.has(issue.id)) {
-    return "Excluded — deliberately not rendered as a point-of-use marker (see Exclusions).";
+  const bucket = BUCKET_BY_ISSUE_ID.get(issue.id);
+  if (bucket === "excluded") {
+    return "Excluded — covered by a domain exclusion disposition (see Exclusions). Display may be snapshot-preview as published, or deliberately not rendered, per the recorded reason.";
   }
-  if (MARKER_ISSUE_IDS.has(issue.id)) {
-    return "Marker — referenced by an unresolved field at its point of use.";
+  if (bucket === "marker") {
+    return "Still a marker — referenced by an unresolved field, or rendered as a MissingData marker by a feature page/component, at its point of use.";
   }
-  if (ORPHAN_ID_SET.has(issue.id)) {
-    return "No referencing field found in domain content at build time — coverage orphan (see Coverage check).";
-  }
-  return "Marker expected at its point of use.";
+  return "Displayed as published (snapshot-preview) — no point-of-use marker; business confirmation/correction is still tracked here until the owner confirms the record or the domain owner retires the issue.";
 }
 ---
 
 <div class="review-register">
-  <section aria-labelledby="review-how-markers-work">
-    <h2 id="review-how-markers-work">How the bold-red markers work</h2>
+  <section aria-labelledby="review-show-as-is">
+    <h2 id="review-show-as-is">Shown as published since 2026-12-05 — confirmation still tracked here</h2>
     <p>
-      Wherever the preview needs a value that is missing, conflicting,
-      unconfirmed, or withheld pending publication approval, the page shows a
-      bold-red, text-labelled marker <strong>at the position where the value
-      belongs</strong> — never faint grey placeholder text, a tooltip, or a
-      form placeholder attribute. The label always states the kind of gap:
+      By owner decision of 2026-12-05 ("Show all existing data as-is"),
+      values stated on the current website are <strong>displayed as
+      published</strong> in this preview as sourced snapshot-preview text,
+      pending business confirmation. Snapshot display is <em>not</em>
+      approval: the snapshot provenance is kept visible rather than
+      presenting captured values as newly verified facts. Genuinely absent
+      data (no defensible captured value), conflict-left fields, missing
+      local files, and unapproved integrations still show bold-red markers
+      at their point of use — see “How the bold-red markers work” below.
     </p>
-    <ul>
-      <li><strong>DATA REQUIRED — …</strong> the value has not been supplied.</li>
-      <li><strong>CONFLICT — …</strong> captured sources disagree; no variant is chosen here.</li>
-      <li><strong>CONFIRM BEFORE USE — …</strong> a captured value exists but is not approved as a current fact.</li>
-      <li><strong>WITHHELD PENDING PUBLICATION APPROVAL — …</strong> the value is deliberately not published in this preview.</li>
-    </ul>
     <p>
-      Each marker also shows its issue ID in the text (for example
-      “DATA REQUIRED — approved secure tracking portal URL
-      (DATA-TRACKING-PORTAL)”) and, once this register route is enabled,
-      links to that issue’s entry below at <code>/review/#&lt;issueId&gt;</code>.
-      Marker text is registry-generated: <strong>do not edit markers by
-      hand</strong>. To resolve a gap, supply the evidence through the agreed
-      private review process for the requested reviewer role named on the
-      issue; the domain owner then updates the underlying field/issue record
-      and the marker regenerates at build time. This page is read-only — it
-      has no upload, edit, approve, or resolve control, and no named
-      assignees (reviewers are roles only).
+      This register is therefore now primarily a <strong>confirmation
+      tracker</strong>: every issue below still needs its requested
+      business confirmation or correction, whether or not a marker still
+      shows on the page. “Resolution” means the responsible business owner
+      (by role) confirms or corrects the record through the agreed private
+      review process; the domain owner then updates the record and may
+      retire the issue. Supplying a missing value is only one form of
+      resolution — for snapshot-displayed values, confirmation or
+      correction of what is already shown is the ask. Do not edit markers,
+      page text, or register entries by hand: everything regenerates from
+      the domain records at build time. This page is read-only — no
+      upload, edit, approve, or resolve control, and no named assignees
+      (reviewers are roles only).
     </p>
     {
       unsafeOmittedCount > 0 && (
@@ -431,17 +537,54 @@ function dispositionFor(issue: DataIssue): string {
     }
   </section>
 
+  <section aria-labelledby="review-how-markers-work">
+    <h2 id="review-how-markers-work">How the bold-red markers work</h2>
+    <p>
+      Wherever the preview still needs a value that is genuinely absent,
+      conflict-left, or withheld pending publication approval, the page
+      shows a bold-red, text-labelled marker <strong>at the position where
+      the value belongs</strong> — never faint grey placeholder text, a
+      tooltip, or a form placeholder attribute. The label always states the
+      kind of gap:
+    </p>
+    <ul>
+      <li><strong>DATA REQUIRED — …</strong> the value has not been supplied and does not exist in the captured source (e.g. secure tracking portal, entrances/directions, authorised local tariff files).</li>
+      <li><strong>CONFLICT — …</strong> captured sources still disagree on this field and no single variant is displayed for it.</li>
+      <li><strong>CONFIRM BEFORE USE — …</strong> a field remains unresolved pending confirmation (display treatment is domain-recorded per case).</li>
+      <li><strong>WITHHELD PENDING PUBLICATION APPROVAL — …</strong> the value is deliberately not published in this preview.</li>
+    </ul>
+    <p>
+      Each marker also shows its issue ID in the text (for example
+      “DATA REQUIRED — approved secure tracking portal URL
+      (DATA-TRACKING-PORTAL)”) and, once this register route is enabled,
+      links to that issue’s entry below at <code>/review/#&lt;issueId&gt;</code>.
+      Fields whose captured values display as published snapshot text show
+      no marker; their issue entries below remain the confirmation tracker.
+    </p>
+  </section>
+
   <section aria-labelledby="review-summary">
     <h2 id="review-summary">Summary (derived from the live records)</h2>
     <p>
       <strong>{sortedIssues.length} registered issues</strong> in this
       preview build, aggregated deterministically from the domain-owned
-      issue records. {publicationBlockedCount} of them block publication of
-      the affected claim or content until resolved. Counts below are computed
-      from those records at build time — they are register statistics, not
-      business totals.
+      issue records. {publicationBlockedCount} of them are flagged
+      publication-blocked — not cleared for approved/live use until the
+      responsible owner confirms or corrects them (snapshot display in
+      this preview is the owner-decided exception, not an approval).
+      Counts below are computed from those records at build time — they
+      are register statistics, not business totals.
     </p>
     <dl class="spec-rows review-summary-rows">
+      <div>
+        <dt>Current display state</dt>
+        <dd>
+          {markerBucketIssues.length} still shown as bold-red markers ·
+          {" "}{excludedBucketIssues.length} excluded by domain disposition ·
+          {" "}{snapshotBucketIssues.length} displayed as published
+          (snapshot-preview), confirmation still tracked — see buckets below
+        </dd>
+      </div>
       <div>
         <dt>By domain</dt>
         <dd>
@@ -461,16 +604,89 @@ function dispositionFor(issue: DataIssue): string {
         <dt>By priority</dt>
         <dd>{priorityCounts.map((entry) => `${entry.priority}: ${entry.count}`).join(" · ")}</dd>
       </div>
-      <div>
-        <dt>Disposition</dt>
-        <dd>
-          {markerReferencedCount} referenced by an unresolved field (marker at
-          point of use) · {MERGED_EXCLUSIONS.length} excluded by explicit
-          domain decision · {orphanIds.length} coverage orphan(s) — see
-          Coverage check
-        </dd>
-      </div>
     </dl>
+  </section>
+
+  <section aria-labelledby="review-buckets">
+    <h2 id="review-buckets">Current display state — the three buckets</h2>
+    <p>
+      Every registered issue falls into exactly one bucket, computed at
+      build time in this precedence: marker-referenced first, then
+      excluded, then snapshot-displayed. The counts always sum to the
+      registry total ({sortedIssues.length} in this build, derived from
+      the records). Issue IDs below link to the complete register entries.
+    </p>
+
+    <h3>
+      Still shown as bold-red markers ({markerBucketIssues.length})
+    </h3>
+    <p>
+      Referenced by an unresolved domain field, or rendered as a
+      `MissingData` marker by a feature page/component (for example the
+      tracking portal, tariff local-binary requirements, and
+      directions/entrances). These genuinely absent or conflict-left
+      fields still need the requested value or decision supplied.
+    </p>
+    {
+      markerBucketGroups.map((group) => (
+        <details open class="review-index-group">
+          <summary>
+            {group.label} — {group.issues.length} marker issue(s)
+          </summary>
+          <ul>
+            {group.issues.map((issue) => (
+              <li>
+                <a href={`#${issue.id}`}>{issue.id}</a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))
+    }
+
+    <h3>
+      Excluded by domain disposition ({excludedBucketIssues.length})
+    </h3>
+    <p>
+      Covered by a merged domain exclusion (reasons published in the
+      Exclusions section below). Most are snapshot-display dispositions:
+      the domain records the converted field as displayed as published so
+      the issue keeps exactly one disposition, while the issue stays
+      registered here for confirmation before any approved/live use.
+      Others are deliberate non-display decisions (hidden, commented-out,
+      or placeholder source material that is not recreated).
+    </p>
+
+    <h3>
+      Displayed as published — confirmation still tracked ({snapshotBucketIssues.length})
+    </h3>
+    <p>
+      Registered issues with no remaining unresolved field and no
+      exclusion: their captured values now display on the preview pages
+      as published snapshot-preview text (pending business confirmation,
+      not approval). The issue remains in this register — grouped by
+      domain below — until the responsible owner confirms or corrects
+      the snapshot record, after which the domain owner may retire the
+      issue. “Orphan” in older validator language meant exactly this set;
+      under the show-as-is decision these are expected tracker entries,
+      not errors.
+    </p>
+    {
+      snapshotBucketGroups.map((group) => (
+        <details open class="review-index-group">
+          <summary>
+            {group.label} — {group.issues.length} snapshot-displayed issue(s)
+          </summary>
+          <ul>
+            {group.issues.map((issue) => (
+              <li>
+                <a href={`#${issue.id}`}>{issue.id}</a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))
+    }
   </section>
 
   <section aria-labelledby="review-browse">
@@ -543,9 +759,11 @@ function dispositionFor(issue: DataIssue): string {
     <h2 id="review-register-heading">Complete issue register</h2>
     <p>
       Every registered issue, grouped by owning domain. Issue IDs are stable
-      anchors: point-of-use markers link to <code>/review/#&lt;issueId&gt;</code>.
-      Only public-safe fields are shown — no withheld values, personal
-      contacts, or private evidence links.
+      anchors: point-of-use markers link to <code>/review/#&lt;issueId&gt;</code>,
+      and snapshot-displayed issues remain listed here as the confirmation
+      tracker even where no marker shows on the page. Only public-safe
+      fields are shown — no issue values, personal contacts, or private
+      evidence links.
     </p>
 
     {
@@ -557,6 +775,7 @@ function dispositionFor(issue: DataIssue): string {
           <details open class="review-domain-details">
             <summary>Show or hide {group.label} issues</summary>
             {group.issues.map((issue) => {
+              const bucket = BUCKET_BY_ISSUE_ID.get(issue.id);
               const exclusion = EXCLUSION_BY_ID.get(issue.id);
               const parentGroup = parentGroupFor(issue);
               const label = safeText(issue.label);
@@ -572,6 +791,7 @@ function dispositionFor(issue: DataIssue): string {
                   class="review-issue"
                   data-domain={group.key}
                   data-status={issue.status}
+                  data-bucket={bucket}
                   data-priority={issue.priority}
                 >
                   <h4>{issue.id}</h4>
@@ -607,7 +827,7 @@ function dispositionFor(issue: DataIssue): string {
                       <dt>Disposition</dt>
                       <dd>
                         {dispositionFor(issue)}
-                        {exclusion && (
+                        {exclusion && bucket === "excluded" && (
                           <>
                             {" "}
                             <a href={`#exclusion-${issue.id}`}>See exclusion reason</a>
@@ -692,14 +912,39 @@ function dispositionFor(issue: DataIssue): string {
                     )}
                   </dl>
                   <p>
-                    <strong>How to resolve:</strong> supply the requested
-                    evidence or decision through the agreed private review
-                    process for the requested reviewer role
-                    {reviewerRole ? ` (${reviewerRole})` : ""}. Do not edit
-                    the bold-red marker at the point of use, or this register
-                    entry, by hand — once the evidence is reviewed, the
-                    domain owner updates the underlying field/issue record
-                    and the marker and this entry regenerate at build time.
+                    <strong>How to resolve:</strong>{" "}
+                    {bucket === "marker" && (
+                      <>
+                        Supply the requested absent value or decision through
+                        the agreed private review process for the requested
+                        reviewer role{reviewerRole ? ` (${reviewerRole})` : ""}.
+                        Once reviewed, the domain owner updates the underlying
+                        field/issue record and the marker regenerates.
+                      </>
+                    )}
+                    {bucket === "excluded" && (
+                      <>
+                        Confirm or correct the record through the agreed
+                        private review process for the requested reviewer
+                        role{reviewerRole ? ` (${reviewerRole})` : ""}; the
+                        domain owner then updates the record and may retire
+                        the issue and its exclusion. See the exclusion reason
+                        below for exactly what was decided.
+                      </>
+                    )}
+                    {bucket === "snapshot" && (
+                      <>
+                        The captured value already displays as published
+                        snapshot text. Confirm or correct it through the
+                        agreed private review process for the requested
+                        reviewer role{reviewerRole ? ` (${reviewerRole})` : ""};
+                        once confirmed or corrected for approved use, the
+                        domain owner updates the record and may retire this
+                        issue. Snapshot display is not approval.
+                      </>
+                    )}{" "}
+                    Do not edit markers, page text, or this register entry by
+                    hand.
                   </p>
                 </article>
               );
@@ -713,11 +958,16 @@ function dispositionFor(issue: DataIssue): string {
   <section aria-labelledby="review-exclusions">
     <h2 id="review-exclusions">Exclusions and inclusion decisions</h2>
     <p>
-      An exclusion is an explicit decision that an issue is <em>not</em>{" "}
-      rendered as a point-of-use marker — the gap does not silently disappear;
-      its reason is published here instead. Merged below from the domain
-      exclusion exports (global, facilities, allied — the only domains that
-      export exclusions today).
+      An exclusion is a domain-recorded disposition for an issue. Since the
+      2026-12-05 show-as-is conversions most exclusions are
+      <em> snapshot-display</em> dispositions: the converted field displays
+      as published snapshot-preview text, and the exclusion gives the issue
+      exactly one coverage disposition while the issue stays registered
+      here for business confirmation. Earlier exclusions remain deliberate
+      non-display decisions (hidden, commented-out, or placeholder source
+      material that is not recreated). Merged below from the domain
+      exclusion exports (global, facilities, allied), with the recorded
+      reasons.
     </p>
     <ul class="review-exclusion-list">
       {
@@ -750,100 +1000,98 @@ function dispositionFor(issue: DataIssue): string {
         Source footer social icons are placeholder links, not approved
         official profiles, so they are deliberately not recreated (see the
         merged exclusion for DATA-GLOBAL-SOCIALS-FOOTER-PLACEHOLDERS above).
-        Header social profiles remain an open marker
-        (DATA-GLOBAL-SOCIALS-HEADER-PROFILES).
+        Header social profiles are carried as snapshot values in the global
+        content records under their snapshot exclusion above.
       </li>
       <li>
         <strong>Commented-out content — not silently restored.</strong> The
         commented-out Engineering navigation item, Home Engineering card, and
-        hidden Engineering management panel stay excluded pending an explicit
-        publication decision (allied exclusion above; the panel issue itself
-        is DATA-ALLIED-ENGINEERING-MANAGEMENT-PANEL). The commented-out
-        Bengaluru CFS tab and commented ICD tariff button stay out of visible
-        service scope, and the commented Bengaluru PIN variant is excluded
-        from public markers and counts (facility exclusion above; details
-        remain in the restricted domain ledger). Commented-out tariff PDFs
-        and legacy tariff leads are excluded from the tariff inventory.
+        hidden Engineering management panel stay excluded (allied exclusion
+        above; the panel issue itself is
+        DATA-ALLIED-ENGINEERING-MANAGEMENT-PANEL) — hidden/commented content
+        is not existing published data, so show-as-is does not restore it.
+        The commented-out Bengaluru CFS tab, commented ICD tariff button,
+        and commented Bengaluru PIN variant likewise stay out of visible
+        scope (facility exclusion above; details remain in the restricted
+        domain ledger). Commented-out tariff PDFs and legacy tariff leads
+        are excluded from the tariff inventory.
       </li>
       <li>
-        <strong>Published editing instruction — removed.</strong> The 4PL
-        page’s published editing-instruction line about warehousing space is
-        not rendered anywhere; its figure is not certified (see
-        DATA-FACILITIES-4PL-WAREHOUSING-FIGURE in the register).
+        <strong>Published editing instruction — not rendered; figure shown
+        as published.</strong> The 4PL page’s published editing-instruction
+        sentence about warehousing space is omitted entirely; the underlying
+        captured figure displays as published and its confirmation is
+        tracked in the register (DATA-FACILITIES-4PL-WAREHOUSING-FIGURE).
       </li>
       <li>
         <strong>Testimonials placeholder — excluded entirely.</strong> The
         source Lorem ipsum / “Alex Jhon” testimonial material is never reused
-        as proof, and no testimonial section is invented. Genuine,
-        permissioned customer proof would be a separate data request if a
-        testimonial section is ever wanted.
+        as proof, and no testimonial section is invented (see the merged
+        DATA-PROOF-TESTIMONIALS exclusion above). Genuine, permissioned
+        customer proof would be a separate data request if a testimonial
+        section is ever wanted.
       </li>
       <li>
-        <strong>Engineering allied page — included as a review page.</strong>{" "}
-        Engineering content is shown only as captured-source material pending
-        a business/publication decision
-        (DATA-ALLIED-ENGINEERING-PUBLICATION-DECISION); it is not presented
-        as a currently offered service, and its empty source address remains
-        a visible marker.
+        <strong>Engineering allied page — shown as published.</strong>{" "}
+        Engineering content displays as published on the current website per
+        the owner decision of 2026-12-05, and the page text itself records
+        that display decision (it is not a verification claim). The hidden
+        management panel stays excluded, and the empty source address
+        remains a visible marker (DATA-ALLIED-ENGINEERING-ADDRESS).
       </li>
       <li>
-        <strong>Location candidates — included as candidates, not as a
-        facility count.</strong> Eight source geographies are preview
-        candidate records; unresolved grouping/classification stays marked
-        and the candidate count is never presented as a count of operational
+        <strong>Location candidates — shown as published, still candidates,
+        not a facility count.</strong> The eight source geographies display
+        their captured values as published (primary variants chosen by the
+        logistics domain and recorded in its ledger); grouping and
+        classification confirmation stays tracked in this register, and the
+        candidate count is never presented as a count of operational
         terminals.
       </li>
     </ul>
   </section>
 
   <section aria-labelledby="review-coverage-check">
-    <h2 id="review-coverage-check">Coverage check</h2>
+    <h2 id="review-coverage-check">Coverage accounting</h2>
     <p>
-      Build-time check (<code>validateIssueCoverage</code>): every registered
-      issue must resolve to either an unresolved field that renders a marker
-      at its point of use, or an explicit exclusion above. Result for this
-      build: <strong>{sortedIssues.length} issues</strong> —{" "}
-      {markerReferencedCount} referenced by an unresolved field,{" "}
-      {MERGED_EXCLUSIONS.length} excluded, {orphanIds.length} orphan(s)
+      Build-time accounting (<code>validateIssueCoverage</code> over the
+      live records, with marker references collected from unresolved domain
+      fields and page-rendered markers): <strong>{sortedIssues.length}
+      issues = {markerBucketIssues.length} still marker-referenced +{" "}
+      {excludedBucketIssues.length} excluded + {snapshotBucketIssues.length}
+      displayed as published (confirmation still tracked)</strong>
       {otherCoverageErrors.length > 0 &&
-        `, ${otherCoverageErrors.length} other coverage error(s)`}
-      .
+        `, plus ${otherCoverageErrors.length} other coverage error(s) listed below`}
+      . The third bucket catches every remaining registered issue by
+      construction, so the three buckets always sum to the registry total;
+      no registered issue can fall outside the accounting.
+    </p>
+    <p>
+      The validator’s “orphan-issue” code names exactly the third bucket
+      ({orphanIds.length} in this build{otherCoverageErrors.length === 0 ? "" : " on that code path"}).
+      Under the 2026-12-05 show-as-is decision these are <strong>not
+      errors</strong>: they are snapshot-displayed issues whose values show
+      as published text on the preview pages and whose confirmation stays
+      tracked in the bucket list above. They stop being listed here only
+      when a business owner confirms/corrects the record and the domain
+      owner updates or retires the issue.
     </p>
     {
-      orphanIds.length > 0 ? (
+      otherCoverageErrors.length > 0 && (
         <>
           <p>
-            The following issues have no referencing field in the domain
-            content collected at build time and no exclusion. They remain
-            listed in the register above; resolving them is an
-            implementation task for Agent F and the owning domain (render a
-            marker field, or record an explicit exclusion) — they are not
-            silently treated as resolved.
+            Other coverage errors reported by the validator in this build
+            (implementation issues for Agent F / the owning domains — not
+            silently absorbed by the buckets):
           </p>
           <ul>
-            {orphanIds.map((issueId) => (
+            {otherCoverageErrors.map((error) => (
               <li>
-                <a href={`#${issueId}`}>{issueId}</a> ({domainLabelFor(issueId)})
+                [{error.code}] {error.message}
               </li>
             ))}
           </ul>
         </>
-      ) : (
-        <p>
-          No orphan issues: every registered issue is referenced by a field
-          or covered by an explicit exclusion.
-        </p>
-      )
-    }
-    {
-      otherCoverageErrors.length > 0 && (
-        <ul>
-          {otherCoverageErrors.map((error) => (
-            <li>
-              [{error.code}] {error.message}
-            </li>
-          ))}
-        </ul>
       )
     }
   </section>
@@ -907,14 +1155,5 @@ function dispositionFor(issue: DataIssue): string {
   .review-exclusion-list li:target {
     outline: var(--focus-width) solid var(--color-brand-blue);
     outline-offset: var(--focus-offset);
-  }
-  @media print {
-    .review-issue {
-      break-inside: auto;
-    }
-    .review-domain-details,
-    .review-index-group {
-      /* Print shows the complete register even if a disclosure was closed. */
-    }
   }
 </style>

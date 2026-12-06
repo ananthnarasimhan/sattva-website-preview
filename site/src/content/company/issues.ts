@@ -14,6 +14,18 @@
  * `requestedReviewerRole` is a ROLE only, per contract v1. Specific
  * source assertions behind these markers stay in the restricted source
  * document / work-status/ST-006.md, never in this deployable module.
+ *
+ * USER DECISION 2026-12-05 (show-as-is conversion, work-status/ST-006.md
+ * appendix): fields the captured source states were converted in
+ * ./company.ts to sourced snapshot-preview, so several issues below now
+ * have NO remaining unresolved field referencing them and will read as
+ * coverage orphans under validateIssueCoverage (CURRENT-ROLES,
+ * BIOGRAPHIES, INSTITUTIONS, CREDENTIAL-DATES, AGES, RESIDENCY,
+ * CORPORATE-CONTACT). This agent keeps every issue registered as a
+ * tracker (none deleted, fieldPaths unchanged); coordinator/R owns the
+ * resolved/exclusion disposition for those 7. Issues still referenced
+ * by remaining markers: PORTRAITS, AWARDS-YEARS-ISSUERS,
+ * AWARDS-PHOTO-CAPTIONS, PHILOSOPHY-IMAGE.
  */
 import type { DataIssue } from "../../contracts/data-issue";
 import type { SourceRef } from "../../contracts/source-ref";

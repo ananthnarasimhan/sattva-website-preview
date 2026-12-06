@@ -2,9 +2,9 @@
 /**
  * ST-014 (Agent C) — /about/ index (routeId "about").
  * Content-backed index of the five About sub-pages from ST-006
- * records. Link descriptions are preview-interface text describing
- * what each page shows and where its markers sit; no company
- * history or claim is invented on the index.
+ * records, shown as published on the current website. Link
+ * descriptions are preview-interface text describing what each
+ * page shows; no company history or claim is invented here.
  */
 import PreviewLayout from "../../layouts/PreviewLayout.astro";
 import { getRouteById } from "../../config/routes";
@@ -14,27 +14,27 @@ const CARDS = [
   {
     routeId: "about-philosophy",
     description:
-      "Captured source philosophy prose, with the section photograph shown as a review gap where rights are unconfirmed.",
+      "Philosophy prose as published on the current website, with the section photograph as published there.",
   },
   {
     routeId: "about-founder",
     description:
-      "Captured source text about the founder, with current role, held positions and portrait shown as review markers where confirmation is needed.",
+      "Biography text as published on the current website, including role, positions held and the portrait photograph.",
   },
   {
     routeId: "about-management",
     description:
-      "Captured source management listings by group. A person who appears in more than one group shares one record on this page.",
+      "Management listings as published on the current website, by group. A person who appears in more than one group shares one record on this page.",
   },
   {
     routeId: "about-awards",
     description:
-      "Historical awards as listed in the captured source. Years, issuers and recipients need confirmation, and photographs are not paired with award records.",
+      "Historical awards as published on the current website, including award photographs with their published captions. Some years, issuers and recipients were not in the source and appear as markers.",
   },
   {
     routeId: "about-corporate-office",
     description:
-      "Corporate Office overview from the captured source, with leadership titles and direct contact details shown as review markers.",
+      "Corporate Office overview, leadership titles and direct contact details as published on the current website (§10).",
   },
 ] as const;
 
@@ -49,14 +49,14 @@ const cards = CARDS.flatMap((card) => {
 <PreviewLayout
   routeId="about"
   title="About — Sattva website preview"
-  description="About pages built from captured source company material, with visible markers where details need confirmation before use."
+  description="Company pages as published on the current website, with markers only where the captured source states no value."
 >
   <div class="page-intro">
     <h1>About</h1>
     <p class="lead">
-      Company pages built from captured source material. Where a
-      detail needs owner confirmation before use, this preview shows
-      a bold-red marker at that point instead of a value.
+      Company pages as published on the current website. Where the
+      captured source states no value for a field, a bold-red
+      marker appears at that point instead.
     </p>
   </div>
 

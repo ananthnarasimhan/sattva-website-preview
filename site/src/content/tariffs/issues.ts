@@ -21,6 +21,12 @@
  *    reader-observed internal date conflicts with its filename token.
  *
  * Total: 1 parent + 13 approval + 13 binary + 12 date + 5 type + 1 mismatch = 45 issues.
+ * Owner decision 2026-12-05 ("show all existing data as-is"): all 45
+ * issue records below stay registered unchanged. On the tariffs page
+ * the date/type/classification/applicability fields now display their
+ * sourced snapshot sentences from ./tariffs.ts instead of markers;
+ * only the 13 binary issues still render as markers there, because
+ * no authorised local copy exists for any record.
  * Reviewers are ROLES only (no named assignees). Labels/requestedInfo are
  * public-safe: no rates, no personal contacts, no withheld values.
  * affectedRoutes = `tariffs` + the related location candidate route.

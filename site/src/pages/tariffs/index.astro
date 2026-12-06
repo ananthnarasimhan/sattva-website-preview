@@ -8,11 +8,14 @@
  * type. Approval/applicability, internal date, filename token, type and
  * local-file states are kept separate per record (see TariffRow).
  *
- * This inventory is NOT a list of current approved rates: no rates are
- * shown, no record carries a "current tariff" badge, and every
- * applicability/local-binary field is an unresolved bold-red marker.
- * No authorised local PDFs were supplied, so no file is linked or
- * downloaded here. Original-source links are deliberate EvidenceLink
+ * Owner decision 2026-12-05 ("show all existing data as-is"): the
+ * documents are shown as published on the current website, with
+ * sourced snapshot values in place of the former date/type/
+ * classification/applicability markers; applicability confirmation
+ * stays tracked in /review/. No rates are transcribed here and no
+ * authorised local PDFs were supplied, so the local-binary field is
+ * the only remaining marker per row and no file is linked or
+ * downloaded. Original-source links are deliberate EvidenceLink
  * actions only (no automatic remote fetch).
  *
  * Location links use manifest paths via sitePath(): the geography
@@ -20,7 +23,6 @@
  * serially; see work-status/ST-016.md.
  */
 import PreviewLayout from "../../layouts/PreviewLayout.astro";
-import MissingData from "../../components/foundation/MissingData.astro";
 import TariffRow from "../../components/tariffs/TariffRow.astro";
 import { FACILITY_CANDIDATES } from "../../content/facilities/candidates";
 import {
@@ -47,26 +49,23 @@ const groups = FACILITY_CANDIDATES.flatMap((candidate) => {
 <PreviewLayout
   routeId="tariffs"
   title="Tariffs — Sattva website preview"
-  description="Inventory of 13 tariff source documents for the website preview. Not current approved rates: applicability, dates and local files need confirmation for every record."
+  description="Inventory of 13 tariff source documents as published on the current website, shown as-is in this preview per owner decision 2026-12-05. No tariff rates are transcribed here; applicability confirmation is tracked in the review register."
 >
   <div class="page-intro">
     <h1>Tariffs</h1>
     <p class="lead">
-      This page inventories the 13 tariff documents linked from the captured
-      source pages, grouped by geography candidate and document type. An
-      inventory entry is not a current approved rate: no tariff rates are
-      shown here, and applicability, document dates and local files are shown
-      separately for every record. Unresolved states are marked in bold red
-      with their issue IDs.
-    </p>
-    <p>
-      <MissingData issueId="DATA-TARIFFS-APPROVAL" />
+      This page shows the 13 tariff documents as published on the current
+      website, grouped by geography candidate and document type, per owner
+      decision on 2026-12-05 to show existing data as-is in this preview.
+      No tariff rates are transcribed here. Applicability confirmation is
+      tracked in the <a href={sitePath("/review/")}>review register</a> at
+      /review/; the documents are shown as published here while that
+      confirmation is pending.
     </p>
     <p>
       No local tariff files are published in this preview. The optional
       original-source link on each record leaves this preview only when you
-      choose it; it does not promise that the original is available or that
-      any prices in it are current.
+      choose it and points to the original published file.
     </p>
   </div>
 
@@ -97,10 +96,12 @@ const groups = FACILITY_CANDIDATES.flatMap((candidate) => {
   </div>
 
   <p class="text-small">
-    {TARIFF_RECORDS.length} tariff source records are listed above. Filename
-    tokens and reader-observed dates are source provenance only; they are not
-    certified effective dates, and an older document is not shown as expired
-    or replaced by newer prices.
+    {TARIFF_RECORDS.length} tariff source records are listed above, shown as
+    published on the current website per owner decision 2026-12-05. Dates
+    labelled “(per filename)” are filename tokens — not certified effective
+    dates; the Bengaluru import/export date shown is per document content
+    with its filename token noted. An older document is not shown as expired
+    or replaced.
   </p>
 </PreviewLayout>
 

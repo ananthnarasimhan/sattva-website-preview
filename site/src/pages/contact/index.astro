@@ -2,9 +2,10 @@
 /**
  * ST-017 (Agent J) — /contact/ directory page (manifest routeId "contact").
  * Content structure lives in ContactGroups (components/journeys/); this
- * page owns the intro, the demo CTA, and page-level links only. Every
- * contact value is unresolved in GLOBAL_CONTENT / facility specs, so
- * markers render at point of use and nothing here is a tel:/mailto: link.
+ * page owns the intro, the demo CTA, and page-level links only. Captured
+ * values from GLOBAL_CONTENT / facility specs render as shown-as-is
+ * snapshot text; only genuinely unsupplied fields (e.g. directions
+ * coordinates) render markers at point of use.
  */
 import PreviewLayout from "../../layouts/PreviewLayout.astro";
 import ContactGroups from "../../components/journeys/ContactGroups.astro";
@@ -17,15 +18,15 @@ const reviewHref = sitePath("/review/");
 <PreviewLayout
   routeId="contact"
   title="Contact — Sattva website preview"
-  description="Preview contact directory. Unresolved contact details are shown as bold-red markers; no detail is approved for publication yet."
+  description="Preview contact directory. Captured source details are shown as-is; fields with no supplied value appear as bold-red markers."
 >
   <div class="page-intro">
     <h1>Contact</h1>
     <p class="lead">
-      Sourced head-office, division and geography-candidate structure from
-      the captured website. No public contact detail is approved for
-      publication in this preview yet, so unresolved values appear as
-      bold-red markers where the value belongs.
+      Head-office, division and geography-candidate details as captured
+      from the source website, shown as-is for this preview. Where the
+      source supplies no value — for example directions coordinates — a
+      bold-red marker appears in its place.
     </p>
   </div>
 

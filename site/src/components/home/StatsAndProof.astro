@@ -1,38 +1,74 @@
 ---
 /**
  * ST-011 (Agent H) — Home statistics band (SpecificationRows
- * pattern) + clients / customer-proof exclusions.
+ * pattern) + client-logos marker. No customer-quote section is
+ * rendered on this page (see removal note below).
  *
- * No counter, number, or derived total is shown as fact:
- * - Locations: ST-007 LOCATION_COUNT_CLAIM via EvidenceText
- *   (conflicting -> DATA-HOME-STATS-LOCATION-COUNT marker). The
- *   preview candidate inventory is never presented as a count of
- *   current terminals.
- * - Storage space: DATA-FACILITIES-4PL-WAREHOUSING-FIGURE marker
- *   (registered ST-007 issue for the approved warehousing figure).
- * - Clients / Awards counts: DELIBERATELY EXCLUDED (parent group
- *   DATA-HOME-STATS in stories §4; no registered field-level child
- *   for these two counts in the current registry — see ST-011
- *   ledger / integration note for R/F). Stated visibly in the row.
- * - Client logos: DATA-ASSETS-PERMISSION-CLIENT-LOGOS marker; no
- *   logo wall is rendered and no client identity is guessed.
- * - Testimonials: DELIBERATELY EXCLUDED. Placeholder testimonial
- *   material from the captured page is not reproduced in any form;
- *   no testimonial is shown without genuine permissioned proof
- *   (parent group DATA-PROOF-TESTIMONIALS in stories §4).
+ * User decision 2026-12-05 ("Show all existing data as-is"): the
+ * captured §1 Statistics values are displayed as published, framed
+ * as a snapshot of the current website (small qualifier beside the
+ * band) rather than as independently verified current figures.
+ * - Locations: ST-007 LOCATION_COUNT_CLAIM via EvidenceText — no
+ *   second hard-coded copy is kept here. Agent L has sourced that
+ *   field ("7", §1 line 259, snapshot-preview), so the same rendering
+ *   displays it. The preview candidate inventory is never presented
+ *   as a count of current terminals.
+ * - Clients / Awards / Storage space: H-local sourced
+ *   snapshot-preview fields transcribed exactly from §1 lines
+ *   257–263 (Clients line 260, Awards line 261, Storage Space
+ *   line 262). No counter is animated and no total is derived.
+ * - Client logos: DATA-ASSETS-PERMISSION-CLIENT-LOGOS marker stays
+ *   (trademark scope: logos are not downloaded for this preview);
+ *   no logo wall is rendered and no client identity is guessed.
+ * - Customer-quote section: REMOVED entirely (owner refinement
+ *   2026-12-05) — no section, marker, or exclusion paragraph for it
+ *   is rendered on the page. The captured source material for it is
+ *   fake template placeholder text, not real customer data; removing
+ *   fake proof is the optimisation. Its tracker issue
+ *   (DATA-PROOF-TESTIMONIALS, G domain) remains registered as an
+ *   exclusion (see ST-011 append).
  */
+import type { EvidenceField } from "../../contracts/evidence-field";
 import { LOCATION_COUNT_CLAIM } from "../../content/facilities/candidates";
 import EvidenceText from "../foundation/EvidenceText.astro";
 import MissingData from "../foundation/MissingData.astro";
+
+const DOC = "sattva-website-content.md";
+const STATS_REF = [{ document: DOC, section: "§1 Home — Statistics" }];
+
+/** §1 line 260 — Clients (captured value shown as published). */
+const CLIENT_COUNT_TEXT: EvidenceField<string> = {
+  status: "sourced",
+  value: "110",
+  sourceRefs: STATS_REF,
+  publication: "snapshot-preview",
+};
+
+/** §1 line 261 — Awards (captured value shown as published). */
+const AWARD_COUNT_TEXT: EvidenceField<string> = {
+  status: "sourced",
+  value: "9",
+  sourceRefs: STATS_REF,
+  publication: "snapshot-preview",
+};
+
+/** §1 line 262 — Storage Space (captured value shown as published). */
+const STORAGE_SPACE_TEXT: EvidenceField<string> = {
+  status: "sourced",
+  value: "1 million sq.ft",
+  sourceRefs: STATS_REF,
+  publication: "snapshot-preview",
+};
 ---
 
 <section class="home-stats" aria-labelledby="home-stats-title">
   <h2 id="home-stats-title">Statistics</h2>
   <p class="home-stats-framing">
-    Captured Home statistics are not shown as current figures in
-    this preview. Each row below is either a point-of-use marker or
-    a stated exclusion. No counters are animated, and no total is
-    derived from the number of preview records on this site.
+    As published on the current website: the values below are the
+    captured Home statistics shown as a snapshot of the source page.
+    They are not independently verified as current figures in this
+    preview, and no total is derived from the number of preview
+    records on this site.
   </p>
   <dl class="spec-rows">
     <div>
@@ -42,55 +78,41 @@ import MissingData from "../foundation/MissingData.astro";
       </dd>
     </div>
     <div>
-      <dt>Storage space</dt>
-      <dd>
-        <MissingData issueId="DATA-FACILITIES-4PL-WAREHOUSING-FIGURE" />
-      </dd>
-    </div>
-    <div>
       <dt>Clients</dt>
       <dd>
-        Deliberately excluded — no dated, defined client count is
-        published in this preview pending confirmation.
+        <EvidenceText field={CLIENT_COUNT_TEXT} />
       </dd>
     </div>
     <div>
       <dt>Awards</dt>
       <dd>
-        Deliberately excluded — no award count is published in this
-        preview pending confirmation (see the About awards coverage
-        in the review register).
+        <EvidenceText field={AWARD_COUNT_TEXT} />
+      </dd>
+    </div>
+    <div>
+      <dt>Storage Space</dt>
+      <dd>
+        <EvidenceText field={STORAGE_SPACE_TEXT} />
       </dd>
     </div>
   </dl>
 </section>
 
 <section class="home-proof" aria-labelledby="home-proof-title">
-  <h2 id="home-proof-title">Clients and customer proof</h2>
+  <h2 id="home-proof-title">Clients</h2>
   <p class="home-proof-framing">
-    No client-logo wall and no customer testimonial is shown in
-    this preview.
+    No client-logo wall is shown in this preview.
   </p>
-  <div class="home-proof-grid">
-    <div class="home-proof-item">
-      <p class="home-proof-item-title">Client logos</p>
-      <p>
-        <MissingData issueId="DATA-ASSETS-PERMISSION-CLIENT-LOGOS" />
-      </p>
-      <p>
-        No logo is displayed until publication permission and a
-        confirmed client identity are supplied for an authorised
-        local copy.
-      </p>
-    </div>
-    <div class="home-proof-item">
-      <p class="home-proof-item-title">Customer testimonials</p>
-      <p>
-        Deliberately excluded — placeholder testimonial material
-        from the captured page is not reproduced, and no customer
-        testimonial is shown without genuine permissioned proof.
-      </p>
-    </div>
+  <div class="home-proof-item">
+    <p class="home-proof-item-title">Client logos</p>
+    <p>
+      <MissingData issueId="DATA-ASSETS-PERMISSION-CLIENT-LOGOS" />
+    </p>
+    <p>
+      No logo is displayed until publication permission and a
+      confirmed client identity are supplied for an authorised
+      local copy.
+    </p>
   </div>
 </section>
 
@@ -115,23 +137,12 @@ import MissingData from "../foundation/MissingData.astro";
     color: var(--color-supporting-ink);
   }
 
-  .home-proof-grid {
-    display: grid;
-    gap: var(--space-5);
-    min-width: 0;
-  }
-
-  @media (min-width: 48rem) {
-    .home-proof-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
   .home-proof-item {
     background-color: var(--color-canvas);
     border: 1px solid var(--color-divider);
     padding: var(--space-5);
     min-width: 0;
+    max-width: var(--reading-max);
   }
 
   .home-proof-item-title {

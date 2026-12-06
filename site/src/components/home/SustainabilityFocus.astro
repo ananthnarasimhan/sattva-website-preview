@@ -3,17 +3,15 @@
  * ST-011 (Agent H) — sustainability + Our Focus captured Home
  * sections (Option C NarrativeSections pattern).
  *
- * The descriptive sustainability sentences and the focus intro
- * sentence below are captured Home wording rendered via
- * EvidenceText as snapshot-preview text, framed as captured copy.
- * Quantitative / current-capability wording from those captured
- * sections (solar-power quantity, facility-wide green-technology
- * sentence, tracing-platform and safety-feature wording) is
- * DELIBERATELY EXCLUDED from this preview: no number or capability
- * is shown as fact, and the exclusion is stated visibly beside the
- * sections (see ST-011 ledger — no registered field-level issue
- * covers those quantities in the current registry). Focus item
- * headings are captured section labels only. The focus background
+ * User decision 2026-12-05 ("Show all existing data as-is"): the
+ * descriptive sustainability sentences (including the facility-wide
+ * green-technology sentence, §1 line 231) and the Our Focus item
+ * descriptions (including the solar-power quantity, §1 line 243)
+ * are now displayed as captured snapshot text via EvidenceText with
+ * H-local sourced fields, framed as published on the current
+ * website. Numbers and capability wording are transcribed exactly
+ * from §1 (lines 231, 243, 247, 251, 255) and shown as a snapshot —
+ * not as independently verified current facts. The focus background
  * image is deliberately not slotted (no informative subject is
  * asserted for it in the capture; see ST-011 ledger).
  */
@@ -23,10 +21,11 @@ import ResponsiveAsset from "../media/ResponsiveAsset.astro";
 
 const DOC = "sattva-website-content.md";
 
+/** §1 line 231 — full captured Sustainability paragraph. */
 const SUSTAINABILITY_TEXT: EvidenceField<string> = {
   status: "sourced",
   value:
-    "Our approach to sustainability starts with running a responsible business. We work to deliver the quality our customers expect while creating an environment-friendly workplace.",
+    "Our approach to sustainability starts with running a responsible business. We work to deliver the quality our customers expect while creating an environment-friendly workplace. Starting from solar energy to hybrid equipment, all our facilities are adequately equipped with green technologies.",
   sourceRefs: [{ document: DOC, section: "§1 Home — Sustainability" }],
   publication: "snapshot-preview",
 };
@@ -39,22 +38,53 @@ const FOCUS_INTRO_TEXT: EvidenceField<string> = {
   publication: "snapshot-preview",
 };
 
-/** Captured Our Focus item labels only (descriptions deliberately excluded). */
-const FOCUS_ITEMS = [
-  "Sustainability",
-  "Safety & Security",
-  "Digital Freight Management",
-  "Data Management",
-] as const;
+function focusDescription(section: string, value: string): EvidenceField<string> {
+  return {
+    status: "sourced",
+    value,
+    sourceRefs: [{ document: DOC, section }],
+    publication: "snapshot-preview",
+  };
+}
+
+/** Captured Our Focus items: §1 labels (lines 241–253) + descriptions. */
+const FOCUS_ITEMS: readonly { title: string; description: EvidenceField<string> }[] = [
+  {
+    title: "Sustainability",
+    description: focusDescription(
+      "§1 Home — Our Focus (Sustainability)",
+      "Upto 50kW of our power needs are met in-house through solar energy.",
+    ),
+  },
+  {
+    title: "Safety & Security",
+    description: focusDescription(
+      "§1 Home — Our Focus (Safety & Security)",
+      "Secure access warehousing space. Smoke detectors and tamper proof handling. Safety Lockers for sensitive nature cargo.",
+    ),
+  },
+  {
+    title: "Digital Freight Management",
+    description: focusDescription(
+      "§1 Home — Our Focus (Digital Freight Management)",
+      "RFID container tracing platform to track containers at any given time.",
+    ),
+  },
+  {
+    title: "Data Management",
+    description: focusDescription(
+      "§1 Home — Our Focus (Data Management)",
+      "Empower clients with smooth handling of all their import, export and customs documentation.",
+    ),
+  },
+];
 ---
 
 <section class="home-narrative" aria-labelledby="home-sustainability-title">
   <h2 id="home-sustainability-title">Sustainability</h2>
   <p class="home-narrative-framing">
-    Captured Home sustainability wording (snapshot). The captured
-    section&rsquo;s facility-wide green-technology sentence is
-    deliberately excluded pending confirmation — no facility-wide
-    capability is asserted here.
+    Captured Home sustainability wording (snapshot), as published on
+    the current website.
   </p>
   <div class="home-narrative-grid">
     <div class="home-narrative-text">
@@ -82,18 +112,17 @@ const FOCUS_ITEMS = [
     {
       FOCUS_ITEMS.map((item) => (
         <li class="home-focus-item">
-          <p class="home-focus-item-title">{item}</p>
+          <p class="home-focus-item-title">{item.title}</p>
+          <p class="home-focus-item-description">
+            <EvidenceText field={item.description} />
+          </p>
         </li>
       ))
     }
   </ul>
-  <p class="home-exclusion-note">
-    Deliberately excluded in this preview: the captured focus
-    descriptions that state quantities or current capabilities
-    (including any solar-power quantity, container-tracing platform
-    wording, and facility safety/security feature wording) are not
-    shown as facts pending confirmation. The headings above are
-    captured section labels only.
+  <p class="home-snapshot-note">
+    Focus descriptions above are captured Home wording as published
+    on the current website (snapshot), shown for review context.
   </p>
 </section>
 
@@ -179,7 +208,13 @@ const FOCUS_ITEMS = [
     font-weight: 700;
   }
 
-  .home-exclusion-note {
+  .home-focus-item-description {
+    margin: var(--space-3) 0 0;
+    color: var(--color-supporting-ink);
+    max-width: 48ch;
+  }
+
+  .home-snapshot-note {
     margin: var(--space-6) 0 0;
     padding: var(--space-4) var(--space-5);
     border-left: 3px solid var(--color-supporting-ink);

@@ -7,20 +7,36 @@
  * `fieldPaths` include the field's stable path (see
  * GLOBAL_EVIDENCE_FIELDS), and carries NO public value.
  *
- * Publication safety: no restricted source value is copied here — no
- * phone numbers, email addresses, street addresses, social URLs/handles,
- * logo URLs, map coordinates, or named contacts. Conflicting phone and
- * head-office address wordings are represented only as conflicts by
- * source section; no variant is chosen by first appearance or frequency.
+ * OWNER DECISION 2026-12-05 ("Show all existing data as-is"):
+ * overriding the earlier confirm-first display rule for this local
+ * snapshot preview only, the fields whose values are stated in the
+ * captured Global header/footer and §15 Contact sections are now
+ * carried below as sourced `snapshot-preview` values transcribed
+ * exactly from those sections (documented primaries for conflicts:
+ * primary phone = footer/§15 head-office exact wording; head-office
+ * address = footer wording). `publication` stays "snapshot-preview",
+ * NOT "approved": the validator's high-risk rule would normally
+ * require approval for contact/identity claims (see the claim-kind
+ * note on GLOBAL_EVIDENCE_FIELDS) — display proceeds solely under
+ * the owner's show-as-is decision, and the tracker issues in
+ * `./issues.ts` stay registered for approved-publication confirmation.
+ * Fields with no defensible captured value stay unresolved with no
+ * public value (legal entity name, home-header labelling, facility
+ * operators, privacy notice, named staff contacts, enquiry
+ * integration); see work-status/ST-005.md (2026-12-05 section) for
+ * the per-field ledger and source-line spot-checks.
  *
- * The single sourced field is the display wordmark text below: snapshot
- * text only (consumers must validate it as plain descriptive text, not as
- * an approved identity/legal claim), pending DATA-GLOBAL-BRAND (logo)
- * and DATA-GLOBAL-IDENTITY-LEGAL-ENTITY (legal name). Ownership split:
- * DATA-GLOBAL-BRAND is defined in `content/assets` (Agent M, ST-010)
- * because it covers the logo asset record there; the global logo field
- * below only references it (missing) — it is not redefined in the global
- * domain (the registry rejects duplicate issue IDs).
+ * The display wordmark text is snapshot text only (consumers must
+ * validate it as plain descriptive text, not as an approved
+ * identity/legal claim), pending DATA-GLOBAL-IDENTITY-LEGAL-ENTITY
+ * (legal name). Ownership split: DATA-GLOBAL-BRAND is defined in
+ * `content/assets` (Agent M, ST-010) because it covers the logo
+ * asset record there; it is not redefined in the global domain (the
+ * registry rejects duplicate issue IDs). The global logo field below
+ * became sourced only after a local logo file was verified under
+ * `site/public/assets/` at runtime, matching the assets-domain
+ * `asset-logo-01` record; the brand issue stays registered in the
+ * assets tracker (dispositioned in `./issues.ts`, merged registry).
  */
 import type { ContextualEvidenceField, EvidenceField } from "../../contracts/index";
 
@@ -41,31 +57,31 @@ const CONTACT_HEAD_OFFICE = {
 export interface GlobalContent {
   /** Sourced snapshot wordmark text ("Sattva"); not a legal-entity claim. */
   displayName: EvidenceField<string>;
-  /** Approved legal entity name — unresolved (DATA-GLOBAL-IDENTITY-LEGAL-ENTITY). */
+  /** Approved legal entity name — unresolved (DATA-GLOBAL-IDENTITY-LEGAL-ENTITY). The source gives no explicit legal-entity statement beyond display-name usage ("Sattva" / "Sattva Logistics Group" place name), so no legal name is invented. */
   legalEntityName: EvidenceField<string>;
   /** Approved operator per facility/geography candidate — unresolved. Exclusion-dispositioned (ST-026 §3c): no page renders this field; absent from the GLOBAL_EVIDENCE_FIELDS walk while the exclusion stands (validator allows exactly one disposition per issue). Re-add both if a page ever renders it. */
   facilityOperators: EvidenceField<string>;
-  /** Primary public phone — conflicting across source sections; no value. */
+  /** Primary public phone — sourced snapshot-preview. Primary is the exact wording shared by the footer and the §15 head-office block (the sub-page header shows the same number in international format; the different home-header number is NOT chosen — see homeHeaderPhone). */
   primaryPhone: EvidenceField<string>;
   /** Phone shown in the home-page header and its labelling — conflicting; no value. Exclusion-dispositioned (ST-026 §3c): no page renders this field (shell/contact show no phone number; the primary-phone conflict marker occupies the slot); absent from the GLOBAL_EVIDENCE_FIELDS walk while the exclusion stands. Re-add both if a page ever renders it. */
   homeHeaderPhone: EvidenceField<string>;
-  /** Gate: approval to publish any global contact details in the preview. */
+  /** Gate: approval to publish global contact details in the preview — sourced boolean `true` for this snapshot preview under the owner show-as-is decision (NOT approved publication; publication stays "snapshot-preview"). The boolean type is preserved; see work-status/ST-005.md. */
   contactPublicationApproval: EvidenceField<boolean>;
-  /** Head-office telefax channel in the contact section — approval-gated; no value. */
+  /** Head-office telefax — sourced snapshot-preview, transcribed exactly as published in §15 (spacing preserved). */
   hqTelefax: EvidenceField<string>;
-  /** Head-office address wording — conflicting between footer and contact section; no value. */
+  /** Head-office address wording — sourced snapshot-preview; primary is the footer wording (the §15 wording differs and is not chosen). */
   hqAddressWording: EvidenceField<string>;
-  /** Approved public enquiry postal address — needs approval; no value. */
+  /** Public enquiry postal address — sourced snapshot-preview, footer wording as published. */
   enquiryAddress: EvidenceField<string>;
-  /** Approved public enquiry email address — needs approval; no value. */
+  /** Public enquiry email address — sourced snapshot-preview; header, footer, and §15 agree exactly. */
   enquiryEmail: EvidenceField<string>;
-  /** Approved local logo asset — missing (rights/files); no path or URL. Issue defined in assets domain (M, ST-010), referenced here. */
+  /** Local logo asset — sourced snapshot-preview local path, converted only after a local file under `site/public/assets/` was verified at runtime against the assets-domain `asset-logo-01` record. Issue defined in assets domain (M, ST-010); retained there. */
   logo: EvidenceField<string>;
-  /** Official header social profile links — need confirmation; no URLs copied. */
+  /** Header social profile links — sourced snapshot-preview, the header's live profile URLs exactly as published (footer "#" placeholders stay excluded). */
   headerSocialProfiles: EvidenceField<string[]>;
   /** Owner-approved preview/privacy notice — missing. */
   privacyNotice: EvidenceField<string>;
-  /** Named staff contact details — withheld pending publication approval. */
+  /** Named staff contact details — withheld. §15 publishes no named head-office contacts (its accordion bodies are empty in the source), and this single-string field cannot faithfully carry invented summaries; facility-level contacts are the facilities domain's lane. */
   namedStaffContacts: EvidenceField<string>;
   /** Live enquiry integration (backend/routing/privacy/abuse/ownership) — missing; required for a later live release only. The preview demo renders its marker via this field's issue. */
   enquiryIntegration: EvidenceField<string>;
@@ -107,9 +123,14 @@ export const GLOBAL_CONTENT: GlobalContent = {
     ],
   },
   primaryPhone: {
-    status: "conflicting",
-    issueId: "DATA-GLOBAL-CONTACT-PRIMARY-PHONE",
+    status: "sourced",
+    // Primary (owner show-as-is decision): exact wording shared by the
+    // footer Contact Info line and the §15 Head office phone line.
+    // The sub-page header shows the same number in international
+    // format; the different home-header number is not chosen here.
+    value: "044-24612829",
     sourceRefs: [HEADER_TOP_BAR, FOOTER_CONTACT_INFO, CONTACT_HEAD_OFFICE],
+    publication: "snapshot-preview",
   },
   homeHeaderPhone: {
     status: "conflicting",
@@ -123,49 +144,91 @@ export const GLOBAL_CONTENT: GlobalContent = {
     ],
   },
   contactPublicationApproval: {
-    status: "needs-confirmation",
-    issueId: "DATA-GLOBAL-CONTACT-PUBLICATION-APPROVAL",
-    sourceRefs: [HEADER_TOP_BAR, FOOTER_CONTACT_INFO, CONTACT_HEAD_OFFICE],
+    status: "sourced",
+    // Approval-state gate, NOT a captured value: `true` records only
+    // that the owner show-as-is decision permits displaying the
+    // captured contact details in this local snapshot preview.
+    // Publication remains "snapshot-preview" (never "approved");
+    // approved-publication confirmation stays with the tracker issue.
+    value: true,
+    sourceRefs: [
+      {
+        document: "work-status/deployment-decisions.md",
+        section: "FINAL local-only / show-as-is decision",
+      },
+      CONTACT_HEAD_OFFICE,
+    ],
+    publication: "snapshot-preview",
   },
   hqTelefax: {
-    status: "needs-confirmation",
-    issueId: "DATA-GLOBAL-CONTACT-PUBLICATION-APPROVAL",
+    status: "sourced",
+    // §15 Head office telefax line, transcribed exactly (including
+    // the space before the hyphen as published).
+    value: "044 -24613245",
     sourceRefs: [CONTACT_HEAD_OFFICE],
+    publication: "snapshot-preview",
   },
   hqAddressWording: {
-    status: "conflicting",
-    issueId: "DATA-GLOBAL-ADDRESS-HQ-WORDING",
+    status: "sourced",
+    // Primary (owner show-as-is decision): footer Contact Info
+    // wording, transcribed exactly. The differing §15 head-office
+    // wording (prefixed fragment, trailing period) is not chosen.
+    value:
+      "Level 4, 153 (Old 82) Santhome High Road, Raja Annamalaipuram, Chennai, Tamil Nadu – 600028",
     sourceRefs: [FOOTER_CONTACT_INFO, CONTACT_HEAD_OFFICE],
+    publication: "snapshot-preview",
   },
   enquiryAddress: {
-    status: "needs-confirmation",
-    issueId: "DATA-GLOBAL-ADDRESS-HQ-ENQUIRY",
+    status: "sourced",
+    // Footer Contact Info address wording, transcribed exactly (the
+    // published enquiry postal address in the footer; §15 agrees on
+    // the same street address apart from its prefixed fragment).
+    value:
+      "Level 4, 153 (Old 82) Santhome High Road, Raja Annamalaipuram, Chennai, Tamil Nadu – 600028",
     sourceRefs: [FOOTER_CONTACT_INFO, CONTACT_HEAD_OFFICE],
+    publication: "snapshot-preview",
   },
   enquiryEmail: {
-    status: "needs-confirmation",
-    issueId: "DATA-GLOBAL-ADDRESS-HQ-ENQUIRY",
+    status: "sourced",
+    // Header top-bar, footer, and §15 Head office email lines agree
+    // exactly; transcribed as published.
+    value: "sattvacorporate@sattva.in",
     sourceRefs: [HEADER_TOP_BAR, FOOTER_CONTACT_INFO, CONTACT_HEAD_OFFICE],
+    publication: "snapshot-preview",
   },
   logo: {
-    status: "missing",
-    issueId: "DATA-GLOBAL-BRAND",
+    status: "sourced",
+    // Local authorised copy verified at runtime under
+    // `site/public/assets/brand/logo.png` (matching the assets-domain
+    // `asset-logo-01` available record's localPath, dimensions, and
+    // source reference). No remote logo URL is carried as the value;
+    // the assets-owned brand issue stays registered in its domain.
+    value: "/assets/brand/logo.png",
     sourceRefs: [
       {
         document: "sattva-website-content.md",
         section: "Global header, navigation and footer — Header top bar (logo reference)",
       },
     ],
+    publication: "snapshot-preview",
   },
   headerSocialProfiles: {
-    status: "needs-confirmation",
-    issueId: "DATA-GLOBAL-SOCIALS-HEADER-PROFILES",
+    status: "sourced",
+    // Header top-bar live profile URLs, transcribed exactly in source
+    // order (YouTube, Instagram, X). The footer placeholder icons
+    // linking to "#" are NOT carried here (exclusion stands).
+    value: [
+      "https://www.youtube.com/@sattvalogisticspvtltd5223",
+      "https://www.instagram.com/sattva.logistics?igsh=em9kbjNdW1lcnRo",
+      "https://x.com/sattvalogroup?s=21",
+    ],
     sourceRefs: [
       {
         document: "sattva-website-content.md",
         section: "Global header, navigation and footer — Header top bar (social links)",
       },
     ],
+    publication: "snapshot-preview",
   },
   privacyNotice: {
     status: "missing",
@@ -218,6 +281,25 @@ export const GLOBAL_CONTENT: GlobalContent = {
  * renders them. `enquiryIntegration` IS present because its issue is
  * rendered as a point-of-use marker on the enquiry demo page (ST-018).
  *
+ * OWNER SHOW-AS-IS UPDATE (2026-12-05): the converted fields
+ * (`primaryPhone`, `contactPublicationApproval`, `hqTelefax`,
+ * `hqAddressWording`, `enquiryAddress`, `enquiryEmail`,
+ * `headerSocialProfiles`, and `logo`) remain in this walk as sourced
+ * `snapshot-preview` entries with their existing stable fieldPaths.
+ * Their claimKinds are deliberately KEPT honest — contact/identity
+ * are high-risk kinds — so `validateEvidenceFields` would normally
+ * REJECT snapshot-preview display of the converted contact/identity
+ * fields (it requires approval). Display proceeds solely under the
+ * owner's show-as-is decision for this local preview; publication is
+ * NOT "approved", and consumers must not treat these snapshot values
+ * as approved current claims. The corresponding tracker issues stay
+ * registered in `./issues.ts`, dispositioned there by explicit
+ * snapshot-display exclusions (exactly-one-disposition rule: sourced
+ * fields emit no marker). Reclassifying the kinds to `descriptive`
+ * to make the validator pass was rejected as dishonest for contact /
+ * address claims; reconciliation of the validator rule is a
+ * coordinator follow-up (see work-status/ST-005.md).
+ *
  * Claim-kind note: `displayName` is descriptive snapshot wordmark text
  * only. Consumers must not reclassify it as an identity/legal claim
  * without actual approval evidence (see the legal-entity issue).
@@ -225,12 +307,11 @@ export const GLOBAL_CONTENT: GlobalContent = {
  * Cross-domain note: the logo entry uses the assets-domain field path
  * (`assets.asset-logo-01`) listed by the assets-owned brand issue, so
  * `validateFieldIssueReferences(GLOBAL_EVIDENCE_FIELDS, ALL_ISSUES)`
- * passes against the merged registry. Validate the logo entry against
- * the merged registry, not against `GLOBAL_ISSUES` alone (the brand
+ * passes against the merged registry. Validate the logo entry (and
+ * the brand snapshot-display exclusion in `./issues.ts`) against the
+ * merged registry, not against `GLOBAL_ISSUES` alone (the brand
  * issue is not defined in the global domain). Access the field itself
- * via `GLOBAL_CONTENT.logo`. If F/M prefer `global.logo` as the
- * canonical path instead, M should add it to that issue's `fieldPaths`
- * in the assets file (G must not edit it).
+ * via `GLOBAL_CONTENT.logo`.
  */
 export const GLOBAL_EVIDENCE_FIELDS: ContextualEvidenceField<unknown>[] = [
   { fieldPath: "global.displayName", field: GLOBAL_CONTENT.displayName, claimKind: "descriptive" },

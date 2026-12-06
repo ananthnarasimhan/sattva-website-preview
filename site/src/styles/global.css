@@ -298,7 +298,7 @@ a:focus-visible {
 }
 
 /* ------------------------------------------------------------------ */
-/* White masthead: wordmark + brand marker + primary navigation        */
+/* White masthead: logo (home link) + primary navigation               */
 /* ------------------------------------------------------------------ */
 
 .site-header {
@@ -317,20 +317,31 @@ a:focus-visible {
 
 .site-header__brand {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-1) var(--space-4);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
   min-width: 0;
+  max-width: 24rem;
 }
 
-/* Sourced text wordmark — no invented logo (DATA-GLOBAL-BRAND marker
-   is rendered next to it by PreviewLayout via MissingData). */
+/* Masthead brand is the real logo (ResponsiveAsset asset-logo-01,
+   893x189 source) inside the home link — height-constrained here so
+   the natural size never blows up the masthead; width follows the
+   intrinsic aspect ratio. If the asset ever fell back to a gap panel,
+   keep that panel compact inside the masthead. */
+.site-wordmark .responsive-asset {
+  height: 2.5rem;
+  width: auto;
+  max-width: 100%;
+}
+
+.site-header__brand .asset-gap-panel {
+  padding: var(--space-2) var(--space-3);
+}
+
+/* Home link wrapping the logo image (link name from aria-label). */
 .site-wordmark {
   color: var(--color-ink);
-  font-size: 1.75rem;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
   text-decoration: none;
   min-height: var(--target-preferred);
   display: inline-flex;
@@ -405,6 +416,23 @@ a:focus-visible {
 
 .site-nav__list--footer {
   margin-top: var(--space-2);
+}
+
+/* Wide screens (DESIGN.md breakpoint-wide 64rem): full masthead nav is
+   shown inline per EXPERIENCE.md ("On narrow screens native
+   details/summary is labelled Menu"; wide permits full navigation).
+   The "Menu" summary is therefore hidden at >=64rem and the nav is
+   forced visible even though <details> is closed. Below wide the
+   native disclosure behaviour above is unchanged. */
+@media (min-width: 64rem) {
+  .site-nav-summary {
+    display: none;
+  }
+
+  .site-nav-details > .site-nav {
+    display: block;
+    padding-top: 0;
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -524,6 +552,36 @@ a.site-footer__wordmark {
 
 .site-footer__section p {
   margin: 0;
+}
+
+.site-footer__section p + p {
+  margin-top: var(--space-2);
+}
+
+/* Labelled contact rows + postal address (GLOBAL_CONTENT via
+   EvidenceText/tel:/mailto: in PreviewLayout footer). */
+.site-footer__field-label {
+  font-weight: 700;
+}
+
+.site-footer__section address {
+  font-style: normal;
+  margin: 0;
+  overflow-wrap: break-word;
+}
+
+.site-footer__socials {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer__socials a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-preferred);
 }
 
 .site-footer__note {

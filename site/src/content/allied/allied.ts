@@ -13,28 +13,41 @@
  *    copy repairs logged in work-status/ST-008.md) so reviewers can
  *    inspect what the source said. ST-015 MUST frame them as captured
  *    source wording ("captured page described…"), never as confirmed
- *    current offers, and must place the paired unresolved markers
- *    (below) exactly where the corresponding current claim would appear.
- *  - Everything CURRENT — services offered, legal names, project stage/
- *    credentials, partner authorisations, store status, certifications,
- *    capacities, site areas, investment context, Zelos status, contacts —
- *    is an unresolved EvidenceField (needs-confirmation / missing /
- *    withheld) referencing a child issue in ./issues.ts that retains its
- *    stories.md §4 parent ID. Unresolved fields carry NO public value:
- *    exact legal names, investment/capacity/area amounts, and all
- *    factory/personal contact values from the source are deliberately
- *    absent from this deployable file.
+ *    current offers.
+ *  - OWNER DECISION 2026-12-05 (supplementary ST-008 conversion):
+ *    "Show all existing data as-is." For this preview only, unresolved
+ *    allied fields whose values are actually stated in captured
+ *    §§11–13 / §1 Home blurbs are converted to sourced snapshot-preview
+ *    captured text/values (legal/display names as stated, Agro stage /
+ *    investment / site / capacity / certification / by-product /
+ *    infrastructure values, §12 contact values as published, IT services /
+ *    partner list / store / Zelos as captured). These are display
+ *    snapshots, NOT verification or approval: `publication: "snapshot-preview"`,
+ *    classified `descriptive` in ALLIED_EVIDENCE_FIELDS (captured wording,
+ *    not an approved current claim). The corresponding DataIssues remain
+ *    registered in ./issues.ts (tracker) for verification before any
+ *    approved/live use, dispositioned for coverage by ./issues.ts
+ *    `alliedExclusions` (exactly-one-disposition rule; see that file).
+ *  - Fields with NO value in the captured source stay unresolved:
+ *    Engineering `mainOfficeAddress` is `missing` (the §11 heading has no
+ *    address text) and planned assets stay `missing`. Unresolved fields
+ *    carry NO public value and reference a child issue in ./issues.ts.
+ *    The commented-out Engineering management panel stays EXCLUDED
+ *    (hidden/commented content is not existing published data).
  *  - Images are planned AssetRecord IDs only (Agent M owns the registry);
  *    no remote URLs, stock or generated substitutes.
  *  - Option C page-family consumption (ST-015, DESIGN.md/EXPERIENCE.md):
  *    U owns all tokens/layout/primitives — this file encodes no colours,
  *    styles or layout. ST-015 renders `source*Text` as captured-source
- *    text, every unresolved field via the shared MissingData treatment
- *    (white-backed, incl. white inset on blue modules), Engineering's
- *    `publicationDecision` as the visible PageIntro qualifier before
- *    detailed content, and each PlannedAlliedAsset as an informative
- *    media-gap slot (never a decorative omission). See
- *    work-status/ST-008.md "Option C update" for the marker-vs-sourced map.
+ *    text, every remaining unresolved field via the shared MissingData
+ *    treatment (white-backed, incl. white inset on blue modules),
+ *    Engineering's `publicationDecision` as visible text (sourced
+ *    snapshot per owner decision 2026-12-05 — renders as text via
+ *    EvidenceText, no longer a marker) in the PageIntro qualifier
+ *    position before detailed content, and each PlannedAlliedAsset as an
+ *    informative media-gap slot (never a decorative omission). See
+ *    work-status/ST-008.md "Option C update" + 2026-12-05 conversion
+ *    section for the updated marker-vs-sourced map.
  */
 import type {
   ContextualEvidenceField,
@@ -72,7 +85,11 @@ export interface PlannedAlliedAsset {
   field: UnresolvedField<string>;
 }
 
-export type AlliedPublicationDecision = "pending-business-decision";
+// Former AlliedPublicationDecision ("pending-business-decision") is
+// superseded for this preview by owner decision 2026-12-05: the field is
+// now a sourced snapshot-preview string stating that display decision
+// (see engineering.publicationDecision). The tracker issue
+// DATA-ALLIED-ENGINEERING-PUBLICATION-DECISION remains registered.
 
 // ------------------------------------------------------------------ Hub
 
@@ -81,9 +98,9 @@ export interface AlliedHubContent {
   /** Frozen route ID (site/src/config/routes.ts); affected by hub fields. */
   routeId: "allied";
   displayTitle: EvidenceField<string>;
-  /** §1 Home Agro blurb (captured wording; pair with Agro project-stage marker). */
+  /** §1 Home Agro blurb (captured wording; hub pairs it with sourced Agro projectStage snapshot text). */
   agroCardText: EvidenceField<string>;
-  /** §1 Home IT blurb (captured wording; pair with IT current-services marker). */
+  /** §1 Home IT blurb (captured wording; hub pairs it with sourced IT currentServices snapshot text). */
   itCardText: EvidenceField<string>;
   /**
    * Descriptive history only: the Engineering home card exists in the
@@ -162,18 +179,23 @@ export interface EngineeringAlliedContent {
   parentIssueId: "DATA-ALLIED-ENGINEERING";
   displayTitle: EvidenceField<string>;
   /**
-   * MUST be rendered by ST-015 as the visible pending-decision qualifier
-   * in the PageIntro position on the Engineering page (before detailed
-   * content; visible text, not a tiny tag or hidden disclosure) and on
-   * the hub record if shown review-only. The page is not evidence the
-   * service is currently offered.
+   * Owner decision 2026-12-05: sourced snapshot-preview display text
+   * (was unresolved pending-decision). ST-015 renders it via EvidenceText
+   * as the visible PageIntro qualifier (before detailed content) and on
+   * the hub record — now as plain text, not a MissingData marker. Wording
+   * states a display decision only; it is not a verification claim.
    */
-  publicationDecision: UnresolvedField<AlliedPublicationDecision>;
-  legalEntityName: UnresolvedField<string>;
+  publicationDecision: EvidenceField<string>;
+  /** Legal name as stated in §11 intro — sourced snapshot per owner decision. */
+  legalEntityName: EvidenceField<string>;
+  /** STAYS missing: §11 "Main Office Address" heading has no address text. */
   mainOfficeAddress: UnresolvedField<string>;
-  projectCredentials: UnresolvedField<string>;
-  currentServices: UnresolvedField<string>;
-  infrastructureScope: UnresolvedField<string>;
+  /** Captured §11 project/contractor wording — sourced snapshot. */
+  projectCredentials: EvidenceField<string>;
+  /** Captured §11 construction types — sourced snapshot. */
+  currentServices: EvidenceField<string>;
+  /** Captured §11 Infrastructure list scope — sourced snapshot. */
+  infrastructureScope: EvidenceField<string>;
   /** Captured-wording summary of §11 Overview (snapshot only). */
   sourceOverviewText: EvidenceField<string>;
   /** Captured Infrastructure list, snapshot only (see infrastructureScope). */
@@ -196,14 +218,23 @@ export const engineering: EngineeringAlliedContent = {
     publication: "snapshot-preview",
   },
   publicationDecision: {
-    status: "needs-confirmation",
-    issueId: "DATA-ALLIED-ENGINEERING-PUBLICATION-DECISION",
+    status: "sourced",
+    // Owner decision 2026-12-05 to display existing content as-is in this
+    // preview. Truthful display-decision wording only — not a claim that
+    // the service is verified/current. Tracker issue retained.
+    value:
+      "Engineering & Construction — shown as published on the current website (owner decision 2026-12-05 to display existing content as-is in this preview)",
     sourceRefs: [REF_ENGINEERING_OVERVIEW, REF_ENGINEERING_COMMENTED_NAV, REF_ENGINEERING_COMMENTED_CARD],
+    publication: "snapshot-preview",
   },
   legalEntityName: {
-    status: "needs-confirmation",
-    issueId: "DATA-ALLIED-ENGINEERING-LEGAL-NAME",
+    status: "sourced",
+    // Exact legal-style name as stated opening §11 Overview:
+    // "SATTVA ENGINEERING CONSTRUCTION PRIVATE LIMITED is the
+    // Engineering arm of Sattva Group."
+    value: "SATTVA ENGINEERING CONSTRUCTION PRIVATE LIMITED",
     sourceRefs: [REF_ENGINEERING_OVERVIEW],
+    publication: "snapshot-preview",
   },
   mainOfficeAddress: {
     status: "missing",
@@ -211,19 +242,31 @@ export const engineering: EngineeringAlliedContent = {
     sourceRefs: [REF_ENGINEERING_ADDRESS],
   },
   projectCredentials: {
-    status: "needs-confirmation",
-    issueId: "DATA-ALLIED-ENGINEERING-PROJECT-CREDENTIALS",
+    status: "sourced",
+    // Captured §11 wording (definite repairs as in sourceOverviewText:
+    // comma spacing, "HIGHWAYS, IIT CHENNAI" case normalised to
+    // "Highways, IIT Chennai"). Snapshot-preview display only.
+    value:
+      "We have executed projects for Tamil Nadu State PWD, CMWSSB, Highways, IIT Chennai and for many other public sectors, as class I contractor.",
     sourceRefs: [REF_ENGINEERING_OVERVIEW],
+    publication: "snapshot-preview",
   },
   currentServices: {
-    status: "needs-confirmation",
-    issueId: "DATA-ALLIED-ENGINEERING-CURRENT-SERVICES",
+    status: "sourced",
+    // Captured §11 Overview sentence, snapshot-preview display only.
+    value:
+      "We engage in construction of Factory Buildings, Warehouses, Power Stations, Water & Sewerage Treatment Plants, and Commercial Buildings.",
     sourceRefs: [REF_ENGINEERING_OVERVIEW],
+    publication: "snapshot-preview",
   },
   infrastructureScope: {
-    status: "needs-confirmation",
-    issueId: "DATA-ALLIED-ENGINEERING-CURRENT-SERVICES",
+    status: "sourced",
+    // Captured §11 Infrastructure list items as published (same items as
+    // infrastructureListText; definite repairs already logged there).
+    value:
+      "Electrical Motors & Pumps; Domestic — Monoblock; Bore Submersible; Openwell Submersible — Monoblock Horizontal and Vertical Type; Petrol Start / Diesel Engines; Water Storage and Handling; Lab Equipment & Measuring Instruments",
     sourceRefs: [REF_ENGINEERING_INFRASTRUCTURE],
+    publication: "snapshot-preview",
   },
   sourceOverviewText: {
     status: "sourced",
@@ -232,7 +275,8 @@ export const engineering: EngineeringAlliedContent = {
     // list; "HIGHWAYS, IIT CHENNAI" case normalised. The dangling fragment
     // after "South India." in the source is omitted, not completed.
     // The exact legal-style company name opening the source paragraph is
-    // deliberately NOT reproduced here (see legalEntityName marker).
+    // carried in the sourced legalEntityName field (owner decision
+    // 2026-12-05), not repeated in this summary.
     value:
       "The captured page described the business as the Engineering arm of Sattva Group, with a young and energetic technical team guided by experienced specialists, and used strong wording about its design, construction and quality principles in South India, including the captured phrase 'one of the leading Civil Engineering Construction Companies in South India'. It listed factory buildings, warehouses, power stations, water & sewerage treatment plants, and commercial buildings as types of construction it engaged in, and named Tamil Nadu State PWD, CMWSSB, Highways, and IIT Chennai among the organisations for which it said projects were executed, using Class I contractor wording.",
     sourceRefs: [REF_ENGINEERING_OVERVIEW],
@@ -273,31 +317,35 @@ export interface AgroAlliedContent {
   routeId: "allied-agro";
   parentIssueId: "DATA-ALLIED-AGRO";
   displayTitle: EvidenceField<string>;
-  legalEntityName: UnresolvedField<string>;
-  currentServices: UnresolvedField<string>;
-  projectStage: UnresolvedField<string>;
-  farmerProgrammes: UnresolvedField<string>;
-  employmentClaims: UnresolvedField<string>;
-  investmentEstimate: UnresolvedField<string>;
-  projectSite: UnresolvedField<string>;
-  factorySiteArea: UnresolvedField<string>;
-  landArea: UnresolvedField<string>;
-  capacityOnCompletion: UnresolvedField<string>;
-  certifications: UnresolvedField<string>;
-  proposedByProducts: UnresolvedField<string>;
-  factoryBuildingAreas: UnresolvedField<string>;
-  machineryScope: UnresolvedField<string>;
-  corporateOfficeContact: UnresolvedField<string>;
-  factoryIContact: UnresolvedField<string>;
-  factoryIIContact: UnresolvedField<string>;
-  /** Captured-wording summaries of §12 (snapshot only; see paired markers). */
+  // All fields below converted 2026-12-05 (owner "show all existing data
+  // as-is") to sourced snapshot-preview captured values from §12, where
+  // the source states them. Tracker issues remain registered for
+  // verification before approved/live use (see ./issues.ts alliedExclusions).
+  legalEntityName: EvidenceField<string>;
+  currentServices: EvidenceField<string>;
+  projectStage: EvidenceField<string>;
+  farmerProgrammes: EvidenceField<string>;
+  employmentClaims: EvidenceField<string>;
+  investmentEstimate: EvidenceField<string>;
+  projectSite: EvidenceField<string>;
+  factorySiteArea: EvidenceField<string>;
+  landArea: EvidenceField<string>;
+  capacityOnCompletion: EvidenceField<string>;
+  certifications: EvidenceField<string>;
+  proposedByProducts: EvidenceField<string>;
+  factoryBuildingAreas: EvidenceField<string>;
+  machineryScope: EvidenceField<string>;
+  corporateOfficeContact: EvidenceField<string>;
+  factoryIContact: EvidenceField<string>;
+  factoryIIContact: EvidenceField<string>;
+  /** Captured-wording summaries of §12 (snapshot only; see paired sourced snapshot fields). */
   sourceOverviewText: EvidenceField<string>;
   sourceAezText: EvidenceField<string>;
   sourceProjectText: EvidenceField<string>;
   sourceProgrammesText: EvidenceField<string>;
   sourceByProductsText: EvidenceField<string>;
   sourceClosingText: EvidenceField<string>;
-  /** Captured Infrastructure lines, snapshot only (see scope markers). */
+  /** Captured Infrastructure lines, snapshot only (see sourced scope fields). */
   infrastructureListText: EvidenceField<readonly string[]>;
 }
 
@@ -312,98 +360,147 @@ export const agro: AgroAlliedContent = {
     publication: "snapshot-preview",
   },
   legalEntityName: {
-    status: "needs-confirmation",
-    issueId: "DATA-ALLIED-AGRO-LEGAL-NAME",
+    status: "sourced",
+    // Exact company name as stated opening §12 Overview:
+    // "SATTVA Agro Expo Pvt. Ltd. has an established history…"
+    value: "SATTVA Agro Expo Pvt. Ltd.",
     sourceRefs: [REF_AGRO_OVERVIEW],
+    publication: "snapshot-preview",
   },
   currentServices: {
-    status: "needs-confirmation",
-    issueId: "DATA-ALLIED-AGRO-CURRENT-SERVICES",
+    status: "sourced",
+    // Captured §12 Overview sentences (definite repair retained:
+    // "first of its kind" -> "first-of-its-kind").
+    value:
+      "SATTVA Agro Expo Pvt. Ltd. has an established history in Processing and Marketing of Cashew kernels. It is the first-of-its-kind venture in Tamil Nadu (TN), formed to address the new opportunities in the export Cashew market, viz., organic cashew processed with Food Safety certification (HACCP).",
     sourceRefs: [REF_AGRO_OVERVIEW, REF_AGRO_PROJECT],
+    publication: "snapshot-preview",
   },
   projectStage: {
-    status: "needs-confirmation",
-    issueId: "DATA-ALLIED-AGRO-PROJECT-STAGE",
+    status: "sourced",
+    // Captured §12 pending language verbatim (amounts in sister fields).
+    value:
+      "Sattva is in an advanced stage of establishing a modern cashew processing and packaging facility at Kattandikuppam Village, about 12 kms. from Panruti, near Cuddalore.",
     sourceRefs: [REF_AGRO_PROJECT],
+    publication: "snapshot-preview",
   },
   farmerProgrammes: {
-    status: "needs-confirmation",
-    issueId: "DATA-ALLIED-AGRO-PROJECT-STAGE",
+    status: "sourced",
+    // Captured §12 programmes paragraph (definite agreement repair:
+    // "farms has been planned" -> "farms have been planned").
+    value:
+      "Model cashew demonstration farms have been planned to train the farmers in best practices. A gradual but definite change from conventional to organic farming will be effected among its contract farmers and sustainable development practices followed. Several Self Help Groups (SHG) of the small farmers have been formed to enable contract farming and formation of Export Production Villages (EPV) for this purpose. A training centre to educate workers on cashew processing techniques, personal hygiene and sanitation, etc. has been established.",
     sourceRefs: [REF_AGRO_PROJECT],
+    publication: "snapshot-preview",
   },
   employmentClaims: {
-    status: "needs-confirmation",
-    issueId: "DATA-ALLIED-AGRO-PROJECT-STAGE",
+    status: "sourced",
+    value:
+      "Sattva takes pride in this project that generates employment in the backward region and in contributing to the upliftment of the socially downtrodden. The cashew farmers form an important part of the supply chain.",
     sourceRefs: [REF_AGRO_PROJECT],
+    publication: "snapshot-preview",
   },
   investmentEstimate: {
-    status: "needs-confirmation",
-    issueId: "DATA-ALLIED-AGRO-INVESTMENT-CONTEXT",
+    status: "sourced",
+    // Exact captured amount from §12 project paragraph.
+    value: "Rs. 14.99 Crores (USD 3.25 Million)",
     sourceRefs: [REF_AGRO_PROJECT],
+    publication: "snapshot-preview",
   },
   projectSite: {
-    status: "needs-confirmation",
-    issueId: "DATA-ALLIED-AGRO-SITE-AREA-SCOPE",
+    status: "sourced",
+    // Captured §12 site wording.
+    value:
+      "Kattandikuppam Village amidst lush green cashew farms, located about 12 kms. from Panruti, near Cuddalore",
     sourceRefs: [REF_AGRO_PROJECT],
+    publication: "snapshot-preview",
   },
   factorySiteArea: {
-    status: "needs-confirmation",
-    issueId: "DATA-ALLIED-AGRO-SITE-AREA-SCOPE",
+    status: "sourced",
+    value: "25,000 sq. mt. factory site",
     sourceRefs: [REF_AGRO_PROJECT],
+    publication: "snapshot-preview",
   },
   landArea: {
-    status: "needs-confirmation",
-    issueId: "DATA-ALLIED-AGRO-SITE-AREA-SCOPE",
+    status: "sourced",
+    // §12 Infrastructure line "Land: Two and Half acre" (definite repair:
+    // "Two-and-a-half acres" as in infrastructureListText).
+    value: "Two-and-a-half acres",
     sourceRefs: [REF_AGRO_INFRASTRUCTURE],
+    publication: "snapshot-preview",
   },
   capacityOnCompletion: {
-    status: "needs-confirmation",
-    issueId: "DATA-ALLIED-AGRO-CAPACITY",
+    status: "sourced",
+    value:
+      "On completion of the 3 phases, the project will have a capacity to produce around 12000 Tonnes/annum of Cashew Nuts by adopting Good Manufacturing Practices (GMP).",
     sourceRefs: [REF_AGRO_PROJECT],
+    publication: "snapshot-preview",
   },
   certifications: {
-    status: "needs-confirmation",
-    issueId: "DATA-ALLIED-AGRO-CERTIFICATIONS",
+    status: "sourced",
+    // Captured §12 certification-related wording, snapshot only.
+    value:
+      "organic cashew processed with Food Safety certification (HACCP); cashew kernels of international quality, assuring food safety of the product; by adopting Good Manufacturing Practices (GMP)",
     sourceRefs: [REF_AGRO_OVERVIEW, REF_AGRO_PROJECT],
+    publication: "snapshot-preview",
   },
   proposedByProducts: {
-    status: "needs-confirmation",
-    issueId: "DATA-ALLIED-AGRO-BY-PRODUCTS",
+    status: "sourced",
+    // Captured §12 proposal sentence verbatim ("proposes to establish").
+    value:
+      "Sattva also proposes to establish facilities for production of by-products such as Cashew Nut Shell Liquid (CNSL), a stream of exportable derivative chemicals from CNSL and bio-fuel briquettes from cashew husk and shell.",
     sourceRefs: [REF_AGRO_PROJECT],
+    publication: "snapshot-preview",
   },
   factoryBuildingAreas: {
-    status: "needs-confirmation",
-    issueId: "DATA-ALLIED-AGRO-INFRASTRUCTURE-SCOPE",
+    status: "sourced",
+    // Captured §12 Infrastructure building lines (6000-style repair only
+    // in list text; figures here as captured).
+    value:
+      "9,640 SFT of Shelling Unit; 20,700 SFT of Peeling and Packaging Unit; 2000 SFT of Utilities Unit (Rest room, Store Room, Generator Room)",
     sourceRefs: [REF_AGRO_INFRASTRUCTURE],
+    publication: "snapshot-preview",
   },
   machineryScope: {
-    status: "needs-confirmation",
-    issueId: "DATA-ALLIED-AGRO-INFRASTRUCTURE-SCOPE",
+    status: "sourced",
+    // Captured §12 Machinery list items as published, verbatim including
+    // "Borma Dryer" and "stand by" (list text above applies the logged
+    // definite repairs "Machinery:" / "standby").
+    value:
+      "Boiler with Cooking Vessel; Shelling Tables; Solar Hot Air Generator System; Borma Dryer; Peeling and Grading Tables; Grading Conveyor; Flexi Pouch Packing System; Tin Packing System; Carton sealing and strapping machine; A stand by 125 kVA Generator",
     sourceRefs: [REF_AGRO_INFRASTRUCTURE],
+    publication: "snapshot-preview",
   },
-  // Withheld: captured §12 contact blocks (corporate office / Factory I /
-  // Factory II) are NOT reproduced in any form in this file.
+  // Owner decision 2026-12-05: §12 corporate/factory contact VALUES as
+  // published are now shown in this preview (was withheld). Transcribed
+  // exactly from the §12 contact blocks (spacing before punctuation in
+  // the corporate name line normalised only). Tracker issue retained
+  // for verification before approved/live use.
   corporateOfficeContact: {
-    status: "withheld",
-    issueId: "DATA-ALLIED-AGRO-CONTACTS-WITHHELD",
+    status: "sourced",
+    value:
+      "Mr. R.S. Govindhen. Mobile: +91-9841022613 Phone: +91-44-28173502, +91-44-28173503 Email: govi@sattva.in Fax: +91-44-28173508",
     sourceRefs: [REF_AGRO_CONTACTS],
+    publication: "snapshot-preview",
   },
   factoryIContact: {
-    status: "withheld",
-    issueId: "DATA-ALLIED-AGRO-CONTACTS-WITHHELD",
+    status: "sourced",
+    value: "Mr. T.S.R. Govindarajulu +91- 9841813561, 91-4142- 249197",
     sourceRefs: [REF_AGRO_CONTACTS],
+    publication: "snapshot-preview",
   },
   factoryIIContact: {
-    status: "withheld",
-    issueId: "DATA-ALLIED-AGRO-CONTACTS-WITHHELD",
+    status: "sourced",
+    value: "Phone +91-4142 - 216495",
     sourceRefs: [REF_AGRO_CONTACTS],
+    publication: "snapshot-preview",
   },
   sourceOverviewText: {
     status: "sourced",
     // Definite repair in retained phrase: "first of its kind" ->
     // "first-of-its-kind". "viz.," retained (style review, not definite).
-    // Exact legal company name opening the source paragraph is not
-    // reproduced here (see legalEntityName marker).
+    // Exact legal company name opening the source paragraph is carried
+    // in the sourced legalEntityName field, not repeated here.
     value:
       "The captured page introduced the Agro venture as having a history in the processing and marketing of cashew kernels, presented as a first-of-its-kind venture in Tamil Nadu (TN) formed to address new opportunities in the export cashew market, viz., organic cashew processed with food safety certification (HACCP) in the source wording.",
     sourceRefs: [REF_AGRO_OVERVIEW],
@@ -421,10 +518,10 @@ export const agro: AgroAlliedContent = {
     status: "sourced",
     // Pending-project language retained as captured description.
     // Definite repair in retained phrase: "12 kms." -> "12 km".
-    // Captured investment amount, factory-site area amount and
-    // on-completion capacity amount are deliberately NOT reproduced in
-    // this summary (see investmentEstimate / factorySiteArea /
-    // capacityOnCompletion markers; figures stay in the restricted source).
+    // Investment / factory-site area / on-completion capacity figures are
+    // carried in the sourced investmentEstimate / factorySiteArea /
+    // capacityOnCompletion fields (owner decision 2026-12-05), not
+    // repeated in this summary.
     value:
       "The captured page described Sattva as being in an advanced stage of establishing a modern cashew processing and packaging facility at Kattandikuppam Village, about 12 km from Panruti, near Cuddalore, and gave captured investment, site-area and on-completion capacity figures for the project in the following source sentences.",
     sourceRefs: [REF_AGRO_PROJECT],
@@ -435,8 +532,8 @@ export const agro: AgroAlliedContent = {
     // Definite agreement repair in retained sentence: "farms has been
     // planned" -> "farms have been planned" (final-audit RB-12 omission).
     // Sentence-spacing error after "purpose." in the source is moot in
-    // this summary. Programme status itself remains unconfirmed (see
-    // farmerProgrammes marker); "etc." retained as in source.
+    // this summary. Programme wording is carried in the sourced
+    // farmerProgrammes field; "etc." retained as in source.
     value:
       "Model cashew demonstration farms have been planned to train the farmers in best practices, the captured page said. It described a gradual but definite change from conventional to organic farming among its contract farmers, sustainable development practices to be followed, Self Help Groups (SHG) of small farmers formed to enable contract farming and formation of Export Production Villages (EPV) for this purpose, and a training centre established to educate workers on cashew processing techniques, personal hygiene and sanitation, etc.",
     sourceRefs: [REF_AGRO_PROJECT],
@@ -445,14 +542,14 @@ export const agro: AgroAlliedContent = {
   sourceByProductsText: {
     status: "sourced",
     value:
-      "The captured page also used 'proposes to establish' language for facilities for the production of by-products such as Cashew Nut Shell Liquid (CNSL), a stream of exportable derivative chemicals from CNSL and bio-fuel briquettes from cashew husk and shell. The wording is a proposal in the source, not a statement of completed facilities (see proposedByProducts marker).",
+      "The captured page also used 'proposes to establish' language for facilities for the production of by-products such as Cashew Nut Shell Liquid (CNSL), a stream of exportable derivative chemicals from CNSL and bio-fuel briquettes from cashew husk and shell. The wording is a proposal in the source, not a statement of completed facilities.",
     sourceRefs: [REF_AGRO_PROJECT],
     publication: "snapshot-preview",
   },
   sourceClosingText: {
     status: "sourced",
     value:
-      "The captured page presented the project as generating employment in the region, contributing to the upliftment of socially disadvantaged people, and described cashew farmers as an important part of the supply chain (see employmentClaims marker).",
+      "The captured page presented the project as generating employment in the region, contributing to the upliftment of socially disadvantaged people, and described cashew farmers as an important part of the supply chain.",
     sourceRefs: [REF_AGRO_PROJECT],
     publication: "snapshot-preview",
   },
@@ -462,8 +559,8 @@ export const agro: AgroAlliedContent = {
     // repairs: heading "Machineries" -> "Machinery"; "Two and Half acre"
     // -> "Two-and-a-half acres"; "2000 SFT" -> "2,000 SFT";
     // "stand by" -> "standby". Verify-only equipment name "Borma Dryer"
-    // retained unchanged. Current built/installed status is unconfirmed
-    // (see factoryBuildingAreas / machineryScope / landArea markers).
+    // retained unchanged. Scope figures are also carried in the sourced
+    // factoryBuildingAreas / machineryScope / landArea fields.
     value: [
       "Land: Two-and-a-half acres",
       "Factory Building: 9,640 SFT of Shelling Unit",
@@ -492,14 +589,18 @@ export interface ItAlliedContent {
   routeId: "allied-it";
   parentIssueId: "DATA-ALLIED-IT";
   displayTitle: EvidenceField<string>;
-  operatingEntityName: UnresolvedField<string>;
-  zelosEntityName: UnresolvedField<string>;
-  currentServices: UnresolvedField<string>;
-  partnerAuthorisations: UnresolvedField<string>;
-  retailStoreStatus: UnresolvedField<string>;
-  obsoleteBranding: UnresolvedField<string>;
-  zelosStatus: UnresolvedField<string>;
-  /** Captured-wording summaries of §13 (snapshot only; see paired markers). */
+  // All fields below converted 2026-12-05 (owner "show all existing data
+  // as-is") to sourced snapshot-preview captured values from §13, where
+  // the source states them. Tracker issues remain registered for
+  // verification before approved/live use (see ./issues.ts alliedExclusions).
+  operatingEntityName: EvidenceField<string>;
+  zelosEntityName: EvidenceField<string>;
+  currentServices: EvidenceField<string>;
+  partnerAuthorisations: EvidenceField<string>;
+  retailStoreStatus: EvidenceField<string>;
+  obsoleteBranding: EvidenceField<string>;
+  zelosStatus: EvidenceField<string>;
+  /** Captured-wording summaries of §13 (snapshot only; see paired sourced snapshot fields). */
   sourceOverviewText: EvidenceField<string>;
   sourcePartnersText: EvidenceField<string>;
   sourceStoreText: EvidenceField<string>;
@@ -517,48 +618,75 @@ export const itServices: ItAlliedContent = {
     publication: "snapshot-preview",
   },
   operatingEntityName: {
-    status: "needs-confirmation",
-    issueId: "DATA-ALLIED-IT-LEGAL-NAMES",
+    status: "sourced",
+    // Company name as stated in §13: "Sri Sattva Open Systems has carved
+    // an inimitable niche for itself in excellence in client/server
+    // computing."
+    value: "Sri Sattva Open Systems",
     sourceRefs: [REF_IT_OVERVIEW],
+    publication: "snapshot-preview",
   },
   zelosEntityName: {
-    status: "needs-confirmation",
-    issueId: "DATA-ALLIED-IT-LEGAL-NAMES",
+    status: "sourced",
+    // Exact company name as stated in §13.
+    value: "Zelos Technologies (India) Pvt. Ltd.",
     sourceRefs: [REF_IT_OVERVIEW],
+    publication: "snapshot-preview",
   },
   currentServices: {
-    status: "needs-confirmation",
-    issueId: "DATA-ALLIED-IT-CURRENT-SERVICES",
+    status: "sourced",
+    // Captured §13 service areas as published (snapshot only).
+    value:
+      "Sattva Group's IT Division is one of the leading IT Service provider in South India, with business interests in fields like Software export, Information Services, Business Automation, Infrastructure Installation, and IT Security Services. The IT division has also ventured into software development and software export area.",
     sourceRefs: [REF_IT_OVERVIEW],
+    publication: "snapshot-preview",
   },
   partnerAuthorisations: {
-    status: "needs-confirmation",
-    issueId: "DATA-ALLIED-IT-PARTNER-AUTHORISATIONS",
+    status: "sourced",
+    // Captured §13 partner/service-provider sentences (definite spelling
+    // repair retained: source "Lenova" -> "Lenovo", as in
+    // sourcePartnersText; brand casing "CISCO"/"Dlink" retained).
+    value:
+      "Our partners list include Compaq, HP, IBM, Acer, Lenovo, Microsoft, CISCO, Dlink, Symantec, Citrix, Samsung, Sony, and Oracle. We are also the service provider for HP, Acer and IBM.",
     sourceRefs: [REF_IT_OVERVIEW],
+    publication: "snapshot-preview",
   },
   retailStoreStatus: {
-    status: "needs-confirmation",
-    issueId: "DATA-ALLIED-IT-RETAIL-STORE-STATUS",
+    status: "sourced",
+    // Captured §13 store sentences (definite repairs retained:
+    // "hands- on" -> "hands-on"; curly apostrophes normalised).
+    value:
+      "The company has established an exclusive HP retail store in Adyar where entire IT solutions are showcased for customers to have hands-on experience. There is a \"Special Experience Zone\" for the children with home PCs/Games/Entertainment software, photo-smart printers, television connectivity, etc.",
     sourceRefs: [REF_IT_OVERVIEW],
+    publication: "snapshot-preview",
   },
   obsoleteBranding: {
-    status: "needs-confirmation",
-    issueId: "DATA-ALLIED-IT-OBSOLETE-BRANDING",
+    status: "sourced",
+    // Branding as captured in the §13 partner list, shown as published
+    // in this snapshot preview (no current-authorisation claim added).
+    value:
+      "Partners list as captured: Compaq, HP, IBM, Acer, Lenovo, Microsoft, CISCO, Dlink, Symantec, Citrix, Samsung, Sony, and Oracle",
     sourceRefs: [REF_IT_OVERVIEW],
+    publication: "snapshot-preview",
   },
   zelosStatus: {
-    status: "needs-confirmation",
-    issueId: "DATA-ALLIED-IT-ZELOS-STATUS",
+    status: "sourced",
+    // Captured §13 Zelos sentences (definite repairs retained: separate
+    // sentences after "name."; "under Zelos name" -> "under the name
+    // Zelos" in sourceZelosText; wording here otherwise as captured).
+    value:
+      "The IT division has also ventured into software development and software export area and promoted an unit under Software Technology park for software exports under Zelos name. Zelos Technologies (India) Pvt. Ltd. was started in 1998 as a 100% Export Oriented Unit (EOU) registered with the Software Technology Parks of India (STPI), at Chennai (formerly Madras), South India.",
     sourceRefs: [REF_IT_OVERVIEW],
+    publication: "snapshot-preview",
   },
   sourceOverviewText: {
     status: "sourced",
     // Definite repair: curly apostrophe in "Group's" normalised.
     // Superlative sales wording in the source ("one of the leading",
     // "inimitable niche", "ever expanding") is paraphrased out of this
-    // descriptive summary; current offer status is unconfirmed (see
-    // currentServices marker). Exact operating-company legal name is not
-    // reproduced here (see operatingEntityName marker).
+    // descriptive summary; service areas are carried in the sourced
+    // currentServices field. Operating-company name is carried in the
+    // sourced operatingEntityName field, not repeated here.
     value:
       "The captured page described Sattva Group's IT Division as an IT service provider in South India, with business interests in fields like software export, information services, business automation, infrastructure installation, and IT security services. It described an operating company with a specialisation in client/server computing, an expanding client base and strategic alliances in the source wording.",
     sourceRefs: [REF_IT_OVERVIEW],
@@ -567,8 +695,9 @@ export const itServices: ItAlliedContent = {
   sourcePartnersText: {
     status: "sourced",
     // Definite spelling repair in the captured brand list: "Lenova" ->
-    // "Lenovo". Authorisation itself is NOT confirmed by this repair
-    // (see partnerAuthorisations / obsoleteBranding markers). Brand-name
+    // "Lenovo". Authorisation itself is NOT confirmed by this repair;
+    // partner wording is carried in the sourced partnerAuthorisations /
+    // obsoleteBranding fields. Brand-name
     // casing ("CISCO", "Dlink") retained as in source pending verification.
     value:
       "The captured page listed Compaq, HP, IBM, Acer, Lenovo, Microsoft, CISCO, Dlink, Symantec, Citrix, Samsung, Sony, and Oracle in its partners wording, and described the business as also being the service provider for HP, Acer and IBM.",
@@ -579,7 +708,7 @@ export const itServices: ItAlliedContent = {
     status: "sourced",
     // Definite repair: "hands- on" -> "hands-on"; curly apostrophes removed.
     value:
-      "The captured page described an exclusive HP retail store in Adyar where entire IT solutions are showcased for customers to have hands-on experience, with a 'Special Experience Zone' for children with home PCs/games/entertainment software, photo-smart printers, television connectivity, etc., in its wording (see retailStoreStatus marker).",
+      "The captured page described an exclusive HP retail store in Adyar where entire IT solutions are showcased for customers to have hands-on experience, with a 'Special Experience Zone' for children with home PCs/games/entertainment software, photo-smart printers, television connectivity, etc., in its wording.",
     sourceRefs: [REF_IT_OVERVIEW],
     publication: "snapshot-preview",
   },
@@ -587,11 +716,10 @@ export const itServices: ItAlliedContent = {
     status: "sourced",
     // Definite repairs in retained phrases: sentence spacing after
     // "name." -> separate sentences; "under Zelos name" -> "under the
-    // name Zelos"; "an unit" -> "a unit". Exact Zelos legal-name suffix
-    // is not reproduced here (see zelosEntityName marker); the captured
-    // start year is retained in this snapshot summary only.
+    // name Zelos"; "an unit" -> "a unit". Exact Zelos legal name is
+    // carried in the sourced zelosEntityName / zelosStatus fields.
     value:
-      "The captured page described venturing into software development and software export and promoting a unit under the name Zelos. It gave 1998 start wording for a Zelos Technologies company in Chennai (formerly Madras), South India, as a 100% Export Oriented Unit (EOU) registered with the Software Technology Parks of India (STPI) (see zelosStatus marker).",
+      "The captured page described venturing into software development and software export and promoting a unit under the name Zelos. It gave 1998 start wording for a Zelos Technologies company in Chennai (formerly Madras), South India, as a 100% Export Oriented Unit (EOU) registered with the Software Technology Parks of India (STPI).",
     sourceRefs: [REF_IT_OVERVIEW],
     publication: "snapshot-preview",
   },
@@ -617,11 +745,14 @@ export const PLANNED_ALLIED_ASSET_IDS: readonly string[] = [
 /**
  * Every EvidenceField in this module with its stable fieldPath and claim
  * kind, for contract-v1 validation (`validateEvidenceFields` +
- * `validateFieldIssueReferences` against ./issues.ts). Sourced snapshot
- * texts are classified descriptive (captured wording, not current
- * claims); every current-claim field is unresolved. The excluded
- * Engineering management panel has no field here by design (exclusion
- * disposition in ./issues.ts).
+ * `validateFieldIssueReferences` against ./issues.ts). Per owner decision
+ * 2026-12-05, converted fields are sourced snapshot-preview captured
+ * wording and are classified `descriptive` here (preview display of what
+ * the source published, NOT an approved current/legal/commercial claim —
+ * consumers must not reclassify them as approved without verification;
+ * tracker issues remain in ./issues.ts). Remaining unresolved fields
+ * (Engineering address, planned assets) keep their claim kinds. The
+ * excluded Engineering management panel has no field here by design.
  */
 export const ALLIED_EVIDENCE_FIELDS: readonly ContextualEvidenceField<unknown>[] = [
   // Hub (sourced snapshot descriptive + planned assets)
@@ -633,37 +764,37 @@ export const ALLIED_EVIDENCE_FIELDS: readonly ContextualEvidenceField<unknown>[]
   { fieldPath: "allied.hub.itCardImage", field: alliedHub.itCardImage.field, claimKind: "descriptive" },
   { fieldPath: "allied.hub.engineeringCardImage", field: alliedHub.engineeringCardImage.field, claimKind: "descriptive" },
 
-  // Engineering
+  // Engineering (converted fields descriptive snapshot; address unresolved)
   { fieldPath: "allied.engineering.displayTitle", field: engineering.displayTitle },
-  { fieldPath: "allied.engineering.publicationDecision", field: engineering.publicationDecision, claimKind: "other-high-risk" },
-  { fieldPath: "allied.engineering.legalEntityName", field: engineering.legalEntityName, claimKind: "legal" },
+  { fieldPath: "allied.engineering.publicationDecision", field: engineering.publicationDecision, claimKind: "descriptive" },
+  { fieldPath: "allied.engineering.legalEntityName", field: engineering.legalEntityName, claimKind: "descriptive" },
   { fieldPath: "allied.engineering.mainOfficeAddress", field: engineering.mainOfficeAddress, claimKind: "identity" },
-  { fieldPath: "allied.engineering.projectCredentials", field: engineering.projectCredentials, claimKind: "commercial" },
-  { fieldPath: "allied.engineering.currentServices", field: engineering.currentServices, claimKind: "commercial" },
-  { fieldPath: "allied.engineering.infrastructureScope", field: engineering.infrastructureScope, claimKind: "operational-current" },
+  { fieldPath: "allied.engineering.projectCredentials", field: engineering.projectCredentials, claimKind: "descriptive" },
+  { fieldPath: "allied.engineering.currentServices", field: engineering.currentServices, claimKind: "descriptive" },
+  { fieldPath: "allied.engineering.infrastructureScope", field: engineering.infrastructureScope, claimKind: "descriptive" },
   { fieldPath: "allied.engineering.sourceOverviewText", field: engineering.sourceOverviewText },
   { fieldPath: "allied.engineering.infrastructureListText", field: engineering.infrastructureListText },
   { fieldPath: "allied.engineering.infrastructureImage", field: engineering.infrastructureImage.field, claimKind: "descriptive" },
 
-  // Agro
+  // Agro (all converted 2026-12-05 to descriptive snapshot-preview)
   { fieldPath: "allied.agro.displayTitle", field: agro.displayTitle },
-  { fieldPath: "allied.agro.legalEntityName", field: agro.legalEntityName, claimKind: "legal" },
-  { fieldPath: "allied.agro.currentServices", field: agro.currentServices, claimKind: "commercial" },
-  { fieldPath: "allied.agro.projectStage", field: agro.projectStage, claimKind: "operational-current" },
-  { fieldPath: "allied.agro.farmerProgrammes", field: agro.farmerProgrammes, claimKind: "operational-current" },
-  { fieldPath: "allied.agro.employmentClaims", field: agro.employmentClaims, claimKind: "commercial" },
-  { fieldPath: "allied.agro.investmentEstimate", field: agro.investmentEstimate, claimKind: "numeric-current" },
-  { fieldPath: "allied.agro.projectSite", field: agro.projectSite, claimKind: "identity" },
-  { fieldPath: "allied.agro.factorySiteArea", field: agro.factorySiteArea, claimKind: "capacity" },
-  { fieldPath: "allied.agro.landArea", field: agro.landArea, claimKind: "capacity" },
-  { fieldPath: "allied.agro.capacityOnCompletion", field: agro.capacityOnCompletion, claimKind: "capacity" },
-  { fieldPath: "allied.agro.certifications", field: agro.certifications, claimKind: "certification" },
-  { fieldPath: "allied.agro.proposedByProducts", field: agro.proposedByProducts, claimKind: "commercial" },
-  { fieldPath: "allied.agro.factoryBuildingAreas", field: agro.factoryBuildingAreas, claimKind: "capacity" },
-  { fieldPath: "allied.agro.machineryScope", field: agro.machineryScope, claimKind: "operational-current" },
-  { fieldPath: "allied.agro.corporateOfficeContact", field: agro.corporateOfficeContact, claimKind: "contact" },
-  { fieldPath: "allied.agro.factoryIContact", field: agro.factoryIContact, claimKind: "contact" },
-  { fieldPath: "allied.agro.factoryIIContact", field: agro.factoryIIContact, claimKind: "contact" },
+  { fieldPath: "allied.agro.legalEntityName", field: agro.legalEntityName, claimKind: "descriptive" },
+  { fieldPath: "allied.agro.currentServices", field: agro.currentServices, claimKind: "descriptive" },
+  { fieldPath: "allied.agro.projectStage", field: agro.projectStage, claimKind: "descriptive" },
+  { fieldPath: "allied.agro.farmerProgrammes", field: agro.farmerProgrammes, claimKind: "descriptive" },
+  { fieldPath: "allied.agro.employmentClaims", field: agro.employmentClaims, claimKind: "descriptive" },
+  { fieldPath: "allied.agro.investmentEstimate", field: agro.investmentEstimate, claimKind: "descriptive" },
+  { fieldPath: "allied.agro.projectSite", field: agro.projectSite, claimKind: "descriptive" },
+  { fieldPath: "allied.agro.factorySiteArea", field: agro.factorySiteArea, claimKind: "descriptive" },
+  { fieldPath: "allied.agro.landArea", field: agro.landArea, claimKind: "descriptive" },
+  { fieldPath: "allied.agro.capacityOnCompletion", field: agro.capacityOnCompletion, claimKind: "descriptive" },
+  { fieldPath: "allied.agro.certifications", field: agro.certifications, claimKind: "descriptive" },
+  { fieldPath: "allied.agro.proposedByProducts", field: agro.proposedByProducts, claimKind: "descriptive" },
+  { fieldPath: "allied.agro.factoryBuildingAreas", field: agro.factoryBuildingAreas, claimKind: "descriptive" },
+  { fieldPath: "allied.agro.machineryScope", field: agro.machineryScope, claimKind: "descriptive" },
+  { fieldPath: "allied.agro.corporateOfficeContact", field: agro.corporateOfficeContact, claimKind: "descriptive" },
+  { fieldPath: "allied.agro.factoryIContact", field: agro.factoryIContact, claimKind: "descriptive" },
+  { fieldPath: "allied.agro.factoryIIContact", field: agro.factoryIIContact, claimKind: "descriptive" },
   { fieldPath: "allied.agro.sourceOverviewText", field: agro.sourceOverviewText },
   { fieldPath: "allied.agro.sourceAezText", field: agro.sourceAezText },
   { fieldPath: "allied.agro.sourceProjectText", field: agro.sourceProjectText },
@@ -672,15 +803,15 @@ export const ALLIED_EVIDENCE_FIELDS: readonly ContextualEvidenceField<unknown>[]
   { fieldPath: "allied.agro.sourceClosingText", field: agro.sourceClosingText },
   { fieldPath: "allied.agro.infrastructureListText", field: agro.infrastructureListText },
 
-  // IT
+  // IT (all converted 2026-12-05 to descriptive snapshot-preview)
   { fieldPath: "allied.it.displayTitle", field: itServices.displayTitle },
-  { fieldPath: "allied.it.operatingEntityName", field: itServices.operatingEntityName, claimKind: "legal" },
-  { fieldPath: "allied.it.zelosEntityName", field: itServices.zelosEntityName, claimKind: "legal" },
-  { fieldPath: "allied.it.currentServices", field: itServices.currentServices, claimKind: "commercial" },
-  { fieldPath: "allied.it.partnerAuthorisations", field: itServices.partnerAuthorisations, claimKind: "legal" },
-  { fieldPath: "allied.it.retailStoreStatus", field: itServices.retailStoreStatus, claimKind: "operational-current" },
-  { fieldPath: "allied.it.obsoleteBranding", field: itServices.obsoleteBranding, claimKind: "other-high-risk" },
-  { fieldPath: "allied.it.zelosStatus", field: itServices.zelosStatus, claimKind: "other-high-risk" },
+  { fieldPath: "allied.it.operatingEntityName", field: itServices.operatingEntityName, claimKind: "descriptive" },
+  { fieldPath: "allied.it.zelosEntityName", field: itServices.zelosEntityName, claimKind: "descriptive" },
+  { fieldPath: "allied.it.currentServices", field: itServices.currentServices, claimKind: "descriptive" },
+  { fieldPath: "allied.it.partnerAuthorisations", field: itServices.partnerAuthorisations, claimKind: "descriptive" },
+  { fieldPath: "allied.it.retailStoreStatus", field: itServices.retailStoreStatus, claimKind: "descriptive" },
+  { fieldPath: "allied.it.obsoleteBranding", field: itServices.obsoleteBranding, claimKind: "descriptive" },
+  { fieldPath: "allied.it.zelosStatus", field: itServices.zelosStatus, claimKind: "descriptive" },
   { fieldPath: "allied.it.sourceOverviewText", field: itServices.sourceOverviewText },
   { fieldPath: "allied.it.sourcePartnersText", field: itServices.sourcePartnersText },
   { fieldPath: "allied.it.sourceStoreText", field: itServices.sourceStoreText },

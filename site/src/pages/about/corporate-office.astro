@@ -3,19 +3,16 @@
  * ST-014 (Agent C) — /about/corporate-office/
  * (routeId "about-corporate-office").
  *
- * Renders ST-006 CORPORATE_OFFICE: sourced overview, then the four
- * leadership entries in source order. Display names are sourced
- * captured labels; each entry's current role/title is a marker and
- * direct contact details are withheld markers (company issue
- * DATA-COMPANY-CORPORATE-CONTACT via the field, plus Agent G's
- * global named-staff gate below). No phone numbers, email
- * addresses, postal address, or clickable contact actions appear
- * on this page — approved public enquiry channels belong to the
- * global/contact records (G/J), not duplicated here.
+ * Renders ST-006 CORPORATE_OFFICE as published on the current
+ * website (source §10): sourced overview, then the four leadership
+ * entries in source order with role/title and direct contact
+ * details shown as published there (owner decision 2026-12-05 to
+ * display existing content as-is; see ST-006 conversion appendix).
+ * No postal address is added on this page — address identity
+ * belongs to the global/contact records (G/J), not duplicated here.
  */
 import PreviewLayout from "../../layouts/PreviewLayout.astro";
 import EvidenceText from "../../components/foundation/EvidenceText.astro";
-import MissingData from "../../components/foundation/MissingData.astro";
 import AboutSubNav from "../../components/company/AboutSubNav.astro";
 import { CORPORATE_OFFICE } from "../../content/company/company";
 ---
@@ -23,7 +20,7 @@ import { CORPORATE_OFFICE } from "../../content/company/company";
 <PreviewLayout
   routeId="about-corporate-office"
   title="Corporate Office — Sattva website preview"
-  description="Corporate Office overview from the captured source, with leadership titles and direct contact details marked where confirmation or publication approval is needed."
+  description="Corporate Office overview as published on the current website, including leadership titles and direct contact details as shown there."
 >
   <div class="page-intro">
     <h1>
@@ -39,11 +36,9 @@ import { CORPORATE_OFFICE } from "../../content/company/company";
   <section aria-labelledby="leadership-heading">
     <h2 id="leadership-heading">Leadership</h2>
     <p>
-      Named entries are as captured in the source, in source order.
-      Current titles need confirmation, and direct contact details
-      are withheld pending publication approval — both appear as
-      markers below. No direct phone or email details are shown in
-      this preview.
+      Named entries, titles and direct contact details are as
+      published on the current website (§10), shown in source
+      order.
     </p>
 
     <ul class="record-index">
@@ -71,14 +66,5 @@ import { CORPORATE_OFFICE } from "../../content/company/company";
         ))
       }
     </ul>
-
-    <dl class="spec-rows">
-      <div>
-        <dt>Named staff contact details (global publication gate)</dt>
-        <dd>
-          <MissingData issueId="DATA-GLOBAL-CONTACTS-NAMED-STAFF" />
-        </dd>
-      </div>
-    </dl>
   </section>
 </PreviewLayout>

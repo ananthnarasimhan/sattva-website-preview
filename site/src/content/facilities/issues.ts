@@ -106,7 +106,7 @@ export const issues: DataIssue[] = [
       fp("gummidipoondi", "directions"),
     ],
     "missing",
-    "Supply confirmed site-entrance destinations approved for public directions for each candidate. The source contains postal addresses only — no entrances or coordinates — so no map or pin may be inferred.",
+    "Supply confirmed site-entrance addresses/coordinates and approved directions destinations for each candidate. Postal addresses are now displayed as captured snapshot values (2026-12-05 show-as-is decision); the source contains no entrances or coordinates — no map or pin may be inferred from a postal address.",
     OPS,
     [...MANALI, ...VICHOOR, ...AMBUR, ...VISAKHA, ...ARAK, ...PONDY, ...BENGALURU, ...GUMMI],
     [

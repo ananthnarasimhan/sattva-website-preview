@@ -7,18 +7,27 @@
  * Appendix A (lines 1161–1197) + per-location blocks; corrections per
  * action_tobe_performed_final.md ACT-006 and RB-06/07/08.
  *
- * HARD RULES honoured here (stories ST-009, RB-06/07/08):
+ * HARD RULES honoured here (stories ST-009, RB-06/07/08; owner decision
+ * 2026-12-05 "show all existing data as-is" for display only):
  *  - NO rates or tariff tables are transcribed or carried in this file.
- *  - NO "current tariff" claim: every `applicability` field is unresolved
- *    (needs-confirmation) under a per-document DATA-TARIFFS-*-APPROVAL
- *    child of parent DATA-TARIFFS-APPROVAL (stories.md §4).
+ *  - NO invented facts: display conversions use only sourced tokens,
+ *    source-page contexts and the owner decision itself. Every
+ *    `applicability` field carries the sourced snapshot sentence
+ *    APPLICABILITY_AS_PUBLISHED (below), which states business
+ *    confirmation is still pending; the per-document
+ *    DATA-TARIFFS-*-APPROVAL issues and parent DATA-TARIFFS-APPROVAL
+ *    remain registered in ./issues.ts (all 45 issues kept).
  *  - A filename date token (`filenameDateToken`, verbatim) is NEVER
- *    promoted to an effective/document date. The internal/observed
- *    document date lives in `observedDocumentDateField`: only T12 has
- *    sourced reader content (01-08-2026, RB-07); every other record is
- *    unresolved because no internal date is stated in the sources.
+ *    promoted to a certified effective date. The displayed document
+ *    date (`observedDocumentDateField`) is a sourced snapshot value
+ *    labelled "(per filename)" from that token for most records, an
+ *    absence sentence for T10, the verbatim ambiguous token for T11,
+ *    and — T12 only — document-content effective 01-08-2026 (RB-07)
+ *    with its filename token noted. The core `observedDocumentDate`
+ *    plain field stays present only for T12; all other core internal
+ *    dates stay absent (incl. T13).
  *  - No authorised local binary exists for any record (none supplied),
- *    so every `localBinary` is unresolved and `checksum` is omitted.
+ *    so every `localBinary` stays unresolved and `checksum` is omitted.
  *    T13's reader-service 422 does NOT prove the origin file is broken
  *    (RB-07); its binary issue is the existing DATA-TARIFFS-BENGALURU-BOND.
  *  - Commented-out Bengaluru PDFs and legacy leads (chennai-stv.pdf etc.)
@@ -35,7 +44,7 @@
  * fieldPaths include that path.
  */
 import type { EvidenceField, UnresolvedFieldStatus } from "../../contracts/evidence-field";
-import type { TariffDocumentType, TariffRecord } from "../../contracts/tariff";
+import type { TariffRecord } from "../../contracts/tariff";
 import type { SourceRef } from "../../contracts/source-ref";
 
 /**
@@ -51,20 +60,29 @@ export interface TariffInventoryRecord extends TariffRecord {
    */
   filenameDateToken?: string;
   /**
-   * Internal document date as stated inside the document itself.
-   * Sourced only for T12 (reader content effective 01-08-2026, RB-07);
-   * unresolved (missing) for all other records.
+   * Document date as displayed (owner decision 2026-12-05). Sourced
+   * snapshot values derived ONLY from sourced facts: filename date
+   * tokens labelled "(per filename)" for most records, an absence
+   * sentence for T10 (no token), the verbatim ambiguous token for
+   * T11, and document-content effective date + filename token for
+   * T12. The core `observedDocumentDate` plain field stays present
+   * only for T12 (the only internally stated date); filename tokens
+   * are never promoted to certified effective dates.
    */
   observedDocumentDateField: EvidenceField<string>;
   /**
-   * Document-type evidence. Sourced (snapshot-preview) where the source
-   * link label/filename states the type; unresolved (missing) for
-   * T07/T10/T11 whose core `documentType` is "unknown".
+   * Document-type display evidence. Sourced (snapshot-preview) enum
+   * values where the source link label/filename states the type.
+   * For T07/T10/T11 (core `documentType` stays "unknown" — no type
+   * invented) the sourced value is a sentence naming the source-page
+   * context and stating that the type is not labelled in the source.
    */
-  documentTypeField: EvidenceField<TariffDocumentType>;
+  documentTypeField: EvidenceField<string>;
   /**
-   * Present only for T12/T13: whether Bengaluru is CFS or ICD is
-   * unresolved (filename says CFS; sourced page grouping says ICD).
+   * Present only for T12/T13: sourced snapshot sentence naming both
+   * published contexts (listed under ICD in Appendix A; filename
+   * prefix says CFS) — the ambiguity is displayed as text, neither
+   * variant chosen (owner decision 2026-12-05).
    */
   facilityClassificationField?: EvidenceField<string>;
 }
@@ -75,6 +93,20 @@ function unresolved<T>(
   sourceRefs: SourceRef[],
 ): EvidenceField<T> {
   return { status, issueId, sourceRefs };
+}
+
+/**
+ * Owner decision 2026-12-05 ("show all existing data as-is"): applicability
+ * is displayed as published on the current website in this preview, with
+ * business confirmation still pending (tracked in /review/). This is a
+ * snapshot-preview display sentence, not an approval claim and no
+ * approvalRef is invented.
+ */
+const APPLICABILITY_AS_PUBLISHED =
+  "As published on the current website (owner decision 2026-12-05: shown as-is in this preview; applicability pending business confirmation)";
+
+function sourcedText(value: string, sourceRefs: SourceRef[]): EvidenceField<string> {
+  return { status: "sourced", value, sourceRefs, publication: "snapshot-preview" };
 }
 
 function tariffRefs(appendixSection: string, locationSection: string, sourceUrl: string): SourceRef[] {
@@ -206,12 +238,8 @@ export const TARIFF_RECORDS: TariffInventoryRecord[] = [
     sourceUrl: T01_URL,
     sourceFilename: "STV-IMPORT-EXPORT-TARIFF-NOV-2026.pdf",
     filenameDateToken: "NOV-2026",
-    // No internal date stated in sources; filename token is not a date.
-    observedDocumentDateField: unresolved(
-      "missing",
-      "DATA-TARIFFS-MANALI-IMPORT-EXPORT-DATE",
-      T01_REFS,
-    ),
+    // No internal date stated in sources; displayed date is the filename token, labelled as such.
+    observedDocumentDateField: sourcedText("Nov 2026 (per filename)", T01_REFS),
     documentTypeField: {
       status: "sourced",
       value: "import-export",
@@ -223,11 +251,7 @@ export const TARIFF_RECORDS: TariffInventoryRecord[] = [
       "DATA-TARIFFS-MANALI-IMPORT-EXPORT-BINARY",
       T01_REFS,
     ),
-    applicability: unresolved(
-      "needs-confirmation",
-      "DATA-TARIFFS-MANALI-IMPORT-EXPORT-APPROVAL",
-      T01_REFS,
-    ),
+    applicability: sourcedText(APPLICABILITY_AS_PUBLISHED, T01_REFS),
     sourceRefs: T01_REFS,
   },
   // ----------------------------------------------------------- T02 Manali
@@ -238,11 +262,7 @@ export const TARIFF_RECORDS: TariffInventoryRecord[] = [
     sourceUrl: T02_URL,
     sourceFilename: "STV-BOND-TARIFF-NOV-2026.pdf",
     filenameDateToken: "NOV-2026",
-    observedDocumentDateField: unresolved(
-      "missing",
-      "DATA-TARIFFS-MANALI-BOND-DATE",
-      T02_REFS,
-    ),
+    observedDocumentDateField: sourcedText("Nov 2026 (per filename)", T02_REFS),
     documentTypeField: {
       status: "sourced",
       value: "bond",
@@ -250,11 +270,7 @@ export const TARIFF_RECORDS: TariffInventoryRecord[] = [
       publication: "snapshot-preview",
     },
     localBinary: unresolved("missing", "DATA-TARIFFS-MANALI-BOND-BINARY", T02_REFS),
-    applicability: unresolved(
-      "needs-confirmation",
-      "DATA-TARIFFS-MANALI-BOND-APPROVAL",
-      T02_REFS,
-    ),
+    applicability: sourcedText(APPLICABILITY_AS_PUBLISHED, T02_REFS),
     sourceRefs: T02_REFS,
   },
   // ------------------------------------------------------------- T03 Manali
@@ -265,11 +281,7 @@ export const TARIFF_RECORDS: TariffInventoryRecord[] = [
     sourceUrl: T03_URL,
     sourceFilename: "STV-LCL-TARIFF-NOV-2026.pdf",
     filenameDateToken: "NOV-2026",
-    observedDocumentDateField: unresolved(
-      "missing",
-      "DATA-TARIFFS-MANALI-LCL-DATE",
-      T03_REFS,
-    ),
+    observedDocumentDateField: sourcedText("Nov 2026 (per filename)", T03_REFS),
     documentTypeField: {
       status: "sourced",
       value: "lcl",
@@ -277,11 +289,7 @@ export const TARIFF_RECORDS: TariffInventoryRecord[] = [
       publication: "snapshot-preview",
     },
     localBinary: unresolved("missing", "DATA-TARIFFS-MANALI-LCL-BINARY", T03_REFS),
-    applicability: unresolved(
-      "needs-confirmation",
-      "DATA-TARIFFS-MANALI-LCL-APPROVAL",
-      T03_REFS,
-    ),
+    applicability: sourcedText(APPLICABILITY_AS_PUBLISHED, T03_REFS),
     sourceRefs: T03_REFS,
   },
   // ---------------------------------------------------------- T04 Vichoor
@@ -292,11 +300,7 @@ export const TARIFF_RECORDS: TariffInventoryRecord[] = [
     sourceUrl: T04_URL,
     sourceFilename: "SLP-IMPORT-EXPORT-TARIFF-NOV-2026.pdf",
     filenameDateToken: "NOV-2026",
-    observedDocumentDateField: unresolved(
-      "missing",
-      "DATA-TARIFFS-VICHOOR-IMPORT-EXPORT-DATE",
-      T04_REFS,
-    ),
+    observedDocumentDateField: sourcedText("Nov 2026 (per filename)", T04_REFS),
     documentTypeField: {
       status: "sourced",
       value: "import-export",
@@ -308,11 +312,7 @@ export const TARIFF_RECORDS: TariffInventoryRecord[] = [
       "DATA-TARIFFS-VICHOOR-IMPORT-EXPORT-BINARY",
       T04_REFS,
     ),
-    applicability: unresolved(
-      "needs-confirmation",
-      "DATA-TARIFFS-VICHOOR-IMPORT-EXPORT-APPROVAL",
-      T04_REFS,
-    ),
+    applicability: sourcedText(APPLICABILITY_AS_PUBLISHED, T04_REFS),
     sourceRefs: T04_REFS,
   },
   // ----------------------------------------------------------- T05 Vichoor
@@ -323,11 +323,7 @@ export const TARIFF_RECORDS: TariffInventoryRecord[] = [
     sourceUrl: T05_URL,
     sourceFilename: "SLP-BOND-TARIFF-NOV-2026.pdf",
     filenameDateToken: "NOV-2026",
-    observedDocumentDateField: unresolved(
-      "missing",
-      "DATA-TARIFFS-VICHOOR-BOND-DATE",
-      T05_REFS,
-    ),
+    observedDocumentDateField: sourcedText("Nov 2026 (per filename)", T05_REFS),
     documentTypeField: {
       status: "sourced",
       value: "bond",
@@ -335,11 +331,7 @@ export const TARIFF_RECORDS: TariffInventoryRecord[] = [
       publication: "snapshot-preview",
     },
     localBinary: unresolved("missing", "DATA-TARIFFS-VICHOOR-BOND-BINARY", T05_REFS),
-    applicability: unresolved(
-      "needs-confirmation",
-      "DATA-TARIFFS-VICHOOR-BOND-APPROVAL",
-      T05_REFS,
-    ),
+    applicability: sourcedText(APPLICABILITY_AS_PUBLISHED, T05_REFS),
     sourceRefs: T05_REFS,
   },
   // ------------------------------------------------------------- T06 Vichoor
@@ -350,11 +342,7 @@ export const TARIFF_RECORDS: TariffInventoryRecord[] = [
     sourceUrl: T06_URL,
     sourceFilename: "SLP-LCL-TARIFF-NOV-2026.pdf",
     filenameDateToken: "NOV-2026",
-    observedDocumentDateField: unresolved(
-      "missing",
-      "DATA-TARIFFS-VICHOOR-LCL-DATE",
-      T06_REFS,
-    ),
+    observedDocumentDateField: sourcedText("Nov 2026 (per filename)", T06_REFS),
     documentTypeField: {
       status: "sourced",
       value: "lcl",
@@ -362,11 +350,7 @@ export const TARIFF_RECORDS: TariffInventoryRecord[] = [
       publication: "snapshot-preview",
     },
     localBinary: unresolved("missing", "DATA-TARIFFS-VICHOOR-LCL-BINARY", T06_REFS),
-    applicability: unresolved(
-      "needs-confirmation",
-      "DATA-TARIFFS-VICHOOR-LCL-APPROVAL",
-      T06_REFS,
-    ),
+    applicability: sourcedText(APPLICABILITY_AS_PUBLISHED, T06_REFS),
     sourceRefs: T06_REFS,
   },
   // -------------------------------------------------------------- T07 Ambur
@@ -378,18 +362,13 @@ export const TARIFF_RECORDS: TariffInventoryRecord[] = [
     sourceUrl: T07_URL,
     sourceFilename: "AMBUR-TARIFF-2025.pdf",
     filenameDateToken: "2025",
-    observedDocumentDateField: unresolved(
-      "missing",
-      "DATA-TARIFFS-AMBUR-TARIFF-DATE",
+    observedDocumentDateField: sourcedText("2025 (per filename)", T07_REFS),
+    documentTypeField: sourcedText(
+      "Tariff (Ambur CFS page — type not labelled in source)",
       T07_REFS,
     ),
-    documentTypeField: unresolved("missing", "DATA-TARIFFS-AMBUR-TARIFF-TYPE", T07_REFS),
     localBinary: unresolved("missing", "DATA-TARIFFS-AMBUR-TARIFF-BINARY", T07_REFS),
-    applicability: unresolved(
-      "needs-confirmation",
-      "DATA-TARIFFS-AMBUR-TARIFF-APPROVAL",
-      T07_REFS,
-    ),
+    applicability: sourcedText(APPLICABILITY_AS_PUBLISHED, T07_REFS),
     sourceRefs: T07_REFS,
   },
   // --------------------------------------------------- T08 Visakhapatnam
@@ -400,11 +379,7 @@ export const TARIFF_RECORDS: TariffInventoryRecord[] = [
     sourceUrl: T08_URL,
     sourceFilename: "VISAKHA-IMPORT-AND-EXPORT-TARIFF-WEF19-08-24.pdf",
     filenameDateToken: "WEF19-08-24",
-    observedDocumentDateField: unresolved(
-      "missing",
-      "DATA-TARIFFS-VISAKHAPATNAM-IMPORT-EXPORT-DATE",
-      T08_REFS,
-    ),
+    observedDocumentDateField: sourcedText("WEF19-08-24 (per filename)", T08_REFS),
     documentTypeField: {
       status: "sourced",
       value: "import-export",
@@ -416,11 +391,7 @@ export const TARIFF_RECORDS: TariffInventoryRecord[] = [
       "DATA-TARIFFS-VISAKHAPATNAM-IMPORT-EXPORT-BINARY",
       T08_REFS,
     ),
-    applicability: unresolved(
-      "needs-confirmation",
-      "DATA-TARIFFS-VISAKHAPATNAM-IMPORT-EXPORT-APPROVAL",
-      T08_REFS,
-    ),
+    applicability: sourcedText(APPLICABILITY_AS_PUBLISHED, T08_REFS),
     sourceRefs: T08_REFS,
   },
   // --------------------------------------------------- T09 Visakhapatnam
@@ -431,11 +402,7 @@ export const TARIFF_RECORDS: TariffInventoryRecord[] = [
     sourceUrl: T09_URL,
     sourceFilename: "VISAKHA-BOND-TARIFF-WEF-19-08-24.pdf",
     filenameDateToken: "WEF-19-08-24",
-    observedDocumentDateField: unresolved(
-      "missing",
-      "DATA-TARIFFS-VISAKHAPATNAM-BOND-DATE",
-      T09_REFS,
-    ),
+    observedDocumentDateField: sourcedText("WEF-19-08-24 (per filename)", T09_REFS),
     documentTypeField: {
       status: "sourced",
       value: "bond",
@@ -447,11 +414,7 @@ export const TARIFF_RECORDS: TariffInventoryRecord[] = [
       "DATA-TARIFFS-VISAKHAPATNAM-BOND-BINARY",
       T09_REFS,
     ),
-    applicability: unresolved(
-      "needs-confirmation",
-      "DATA-TARIFFS-VISAKHAPATNAM-BOND-APPROVAL",
-      T09_REFS,
-    ),
+    applicability: sourcedText(APPLICABILITY_AS_PUBLISHED, T09_REFS),
     sourceRefs: T09_REFS,
   },
   // ---------------------------------------------------------- T10 Arakkonam
@@ -463,22 +426,13 @@ export const TARIFF_RECORDS: TariffInventoryRecord[] = [
     sourceUrl: T10_URL,
     sourceFilename: "Arakkonam.pdf",
     // No filenameDateToken: the filename carries no date token at all.
-    observedDocumentDateField: unresolved(
-      "missing",
-      "DATA-TARIFFS-ARAKKONAM-TARIFF-DATE",
-      T10_REFS,
-    ),
-    documentTypeField: unresolved(
-      "missing",
-      "DATA-TARIFFS-ARAKKONAM-TARIFF-TYPE",
+    observedDocumentDateField: sourcedText("No date in source filename", T10_REFS),
+    documentTypeField: sourcedText(
+      "Tariff (Arakkonam ICD page — type not labelled in source)",
       T10_REFS,
     ),
     localBinary: unresolved("missing", "DATA-TARIFFS-ARAKKONAM-TARIFF-BINARY", T10_REFS),
-    applicability: unresolved(
-      "needs-confirmation",
-      "DATA-TARIFFS-ARAKKONAM-TARIFF-APPROVAL",
-      T10_REFS,
-    ),
+    applicability: sourcedText(APPLICABILITY_AS_PUBLISHED, T10_REFS),
     sourceRefs: T10_REFS,
   },
   // -------------------------------------------------------- T11 Pondicherry
@@ -491,14 +445,9 @@ export const TARIFF_RECORDS: TariffInventoryRecord[] = [
     sourceFilename: "ICD-PONDY-TARIFF-4-21.pdf",
     // Ambiguous token kept verbatim; do not infer a date from it.
     filenameDateToken: "4-21",
-    observedDocumentDateField: unresolved(
-      "missing",
-      "DATA-TARIFFS-PONDICHERRY-TARIFF-DATE",
-      T11_REFS,
-    ),
-    documentTypeField: unresolved(
-      "missing",
-      "DATA-TARIFFS-PONDICHERRY-TARIFF-TYPE",
+    observedDocumentDateField: sourcedText("4-21 (per filename, ambiguous)", T11_REFS),
+    documentTypeField: sourcedText(
+      "Tariff (Pondicherry ICD page — type not labelled in source)",
       T11_REFS,
     ),
     localBinary: unresolved(
@@ -506,11 +455,7 @@ export const TARIFF_RECORDS: TariffInventoryRecord[] = [
       "DATA-TARIFFS-PONDICHERRY-TARIFF-BINARY",
       T11_REFS,
     ),
-    applicability: unresolved(
-      "needs-confirmation",
-      "DATA-TARIFFS-PONDICHERRY-TARIFF-APPROVAL",
-      T11_REFS,
-    ),
+    applicability: sourcedText(APPLICABILITY_AS_PUBLISHED, T11_REFS),
     sourceRefs: T11_REFS,
   },
   // --------------------------------------------------------- T12 Bengaluru
@@ -525,13 +470,15 @@ export const TARIFF_RECORDS: TariffInventoryRecord[] = [
     filenameDateToken: "WEF-01-06-25",
     // ONLY record with sourced internal-date content: the readable
     // %20 content is effective 01-08-2026 (RB-07), which mismatches
-    // the June-2025 filename token — mismatch issue recorded, and the
-    // token is NOT promoted to an effective date. This sourced value
-    // is snapshot provenance of reader content, not approval.
+    // the June-2025 filename token — mismatch issue stays registered
+    // in ./issues.ts, and the token is NOT promoted to an effective
+    // date. The displayed value names both facts instead of a marker;
+    // it is snapshot provenance of reader content, not approval.
     observedDocumentDate: "01-08-2026",
     observedDocumentDateField: {
       status: "sourced",
-      value: "01-08-2026",
+      value:
+        "Effective 01-08-2026 per document content; filename token Jun 2025 (WEF-01-06-25)",
       sourceRefs: T12_REFS,
       publication: "snapshot-preview",
     },
@@ -541,9 +488,8 @@ export const TARIFF_RECORDS: TariffInventoryRecord[] = [
       sourceRefs: T12_REFS,
       publication: "snapshot-preview",
     },
-    facilityClassificationField: unresolved(
-      "conflicting",
-      "DATA-TARIFFS-BENGALURU-IMPORT-EXPORT-TYPE",
+    facilityClassificationField: sourcedText(
+      "Listed under ICD (Appendix A); filename prefix says CFS",
       T12_REFS,
     ),
     localBinary: unresolved(
@@ -551,11 +497,7 @@ export const TARIFF_RECORDS: TariffInventoryRecord[] = [
       "DATA-TARIFFS-BENGALURU-IMPORT-EXPORT-BINARY",
       T12_REFS,
     ),
-    applicability: unresolved(
-      "needs-confirmation",
-      "DATA-TARIFFS-BENGALURU-IMPORT-EXPORT-APPROVAL",
-      T12_REFS,
-    ),
+    applicability: sourcedText(APPLICABILITY_AS_PUBLISHED, T12_REFS),
     sourceRefs: T12_REFS,
   },
   // ----------------------------------------------------------- T13 Bengaluru
@@ -566,33 +508,26 @@ export const TARIFF_RECORDS: TariffInventoryRecord[] = [
     sourceUrl: T13_URL,
     sourceFilename: "SATTVA-CFS-BANGALORE-BOND-TARIFF-WEF-01-06-25.pdf",
     filenameDateToken: "WEF-01-06-25",
-    // Internal date not stated. The reader-service 422 on this document
-    // does not prove the origin file is broken (RB-07).
-    observedDocumentDateField: unresolved(
-      "missing",
-      "DATA-TARIFFS-BENGALURU-BOND-DATE",
-      T13_REFS,
-    ),
+    // Core internal date stays absent (not stated); the displayed
+    // date is sourced only from the filename token, per above. The
+    // reader-service 422 on this document does not prove the origin
+    // file is broken (RB-07).
+    observedDocumentDateField: sourcedText("WEF-01-06-25 (per filename)", T13_REFS),
     documentTypeField: {
       status: "sourced",
       value: "bond",
       sourceRefs: T13_REFS,
       publication: "snapshot-preview",
     },
-    facilityClassificationField: unresolved(
-      "conflicting",
-      "DATA-TARIFFS-BENGALURU-BOND-TYPE",
+    facilityClassificationField: sourcedText(
+      "Listed under ICD (Appendix A); filename prefix says CFS",
       T13_REFS,
     ),
     // Existing stories.md §4 issue: readable verified PDF required;
     // inspect the real binary/content-type/rendering before any
     // failure claim about the origin file.
     localBinary: unresolved("missing", "DATA-TARIFFS-BENGALURU-BOND", T13_REFS),
-    applicability: unresolved(
-      "needs-confirmation",
-      "DATA-TARIFFS-BENGALURU-BOND-APPROVAL",
-      T13_REFS,
-    ),
+    applicability: sourcedText(APPLICABILITY_AS_PUBLISHED, T13_REFS),
     sourceRefs: T13_REFS,
   },
 ];

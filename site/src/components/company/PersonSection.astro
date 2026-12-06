@@ -7,17 +7,19 @@
  *   (M-registered asset ID supplied by the page), then spec rows for
  *   every person field — role, biography, and each optional detail
  *   (credentials, experience history, institutions, memberships,
- *   age, residency history) — plus the portrait field row. Sourced
- *   biography paragraphs render as paragraphs; every unresolved field
- *   delegates to EvidenceText→MissingData so its marker sits exactly
- *   at the field position. No values are invented or re-added here.
+ *   age, residency history) — plus the portrait field row when no
+ *   portrait slot is rendered. Sourced values display as published
+ *   (2026-12-05 show-as-is conversion); any field the captured
+ *   source does not state delegates via EvidenceText→MissingData so
+ *   its marker sits exactly at the field position. No values are
+ *   invented or re-added here.
  * - "reference": person already shown in full earlier on the same
  *   page (shared record). Renders name + a link back to the full
- *   listing instead of duplicating biography/markers (ST-006 dedup;
+ *   listing instead of duplicating the details (ST-006 dedup;
  *   e.g. Padmanabhan logistics→agro, Narasimhan logistics→IT).
  *
  * Optional ST-006 fields are rendered only when present in the
- * record; labels are interface microcopy naming the marker category.
+ * record; labels are interface microcopy naming the field category.
  */
 import type { PersonRecord } from "../../content/company/company";
 import EvidenceText from "../foundation/EvidenceText.astro";
@@ -68,8 +70,8 @@ const biographyParagraphs =
           ) : (
             " above"
           )}
-          . Details and review markers are shown once, in that full
-          listing, so this page does not carry divergent copies.
+          . Details are shown once, in that full listing, so this
+          page does not carry divergent copies.
         </p>
         <p>
           <a href={`#person-${person.id}`}>Go to the full listing</a>
@@ -92,9 +94,8 @@ const biographyParagraphs =
         <div class="person-portrait">
           <ResponsiveAsset assetId={portraitAssetId} />
           <p class="text-small">
-            Portrait photograph position from the captured source
-            page. Identity and publication rights are unconfirmed —
-            see the portrait marker below.
+            Portrait photograph as published on the current website
+            (Founder page, source §3).
           </p>
         </div>
       )}
@@ -164,12 +165,16 @@ const biographyParagraphs =
             </dd>
           </div>
         )}
-        <div>
-          <dt>Portrait</dt>
-          <dd>
-            <EvidenceText field={person.portrait} />
-          </dd>
-        </div>
+        {
+          !portraitAssetId && (
+            <div>
+              <dt>Portrait</dt>
+              <dd>
+                <EvidenceText field={person.portrait} />
+              </dd>
+            </div>
+          )
+        }
       </dl>
     </section>
   )

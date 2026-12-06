@@ -8,7 +8,9 @@
  * use with its current-status marker (agro.projectStage,
  * itServices.currentServices). Engineering is shown ONLY as a
  * review record: the captured visibility history is sourced text,
- * the pending publication decision renders as its marker, and no
+ * and the publication decision renders as the sourced
+ * engineering.publicationDecision snapshot text (owner decision
+ * 2026-12-05, as on the allied pages — not a marker); no
  * live Engineering home card (or its commented-out image) is
  * restored. Allied card media uses the registered M asset IDs via
  * ResponsiveAsset (unresolved -> white gap panels); A's planned
@@ -25,7 +27,6 @@ import {
 import { getRouteById } from "../../config/routes";
 import { sitePath } from "../../lib/base-path";
 import EvidenceText from "../foundation/EvidenceText.astro";
-import MissingData from "../foundation/MissingData.astro";
 import ResponsiveAsset from "../media/ResponsiveAsset.astro";
 
 const alliedHubHref = sitePath(getRouteById("allied")?.path ?? "/allied/");
@@ -83,7 +84,7 @@ const alliedHubHref = sitePath(getRouteById("allied")?.path ?? "/allied/");
     </p>
     <p>
       Publication decision:{" "}
-      <MissingData issueId="DATA-ALLIED-ENGINEERING-PUBLICATION-DECISION" />
+      <EvidenceText field={engineering.publicationDecision} />
     </p>
     <p>
       Review record only: Engineering is not presented here as a

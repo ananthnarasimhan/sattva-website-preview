@@ -18,6 +18,14 @@
  * Transportation) are listed below with their Home context and
  * claim markers. Per ST-007 reuseContext they are not standalone
  * services or routes, so they carry no service link here.
+ *
+ * User decision 2026-12-05 ("Show all existing data as-is"): the
+ * Transportation item shows the full captured sentence (§1 line
+ * 213, including the fleet quantity) as an H-local snapshot field,
+ * because the domain description omits the number and carries it
+ * only as the unresolved fleetSize claim. That claim is therefore
+ * not rendered for this item (the number is already in the
+ * sentence); the efficiency claim marker remains as-is.
  */
 import {
   LOGISTICS_SERVICES,
@@ -26,7 +34,19 @@ import {
 } from "../../content/logistics/services";
 import { getRouteById } from "../../config/routes";
 import { sitePath } from "../../lib/base-path";
+import type { EvidenceField } from "../../contracts/evidence-field";
 import EvidenceText from "../foundation/EvidenceText.astro";
+
+/** §1 line 213 — full captured Transportation sentence (fleet quantity as published). */
+const TRANSPORTATION_TEXT: EvidenceField<string> = {
+  status: "sourced",
+  value:
+    "A fleet of our own and contracted transport of over 500 Trailers and Trucks incorporates best practices for speedy, cost and fuel efficient transportation.",
+  sourceRefs: [
+    { document: "sattva-website-content.md", section: "§1 Home — Transportation" },
+  ],
+  publication: "snapshot-preview",
+};
 
 const ORDER = [
   { serviceId: "cfs", homeId: "cfs" },
@@ -113,9 +133,17 @@ const secondary = SECONDARY_IDS.flatMap((id) => {
         <li class="home-secondary-item">
           <p class="home-secondary-item-title">{record.title}</p>
           <p>
-            <EvidenceText field={record.description} />
+            <EvidenceText
+              field={record.id === "transportation"
+                ? TRANSPORTATION_TEXT
+                : record.description}
+            />
           </p>
-          {Object.values(record.claims).map((claim) => (
+          {Object.entries(record.claims)
+            .filter(
+              ([key]) => !(record.id === "transportation" && key === "fleetSize"),
+            )
+            .map(([, claim]) => (
             <p class="home-service-claim">
               <EvidenceText field={claim} />
             </p>

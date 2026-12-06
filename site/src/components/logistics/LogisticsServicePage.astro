@@ -63,6 +63,18 @@ const homeDescriptions = service.reusedHomeDescriptionIds.flatMap((id) => {
 
 const mediaAssetId = SERVICE_MEDIA_ASSET_ID[service.id];
 const sourceSections = sourceSectionsText(service.sourceRefs);
+
+/* Illustrative stock credits (user-requested 2026-12-05). The photos
+   are freely-licensed Wikimedia Commons images of OTHER terminals —
+   never Sattva facilities. Approved Sattva photography is still
+   required; see /review/ DATA-ASSETS-PERMISSION-GENERAL-IMAGES. */
+const STOCK_CREDITS: Readonly<Record<string, string>> = {
+  cfs: "Container ship at the Port of Los Angeles (Downtowngal, CC BY-SA 4.0, Wikimedia Commons)",
+  icd: "Container terminal, Bremerhaven (Olga Ernst, CC BY-SA 4.0, Wikimedia Commons)",
+  "4pl": "Cargo trucks on the Karakoram Highway (Anthony Maw, CC BY-SA 3.0, Wikimedia Commons)",
+  parks: "Forklift loading a container at a warehouse in Thailand (Goterrestrial, CC BY 4.0, Wikimedia Commons)",
+};
+const stockCredit = STOCK_CREDITS[service.id];
 ---
 
 <PreviewLayout
@@ -96,10 +108,10 @@ const sourceSections = sourceSectionsText(service.sourceRefs);
           mediaAssetId && <ResponsiveAsset assetId={mediaAssetId} />
         }
         <p class="text-small">
-          Approved service photography is required for this slot. Until an
-          authorised local asset is supplied, the gap panel above is shown
-          instead of an image; no image is inferred to depict a specific
-          facility.
+          Illustrative stock photograph — not a Sattva facility.
+          {stockCredit ? `${stockCredit}. ` : ""}Approved Sattva service
+          photography is still required for this slot; no image here is
+          inferred to depict a specific facility.
         </p>
       </div>
     </section>

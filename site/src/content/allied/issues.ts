@@ -7,16 +7,23 @@
  *  - DATA-ALLIED-IT-*           (parent DATA-ALLIED-IT)
  *
  * Public-safety rules (contract v1): labels/requestedInfo are public-safe
- * (no withheld values, no personal contacts/names as assignees, no email
- * addresses). Reviewers are ROLES only. Exact legal names, investment /
- * capacity / area figures, and contact values from the captured source
- * stay in the restricted source documents, not in these records — the
- * corresponding EvidenceFields in allied.ts are unresolved.
+ * (no personal contacts/names as assignees, no email addresses).
+ * Reviewers are ROLES only. Issue records themselves carry no contact /
+ * amount values — those transcribed values live only in the sourced
+ * snapshot-preview EvidenceFields in allied.ts.
  *
- * Every issue below is referenced by an unresolved EvidenceField in
- * allied.ts (a rendered marker at the point of use, ST-015), except
- * DATA-ALLIED-ENGINEERING-MANAGEMENT-PANEL, which is disposed of by the
- * explicit exclusion in `alliedExclusions` (no bios are restored).
+ * OWNER DECISION 2026-12-05 ("Show all existing data as-is"):
+ * fields whose values are stated in captured §§11–13 were converted in
+ * allied.ts to sourced snapshot-preview captured text for this preview.
+ * EVERY issue below remains registered in this tracker (this `issues`
+ * array is unchanged in count/IDs — verification is still required
+ * before any approved/live publication). Converted issues are no longer
+ * rendered as MissingData markers, so for coverage validation
+ * (`validateIssueCoverage`: exactly one disposition per issue) they are
+ * dispositioned via explicit entries in `alliedExclusions` below, each
+ * stating the snapshot-preview display disposition. Issues that remain
+ * unresolved markers (Engineering address, planned assets) keep their
+ * marker disposition; the management-panel issue keeps its exclusion.
  */
 import type { DataIssue, IssueExclusion } from "../../contracts/index";
 import type { SourceRef } from "../../contracts/index";
@@ -85,7 +92,7 @@ export const REF_AGRO_INFRASTRUCTURE: SourceRef = {
 };
 export const REF_AGRO_CONTACTS: SourceRef = {
   document: CONTENT_DOC,
-  section: "§12 Agro Processing — Corporate Office / Factory I / Factory II contact blocks (withheld in preview)",
+  section: "§12 Agro Processing — Corporate Office / Factory I / Factory II contact blocks (shown as published, snapshot-preview per owner decision 2026-12-05)",
   sourceUrl: "https://sattva.in/agro-processing.php",
   capturedAt: CAPTURED_AT,
 };
@@ -121,11 +128,11 @@ export const issues: DataIssue[] = [
   // Parent: DATA-ALLIED-ENGINEERING
   {
     id: "DATA-ALLIED-ENGINEERING-PUBLICATION-DECISION",
-    label: "pending business/publication decision for Engineering",
+    label: "business/publication decision for Engineering (preview display decided 2026-12-05; live decision retained)",
     fieldPaths: ["allied.engineering.publicationDecision"],
     status: "needs-confirmation",
     requestedInfo:
-      "Business decision (parent DATA-ALLIED-ENGINEERING) whether Engineering is restored as a current service, retired, or kept review-only pending decision — including its navigation visibility and home-card visibility, which are commented out in the captured source.",
+      "Owner decision 2026-12-05: Engineering is shown as published in this snapshot preview (sourced publicationDecision text, not a marker). Retained for verification before approved/live use: business decision (parent DATA-ALLIED-ENGINEERING) whether Engineering is restored as a current service, retired, or kept review-only — including its navigation visibility and home-card visibility, which are commented out in the captured source.",
     requestedReviewerRole: "business/content decision owner",
     sourceRefs: [REF_ENGINEERING_OVERVIEW, REF_ENGINEERING_COMMENTED_NAV, REF_ENGINEERING_COMMENTED_CARD],
     affectedRoutes: ["allied-engineering", "allied", "home"],
@@ -332,11 +339,11 @@ export const issues: DataIssue[] = [
   },
   {
     id: "DATA-ALLIED-AGRO-CONTACTS-WITHHELD",
-    label: "publication-approved Agro contact details",
+    label: "publication-approved Agro contact details (shown as published in preview 2026-12-05; approval retained)",
     fieldPaths: ["allied.agro.corporateOfficeContact", "allied.agro.factoryIContact", "allied.agro.factoryIIContact"],
     status: "withheld",
     requestedInfo:
-      "Publication approval and approved public contact details (parent DATA-ALLIED-AGRO) for the Agro corporate-office and factory contact blocks present in captured §12. Values are withheld from the preview pending approval; role-based alternatives are to be supplied by the reviewer if available.",
+      "Owner decision 2026-12-05: §12 corporate-office and factory contact values are shown as published in this snapshot preview (sourced fields, not withheld markers). Retained for verification before approved/live use: publication approval and approved public contact details (parent DATA-ALLIED-AGRO); role-based alternatives are to be supplied by the reviewer if available.",
     requestedReviewerRole: "HR/privacy publication approver",
     sourceRefs: [REF_AGRO_CONTACTS],
     affectedRoutes: ["allied-agro", "contact"],
@@ -454,13 +461,118 @@ export const issues: DataIssue[] = [
 
 /**
  * Explicit exclusions (contract v1): issues deliberately NOT rendered as
- * markers at a field position. Every other allied issue above is
- * referenced by an unresolved EvidenceField in allied.ts.
+ * markers at a field position.
+ *
+ * - 2026-12-05 owner decision ("Show all existing data as-is"): the
+ *   issues listed with `snapshotExclusion(...)` are CONVERTED in
+ *   allied.ts to sourced snapshot-preview captured fields (descriptive
+ *   claim kind in ALLIED_EVIDENCE_FIELDS). They render as text, not
+ *   MissingData markers, in this preview. The DataIssue records above
+ *   remain registered unchanged in ID/count for tracker/verification
+ *   before any approved/live publication — this exclusion is only the
+ *   coverage disposition for this preview (exactly-one-disposition
+ *   rule in validateIssueCoverage; cf. ST-026 global pattern).
+ * - DATA-ALLIED-ENGINEERING-MANAGEMENT-PANEL: hidden/commented content
+ *   is not existing published data — stays excluded, no field, no bios.
+ * - NOT excluded (still marker-dispositioned via unresolved fields):
+ *   DATA-ALLIED-ENGINEERING-ADDRESS (missing — no address in source),
+ *   DATA-ALLIED-ENGINEERING-ASSET, DATA-ALLIED-AGRO-ASSET,
+ *   DATA-ALLIED-IT-ASSET (planned-image media gaps).
  */
+const snapshotExclusion = (issueId: string, topic: string): IssueExclusion => ({
+  issueId,
+  reason:
+    `Snapshot-preview display per owner decision 2026-12-05: ${topic} as captured in §§11–13/§1 is shown as sourced snapshot-preview text in this preview, not as a MissingData marker. Issue remains registered for verification before approved/live publication.`,
+});
+
 export const alliedExclusions: IssueExclusion[] = [
+  // Engineering — converted 2026-12-05
+  snapshotExclusion(
+    "DATA-ALLIED-ENGINEERING-PUBLICATION-DECISION",
+    "publicationDecision states the 2026-12-05 display decision",
+  ),
+  snapshotExclusion(
+    "DATA-ALLIED-ENGINEERING-LEGAL-NAME",
+    "legalEntityName transcribes the §11 stated name SATTVA ENGINEERING CONSTRUCTION PRIVATE LIMITED",
+  ),
+  snapshotExclusion(
+    "DATA-ALLIED-ENGINEERING-PROJECT-CREDENTIALS",
+    "projectCredentials transcribes the §11 executed-projects/contractor wording",
+  ),
+  snapshotExclusion(
+    "DATA-ALLIED-ENGINEERING-CURRENT-SERVICES",
+    "currentServices/infrastructureScope transcribe the §11 construction types and Infrastructure list",
+  ),
+  // Agro — converted 2026-12-05
+  snapshotExclusion(
+    "DATA-ALLIED-AGRO-LEGAL-NAME",
+    "legalEntityName transcribes the §12 stated name SATTVA Agro Expo Pvt. Ltd.",
+  ),
+  snapshotExclusion(
+    "DATA-ALLIED-AGRO-CURRENT-SERVICES",
+    "currentServices transcribes the §12 overview processing/marketing wording",
+  ),
+  snapshotExclusion(
+    "DATA-ALLIED-AGRO-PROJECT-STAGE",
+    "projectStage/farmerProgrammes/employmentClaims transcribe the §12 advanced-stage, programmes and employment wording",
+  ),
+  snapshotExclusion(
+    "DATA-ALLIED-AGRO-INVESTMENT-CONTEXT",
+    "investmentEstimate transcribes the §12 captured investment amount",
+  ),
+  snapshotExclusion(
+    "DATA-ALLIED-AGRO-SITE-AREA-SCOPE",
+    "projectSite/factorySiteArea/landArea transcribe the §12 site wording and both captured area figures",
+  ),
+  snapshotExclusion(
+    "DATA-ALLIED-AGRO-CAPACITY",
+    "capacityOnCompletion transcribes the §12 on-completion capacity sentence",
+  ),
+  snapshotExclusion(
+    "DATA-ALLIED-AGRO-CERTIFICATIONS",
+    "certifications transcribes the §12 HACCP/food-safety/GMP wording as captured",
+  ),
+  snapshotExclusion(
+    "DATA-ALLIED-AGRO-BY-PRODUCTS",
+    "proposedByProducts transcribes the §12 'proposes to establish' by-products sentence",
+  ),
+  snapshotExclusion(
+    "DATA-ALLIED-AGRO-INFRASTRUCTURE-SCOPE",
+    "factoryBuildingAreas/machineryScope transcribe the §12 Infrastructure building-area figures and machinery list",
+  ),
+  snapshotExclusion(
+    "DATA-ALLIED-AGRO-CONTACTS-WITHHELD",
+    "corporateOfficeContact/factoryIContact/factoryIIContact transcribe the §12 contact values as published",
+  ),
+  // IT — converted 2026-12-05
+  snapshotExclusion(
+    "DATA-ALLIED-IT-LEGAL-NAMES",
+    "operatingEntityName/zelosEntityName transcribe the §13 stated names Sri Sattva Open Systems and Zelos Technologies (India) Pvt. Ltd.",
+  ),
+  snapshotExclusion(
+    "DATA-ALLIED-IT-CURRENT-SERVICES",
+    "currentServices transcribes the §13 service-area wording",
+  ),
+  snapshotExclusion(
+    "DATA-ALLIED-IT-PARTNER-AUTHORISATIONS",
+    "partnerAuthorisations transcribes the §13 partners list and service-provider sentences",
+  ),
+  snapshotExclusion(
+    "DATA-ALLIED-IT-RETAIL-STORE-STATUS",
+    "retailStoreStatus transcribes the §13 Adyar exclusive HP retail store / experience-zone sentences",
+  ),
+  snapshotExclusion(
+    "DATA-ALLIED-IT-OBSOLETE-BRANDING",
+    "obsoleteBranding shows the §13 partner-list branding as captured, with no added current-authorisation claim",
+  ),
+  snapshotExclusion(
+    "DATA-ALLIED-IT-ZELOS-STATUS",
+    "zelosStatus transcribes the §13 Zelos unit/1998/EOU/STPI sentences",
+  ),
+  // Hidden management panel — stays excluded (not published data)
   {
     issueId: "DATA-ALLIED-ENGINEERING-MANAGEMENT-PANEL",
     reason:
-      "Commented-out Engineering management bios are excluded from the preview pending an explicit publication decision and proofread approval. They are not restored in ST-008 content or ST-015 pages, and no bio content is reproduced in deployable files; the pending Engineering decision itself is rendered via DATA-ALLIED-ENGINEERING-PUBLICATION-DECISION.",
+      "Commented-out Engineering management bios are excluded from the preview pending an explicit publication decision and proofread approval. They are not restored in ST-008 content or ST-015 pages, and no bio content is reproduced in deployable files. Hidden/commented content is not existing published data, so the 2026-12-05 show-as-is decision does not restore it (cf. publicationDecision now rendered as sourced snapshot text, not via this excluded panel).",
   },
 ];
