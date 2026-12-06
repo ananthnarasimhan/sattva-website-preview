@@ -682,6 +682,22 @@ a.site-footer__wordmark {
   min-width: 0;
 }
 
+/* Allied detail pages at wide widths: narrative sections flow in two
+   columns so the page fills the container instead of stranding a
+   single reading column at the left edge (each column stays near
+   reading measure). Scoped to allied pages only — tariffs/founder/
+   awards narrative wrappers keep the single-column measure. */
+@media (min-width: 64rem) {
+  .allied-sections {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+
+  .allied-sections .narrative-section {
+    max-width: none;
+  }
+}
+
 /* NotFoundPanel recipe (404 content wrapper in PreviewLayout pages). */
 .not-found-panel {
   background-color: var(--color-canvas);
