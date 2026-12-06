@@ -507,10 +507,10 @@ export const assets: AssetRecord[] = [
       publication: "snapshot-preview",
       sourceRefs: [ref("§1 Home — Hero sliders, slide 2: “Logistics For The Present And The Future”", `${IMG}slider3.jpg`), { document: "Wikimedia Commons", section: "File:Aerial image of the Bremerhaven container terminal (view from the southeast).jpg — Carsten Steger, CC BY-SA 4.0", sourceUrl: "https://commons.wikimedia.org/wiki/File:Aerial_image_of_the_Bremerhaven_container_terminal_(view_from_the_southeast).jpg" }],
     },
-    width: 1600,
-    height: 978,
+    width: 1920,
+    height: 1173,
     checksum: "6271b1acb01540a3c66f19f8c4f761db25f47b38b710ec5d52006f506fbef68d",
-    sourceRefs: [ref("§1 Home — Hero sliders, slide 2: “Logistics For The Present And The Future”", `${IMG}slider3.jpg`), { document: "Wikimedia Commons", section: "File:Aerial image of the Bremerhaven container terminal (view from the southeast).jpg — Carsten Steger, CC BY-SA 4.0 (illustrative stock, not a Sattva facility)", sourceUrl: "https://commons.wikimedia.org/wiki/File:Aerial_image_of_the_Bremerhaven_container_terminal_(view_from_the_southeast).jpg" }],
+    sourceRefs: [ref("§1 Home — Hero sliders, slide 2: “Logistics For The Present And The Future”", `${IMG}slider3.jpg`), { document: "Wikimedia Commons", section: "File:Aerial image of the Bremerhaven container terminal (view from the southeast).jpg — Carsten Steger, CC BY-SA 4.0 (illustrative stock, not a Sattva facility)", sourceUrl: "https://commons.wikimedia.org/wiki/File:Aerial_image_of_the_Bremerhaven_container_terminal_(view_from_the_southeast).jpg" }, { document: "site/public/assets/stock/renditions/", section: "Responsive 480/768/1024/1280/1600 px resized derivatives generated 2026-12-06 from hero-container-terminal.jpg (aspect ratio preserved, JPEG quality 78; no other changes)", capturedAt: "2026-12-06" }],
   },
   unresolved({
     id: "asset-hero-03",

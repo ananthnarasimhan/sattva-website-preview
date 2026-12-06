@@ -250,3 +250,50 @@ were used. Excluded as instructed: client logos (16 third-party
 trademarks remain markers), the video poster (no file), the
 commented-only `blog_img_1.jpg`, and the five §10 stock slots
 (untouched).
+
+## 12. Preview media exceptions and responsive derivatives (2026-12-06)
+
+This section records the **specific, narrow preview exceptions** used
+by the website improvement work. It does not approve production use,
+sub-licensing, or any image as current Sattva proof.
+
+| Exception | What renders | Scope and limits |
+| --- | --- | --- |
+| Published logo (`asset-logo-01`) | `site/public/assets/brand/logo.png` in the preview shell header/home link, with a real Home link name | Owner-directed show-as-is preview use. `DATA-GLOBAL-BRAND` remains open; production/brand approval is still required. |
+| Clearly labelled illustrative stock (5 records, §10) | Local files under `site/public/assets/stock/`, each with a visible “illustrative stock — not a Sattva facility” caption/label | Illustrative only. Not evidence of a Sattva facility, fleet, customer, capacity or current operation. The `DATA-ASSETS-PERMISSION-*` issues remain open. |
+| Company's own published originals (21 records, §11) | Local files under `site/public/assets/originals/` (logo under `brand/`) with as-published framing only | Preview display as published; subject/identity and production reuse still require confirmation where noted. |
+
+**Attribution retained.** The five stock records keep their Wikimedia
+Commons file page, author and licence in `assets.ts` and their visible
+captions. Attribution text is not removed by the responsive renditions.
+
+**Responsive hero derivatives.** The Home hero (`asset-hero-02`,
+Bremerhaven aerial, Carsten Steger, CC BY-SA 4.0) now serves local
+resized JPEG renditions from
+`site/public/assets/stock/renditions/`:
+
+| Rendition | Intrinsic size | File size |
+| --- | --- | --- |
+| `hero-container-terminal-480.jpg` | 480×293 | 28.5 KB |
+| `hero-container-terminal-768.jpg` | 768×469 | 71.4 KB |
+| `hero-container-terminal-1024.jpg` | 1024×626 | 130.6 KB |
+| `hero-container-terminal-1280.jpg` | 1280×782 | 205.4 KB |
+| `hero-container-terminal-1600.jpg` | 1600×978 | 321.9 KB |
+
+The 1600 px rendition is the `<img src>` fallback; `srcset` offers all
+five widths and `sizes` describes the rendered column
+(`(min-width: 90rem) 33rem, (min-width: 48rem) 37vw, 100vw`). The hero
+loads eagerly with high fetch priority and reserves space from
+`width`/`height`; below-the-fold images remain lazy. The original
+`stock/hero-container-terminal.jpg` stays unchanged for provenance at
+1920×1173 (the record's dimensions were corrected to match the real
+file). Renditions were generated 2026-12-06 with `sharp` at JPEG
+quality 78 (mozjpeg, progressive): **resize only — aspect ratio
+preserved, no crop, no content change**. As a derivative of a CC BY-SA
+4.0 photograph it is distributed under the same licence; the change is
+noted here and in the record's `sourceRefs`.
+
+The file-size table is evidence of transferred bytes only, not a
+claim that rendering is faster on every device. Cold-cache and
+browser checks remain part of the release verification in
+`docs/website-improvement-plan.md`.

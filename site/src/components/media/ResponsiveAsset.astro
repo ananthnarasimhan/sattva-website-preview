@@ -19,7 +19,11 @@
  * - Record status "available" + allowed display kind (image / logo /
  *   video-poster) + a LOCAL localPath (no scheme, no protocol-relative,
  *   never isExternalUrl) -> <img src={assetPath(localPath)}> with the
- *   record's width/height when present. Alt text:
+ *   record's width/height when present. If the asset ID has an entry in
+ *   ./responsive-sources.ts, the renderer instead emits that pre-generated
+ *   local rendition set (srcset/sizes, fallback src, dimensions and an
+ *   optional eager/high-priority hero load) while keeping this component's
+ *   { assetId, decorative? } interface unchanged. Alt text:
  *     sourced alt field      -> its value as alt;
  *     decorative (prop or record) -> alt="" (intentional omission);
  *     unresolved/missing alt on an informative image -> no <img>;
@@ -47,6 +51,7 @@
 import type { ResponsiveAssetProps } from "../../contracts/components";
 import { assetPath, isExternalUrl } from "../../lib/base-path";
 import { getAssetById } from "../../lib/registry";
+import { getResponsiveSource } from "./responsive-sources";
 import MissingData from "../foundation/MissingData.astro";
 
 type Props = ResponsiveAssetProps;
@@ -65,6 +70,9 @@ let imgSrc: string | undefined;
 let imgAlt = "";
 let imgWidth: number | undefined;
 let imgHeight: number | undefined;
+let imgSrcset: string | undefined;
+let imgSizes: string | undefined;
+let imgEager = false;
 
 function isLocalAssetPath(raw: string | undefined): raw is string {
   if (typeof raw !== "string") return false;
@@ -105,12 +113,27 @@ if (decorative === true && (!record || record.status !== "available")) {
     markerText = `DATA REQUIRED — missing alt text for asset ${record.id}`;
   }
   if (mode === "image") {
-    imgSrc = assetPath(record.localPath);
-    if (typeof record.width === "number" && record.width > 0) {
-      imgWidth = record.width;
-    }
-    if (typeof record.height === "number" && record.height > 0) {
-      imgHeight = record.height;
+    // Optional pre-generated renditions for an approved local file. The
+    // fallback keeps working if no rendition set is registered.
+    const responsive = getResponsiveSource(safeAssetId);
+    imgSrc = assetPath(responsive?.path ?? record.localPath);
+    if (responsive) {
+      imgWidth = responsive.width;
+      imgHeight = responsive.height;
+      if (responsive.srcset && responsive.srcset.length > 0) {
+        imgSrcset = responsive.srcset
+          .map((source) => `${assetPath(source.path)} ${source.width}w`)
+          .join(", ");
+        imgSizes = responsive.sizes;
+      }
+      imgEager = responsive.eager === true;
+    } else {
+      if (typeof record.width === "number" && record.width > 0) {
+        imgWidth = record.width;
+      }
+      if (typeof record.height === "number" && record.height > 0) {
+        imgHeight = record.height;
+      }
     }
   }
 } else if (record && record.issueId) {
@@ -132,10 +155,13 @@ if (decorative === true && (!record || record.status !== "available")) {
     <img
       class="responsive-asset"
       src={imgSrc}
+      srcset={imgSrcset}
+      sizes={imgSizes}
       alt={imgAlt}
       width={imgWidth}
       height={imgHeight}
-      loading="lazy"
+      loading={imgEager ? "eager" : "lazy"}
+      fetchpriority={imgEager ? "high" : undefined}
       decoding="async"
     />
   ) : mode === "missingData" && markerIssueId ? (

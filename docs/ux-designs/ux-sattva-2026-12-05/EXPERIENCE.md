@@ -109,7 +109,7 @@ External link wording says “Original source — leaves preview” or names the
 
 ### ResponsiveAsset
 
-**U renderer / M data; frozen:** `ResponsiveAsset({ assetId, decorative? })`, string and optional boolean. Resolve approved local registry asset and meaningful alt; missing/unapproved informative media delegates to a real issue. Only genuinely decorative material may intentionally omit; log that decision in coverage, never conceal the required Home photo/logo gap. Dimensions/aspect reserve space; no remote request or filename-inferred identity. Frame uses `{components.ResponsiveAsset.radius}`.
+**U renderer / M data; frozen:** `ResponsiveAsset({ assetId, decorative? })`, string and optional boolean. Resolve approved local registry asset and meaningful alt; missing/unapproved informative media delegates to a real issue. Only genuinely decorative material may intentionally omit; log that decision in coverage, never conceal a required Home photo/logo gap. Under the recorded preview media exception (DESIGN.md), the published logo and clearly labelled illustrative stock render with their visible labels; that is preview display, not reuse approval. Dimensions/aspect reserve space; the Home hero may emit local responsive `srcset`/`sizes` and load eagerly, while below-the-fold media stays lazy. No remote request or filename-inferred identity. Frame uses `{components.ResponsiveAsset.radius}`.
 
 ### SiteNavigation
 
@@ -125,7 +125,7 @@ External link wording says “Original source — leaves preview” or names the
 
 ### HomeLead
 
-**H.** Static headline/source context → services/tariffs; visible local-demo link follows when enabled. White photo gap stays adjacent/next in DOM, not hidden when no asset exists. Any current promise in source headlines is marked beside the copy. `{components.HomeLead.heading}` is a visual role, not an instruction to repeat the mock's sample heading hierarchy.
+**H.** Static headline/source context → services/tariffs; visible local-demo link follows when enabled. The photo slot stays adjacent/next in DOM; an unavailable asset keeps its honest gap, and a shown illustrative asset keeps its “not a Sattva facility” label. Any current promise in source headlines is marked beside the copy. `{components.HomeLead.heading}` is a visual role, not an instruction to repeat the mock's sample heading hierarchy.
 
 ### ServiceGrid
 

@@ -5,22 +5,70 @@
  *
  * Both descriptions are ST-007 HOME_LOGISTICS_DESCRIPTIONS records
  * rendered via EvidenceText as captured snapshot wording. The
- * Bengaluru "new/opened" status is NOT presented as current fact:
- * the captured heading is labelled as captured, and the opening
- * dating/status + place-spelling claims render as point-of-use
- * markers beside the copy. The Bengaluru candidate identity field
- * (ST-007 FACILITY_CANDIDATES) likewise renders as its marker.
- * Media slots use ResponsiveAsset (unresolved records -> white gap
- * panels with visible requirements).
+ * Bengaluru "new/opened" status is NOT presented as current fact.
+ * The opening-status claim repeats the description verbatim, so the
+ * repeated sourced text renders once; the distinct place-spelling
+ * claim and the identity field stay beside the copy. Media slots use
+ * ResponsiveAsset; the Bengaluru image is available and carries a
+ * truthful as-published caption, while the multi-modal slot keeps
+ * the unavailable-media wording.
  */
+import type { EvidenceField } from "../../contracts/evidence-field";
 import { getHomeLogisticsDescriptionById } from "../../content/logistics/services";
 import { getFacilityCandidateById } from "../../content/facilities/candidates";
+import { getAssetById } from "../../lib/registry";
 import EvidenceText from "../foundation/EvidenceText.astro";
 import ResponsiveAsset from "../media/ResponsiveAsset.astro";
 
 const bengaluruAnnouncement = getHomeLogisticsDescriptionById("bengaluru-announcement");
 const multimodal = getHomeLogisticsDescriptionById("multimodal-logistics");
 const bengaluruCandidate = getFacilityCandidateById("facility-bengaluru");
+
+// The Bengaluru announcement's opening-status claim repeats the same
+// captured paragraph as its description. Render repeated sourced text
+// once; keep the distinct place-spelling claim and identity marker.
+function sameSourcedText(
+  a: EvidenceField<unknown>,
+  b: EvidenceField<unknown>,
+): boolean {
+  return (
+    a.status === "sourced" &&
+    b.status === "sourced" &&
+    String(a.value).trim() === String(b.value).trim()
+  );
+}
+const showOpeningStatus =
+  bengaluruAnnouncement !== undefined &&
+  !sameSourcedText(
+    bengaluruAnnouncement.description,
+    bengaluruAnnouncement.claims.openingStatusAndDate,
+  );
+
+// The multi-modal road-rail claim is the final sentence of its
+// description; render the captured text once instead of repeating it.
+function sourcedTextContainedIn(
+  claim: EvidenceField<unknown>,
+  description: EvidenceField<unknown>,
+): boolean {
+  if (claim.status !== "sourced" || description.status !== "sourced") {
+    return false;
+  }
+  const normalise = (value: unknown) =>
+    String(value).toLowerCase().replace(/\s+/g, " ").trim().replace(/\.$/, "");
+  const claimText = normalise(claim.value);
+  return claimText !== "" && normalise(description.value).includes(claimText);
+}
+const showRoadRailClaim =
+  multimodal !== undefined &&
+  !sourcedTextContainedIn(
+    multimodal.claims.roadRailProject,
+    multimodal.description,
+  );
+
+// Caption must match the rendered media state: only unavailable assets
+// get the "no image is shown" wording.
+const bengaluruImage = getAssetById("asset-new-icd-01");
+const bengaluruImageAvailable = bengaluruImage?.status === "available";
 ---
 
 {
@@ -40,9 +88,11 @@ const bengaluruCandidate = getFacilityCandidateById("facility-bengaluru");
           <p>
             <EvidenceText field={bengaluruAnnouncement.description} />
           </p>
-          <p>
-            <EvidenceText field={bengaluruAnnouncement.claims.openingStatusAndDate} />
-          </p>
+          {showOpeningStatus && (
+            <p>
+              <EvidenceText field={bengaluruAnnouncement.claims.openingStatusAndDate} />
+            </p>
+          )}
           <p>
             <EvidenceText field={bengaluruAnnouncement.claims.placeNameSpelling} />
           </p>
@@ -57,8 +107,9 @@ const bengaluruCandidate = getFacilityCandidateById("facility-bengaluru");
           <p class="home-media-label">Announcement image slot</p>
           <ResponsiveAsset assetId="asset-new-icd-01" />
           <p class="text-small home-media-caption">
-            No image is shown until an authorised local copy with a
-            confirmed subject and reuse rights is supplied.
+            {bengaluruImageAvailable
+              ? "Photograph as published on the current website for this announcement. Its subject and current depiction are not independently verified in this preview."
+              : "No image is shown until an authorised local copy with a confirmed subject and reuse rights is supplied."}
           </p>
         </div>
       </div>
@@ -79,9 +130,11 @@ const bengaluruCandidate = getFacilityCandidateById("facility-bengaluru");
           <p>
             <EvidenceText field={multimodal.description} />
           </p>
-          <p>
-            <EvidenceText field={multimodal.claims.roadRailProject} />
-          </p>
+          {showRoadRailClaim && (
+            <p>
+              <EvidenceText field={multimodal.claims.roadRailProject} />
+            </p>
+          )}
         </div>
         <div class="home-narrative-media">
           <p class="home-media-label">Multi-modal section image slot</p>

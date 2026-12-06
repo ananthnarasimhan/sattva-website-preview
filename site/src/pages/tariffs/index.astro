@@ -69,6 +69,23 @@ const groups = FACILITY_CANDIDATES.flatMap((candidate) => {
     </p>
   </div>
 
+  <nav class="tariff-jumplist" aria-labelledby="tariff-jumplist-title">
+    <h2 id="tariff-jumplist-title" class="tariff-jumplist-title">On this page</h2>
+    <ul class="tariff-jumplist-list">
+      {
+        groups.map((group) => (
+          <li>
+            <a href={`#tariffs-${group.candidate.id}`}>{group.candidate.label}</a>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="text-small tariff-jumplist-note">
+      Jump links work without JavaScript. Each link goes to the location group
+      below; all 13 source records stay on this page.
+    </p>
+  </nav>
+
   <div class="narrative-sections">
     {
       groups.map((group) => (
@@ -107,6 +124,39 @@ const groups = FACILITY_CANDIDATES.flatMap((candidate) => {
 
 <style>
   /* Scoped TariffRows group adjustments (DESIGN tokens only). */
+  .tariff-jumplist {
+    margin-top: var(--space-6);
+    padding: var(--space-4) var(--space-5);
+    background-color: var(--color-panel);
+    border: 1px solid var(--color-divider);
+    min-width: 0;
+  }
+
+  .tariff-jumplist-title {
+    margin: 0 0 var(--space-3);
+  }
+
+  .tariff-jumplist-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tariff-jumplist-list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target-preferred);
+    font-weight: 700;
+  }
+
+  .tariff-jumplist-note {
+    margin: var(--space-3) 0 0;
+    color: var(--color-supporting-ink);
+  }
+
   .tariff-group__rows {
     margin-top: var(--space-4);
   }

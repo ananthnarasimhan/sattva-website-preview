@@ -9,23 +9,28 @@
  * Option C Home composition (contracts win over the mockup):
  * blue lead/hero module + white approved-media/gap module pair,
  * single meaningful H1, structured unequal service cells, then
- * sourced narrative bands in captured §1 order: intro, services,
- * Bengaluru announcement, multi-modal, sustainability/focus,
- * statistics, industries, footprint, clients/proof exclusions,
- * allied services, corporate presentation.
+ * compact destination shortcuts, the captured introduction, and the
+ * remaining sourced narrative bands in captured §1 order: Bengaluru
+ * announcement, multi-modal, sustainability/focus, statistics,
+ * industries, footprint, clients/proof exclusions, allied services,
+ * corporate presentation. Visitor tasks (services, locations,
+ * tariffs, contact) come before the captured intro per the website
+ * improvement plan (Phase 1).
  *
  * Data discipline: sourced snapshot text renders via EvidenceText,
  * unresolved fields delegate to bold-red MissingData markers at
- * point of use, media slots render via ResponsiveAsset (all M
- * records unresolved -> white gap panels). No counters, slider,
- * video embed, logo wall, invented metric or placeholder
- * testimonial appears. Internal actions link only via sitePath()
- * to planned manifest routes (hero: /logistics/, /tariffs/,
- * /request-quote/; service cells to their service routes) —
- * route activation for those destinations is F/U serial work.
+ * point of use, media slots render via ResponsiveAsset (available
+ * registrations render with their labels; unresolved records keep
+ * white gap panels). No counters, slider, video embed, logo wall,
+ * invented metric or placeholder testimonial appears. Internal
+ * actions link only via sitePath() to manifest routes (hero:
+ * /logistics/ and the local-only demo; shortcuts: /locations/,
+ * /tariffs/, /contact/; service cells to their service routes).
  */
 import type { EvidenceField } from "../contracts/evidence-field";
 import PreviewLayout from "../layouts/PreviewLayout.astro";
+import { getRouteById } from "../config/routes";
+import { sitePath } from "../lib/base-path";
 import EvidenceText from "../components/foundation/EvidenceText.astro";
 import HomeLead from "../components/home/HomeLead.astro";
 import ServiceGrid from "../components/home/ServiceGrid.astro";
@@ -34,6 +39,17 @@ import SustainabilityFocus from "../components/home/SustainabilityFocus.astro";
 import StatsAndProof from "../components/home/StatsAndProof.astro";
 import IndustriesFootprint from "../components/home/IndustriesFootprint.astro";
 import AlliedCorporate from "../components/home/AlliedCorporate.astro";
+
+function routeHref(routeId: string, fallback: string): string {
+  return sitePath(getRouteById(routeId)?.path ?? fallback);
+}
+
+/** Compact shortcuts to the visitor tasks the preview can serve. */
+const SHORTCUTS = [
+  { label: "Locations", href: routeHref("locations", "/locations/") },
+  { label: "Tariffs", href: routeHref("tariffs", "/tariffs/") },
+  { label: "Contact", href: routeHref("contact", "/contact/") },
+] as const;
 
 /** Captured Home intro paragraph (snapshot wording, framed below). */
 const INTRO_TEXT: EvidenceField<string> = {
@@ -57,6 +73,22 @@ const INTRO_TEXT: EvidenceField<string> = {
 >
   <HomeLead />
 
+  <ServiceGrid />
+
+  <nav class="home-shortcuts" aria-label="Key destinations">
+    <ul class="home-shortcuts-list">
+      {
+        SHORTCUTS.map((shortcut) => (
+          <li>
+            <a class="action-link action-link--secondary" href={shortcut.href}>
+              {shortcut.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
   <section class="home-intro" aria-labelledby="home-intro-title">
     <h2 id="home-intro-title">Captured Home introduction</h2>
     <p class="home-intro-text">
@@ -68,7 +100,6 @@ const INTRO_TEXT: EvidenceField<string> = {
     </p>
   </section>
 
-  <ServiceGrid />
   <BengaluruMultimodal />
   <SustainabilityFocus />
   <StatsAndProof />
@@ -77,6 +108,20 @@ const INTRO_TEXT: EvidenceField<string> = {
 </PreviewLayout>
 
 <style>
+  .home-shortcuts {
+    margin-top: var(--space-6);
+    min-width: 0;
+  }
+
+  .home-shortcuts-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
   .home-intro {
     margin-top: var(--space-8);
     max-width: var(--reading-max);

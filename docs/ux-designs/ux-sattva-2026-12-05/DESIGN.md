@@ -197,6 +197,8 @@ components:
 
 **User-requested interaction exception (6 December 2026):** a small unbranded boxes → container → schematic-vessel illustration may respond to valid enquiry-demo input and ordinary primary-header Logistics/Allied/Tariffs navigation. It is explicitly illustrative, not fleet imagery, delivery confirmation or live tracking. This exception does not authorise ambient motion, a standalone Home section, extra colours, a router or browser storage.
 
+**Preview media exception (owner decision, 2026-12-05; recorded 2026-12-06):** the published Sattva logo and clearly labelled illustrative stock photographs may render in this preview. Illustrative stock carries a visible “not a Sattva facility” caption and is never presented as Sattva proof. This is narrow preview use only — it is **not** blanket image/reuse/brand approval. `DATA-GLOBAL-BRAND` and the `DATA-ASSETS-PERMISSION-*` issues stay open and must be confirmed before any approved/live use. The Home hero serves responsive local renditions with `srcset`, `sizes` and reserved dimensions; below-the-fold media stays lazy. Credits, licences and the derivative notice are recorded in [asset-register.md §12](../../asset-register.md#12-preview-media-exceptions-and-responsive-derivatives-2026-12-06).
+
 This document owns appearance; [EXPERIENCE.md](EXPERIENCE.md) owns behavior. **Both spines win over mockups/imports; source/story safety, privacy and no-invention rules win over appearance.** Frozen interfaces in `site/src/contracts/components.ts` govern APIs; this contract does not rename them or authorise a schema change. Treat `stories.md` as scope, not live completion status.
 
 The [selected Home reference](mockups/home-option-c.html) illustrates Home composition only; its promotion is owned separately. [Discovery Option C](.working/directions.html#option-c) records selection provenance, not full-site scope. Other route families are spine-only. Do not copy the comparison's fake browser frame, option navigation, sample-only coverage, tiny annotations, or stale “no selection” wording into the site.
@@ -285,7 +287,7 @@ Approved informative assets keep true proportions and known dimensions; avoid cr
 
 ### SiteNavigation
 
-**U presentational pattern within PreviewLayout.** White masthead, text wordmark “Sattva” plus logo gap until approved, ink labels with blue current underline and `aria-current`. Desktop separators may use divider grey. Mobile native disclosure occupies document flow with preferred `{components.SiteNavigation.target}` targets; no fixed off-canvas overlay or hover-only submenu. Breadcrumbs and footer destinations use the same link/focus language.
+**U presentational pattern within PreviewLayout.** White masthead, text wordmark “Sattva” plus the published logo under the preview media exception above (otherwise its honest logo gap), ink labels with blue current underline and `aria-current`. Desktop separators may use divider grey. Mobile native disclosure occupies document flow with preferred `{components.SiteNavigation.target}` targets; no fixed off-canvas overlay or hover-only submenu. Breadcrumbs and footer destinations use the same link/focus language.
 
 ### ActionLink
 
@@ -355,4 +357,4 @@ Keep SVG decorative/nonfocusable; real status and controls live in HTML. Provide
 
 **Handoff state:** review-ready, not final. Static token/source/route/component checks are separate from browser rendering, keyboard, assistive-tech, zoom/reflow and print review, which remain pending. Specialist reviewer validation is **not run** and has not been opted into; the parent must offer that gate before dispatching reviewers.
 
-<strong style="color:#B91C1C;">DATA REQUIRED — approved local logo/photography/font reuse rights and exact public-content permissions remain unsupplied. Preserve visible gaps; this does not block placeholder-driven local implementation.</strong>
+<strong style="color:#B91C1C;">DATA REQUIRED — approved production logo/photography/font reuse rights and exact public-content permissions remain unsupplied. The narrow preview media exception above covers only the labelled preview use; preserve visible gaps where no preview exception is recorded, and do not treat preview display as approval.</strong>

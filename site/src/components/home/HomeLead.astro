@@ -47,7 +47,6 @@ function plannedHref(routeId: string, fallback: string): string {
 }
 
 const exploreServicesHref = plannedHref("logistics", "/logistics/");
-const tariffsHref = plannedHref("tariffs", "/tariffs/");
 const enquiryDemoHref = plannedHref("request-quote", "/request-quote/");
 ---
 
@@ -70,7 +69,6 @@ const enquiryDemoHref = plannedHref("request-quote", "/request-quote/");
     <div class="home-lead-actions-block">
       <nav class="home-lead-actions" aria-label="Home shortcuts">
         <a class="action-link" href={exploreServicesHref}>Explore services</a>
-        <a class="action-link action-link--secondary" href={tariffsHref}>View tariffs</a>
       </nav>
       <p class="home-lead-demo">Preview enquiry only — nothing is sent or quoted. <a href={enquiryDemoHref}>Enquiry demo — local only</a></p>
     </div>

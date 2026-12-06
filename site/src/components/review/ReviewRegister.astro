@@ -61,9 +61,12 @@
  * No personal contacts, no private evidence links, no upload/edit control.
  *
  * No-JS contract: the complete register is plain HTML. Domain groups use
- * native `<details open>` so every issue is visible with JavaScript off;
- * status/route indexes are navigation aids (anchor links), not filters
- * that hide the list. There is no script on this page at all.
+ * native `<details open>` so every issue is visible with JavaScript off.
+ * The bucket lists and domain links are compact anchor navigation to the
+ * authoritative entries; the former repeated status/route index lists
+ * were removed (2026-12-06 website improvement work) because each issue
+ * already carries its status and affected routes once. There is no script
+ * on this page at all.
  *
  * Deep links: each issue article carries `id="<issueId>"` (plus
  * tabindex="-1") so point-of-use MissingData links to `/review/#<issueId>`
@@ -72,7 +75,7 @@
 import { ALL_ISSUES } from "../../lib/registry";
 import { validateIssueCoverage } from "../../lib/validation";
 import { sitePath } from "../../lib/base-path";
-import { getRouteById, ROUTE_MANIFEST } from "../../config/routes";
+import { getRouteById } from "../../config/routes";
 import type { DataIssue, IssueExclusion } from "../../contracts/data-issue";
 import type { SourceRef } from "../../contracts/source-ref";
 
@@ -398,15 +401,6 @@ const extraStatusGroups = [...new Set(sortedIssues.map((i) => i.status))]
     issues: sortedIssues.filter((issue) => issue.status === status),
   }));
 
-const routeGroups = ROUTE_MANIFEST.map((route) => ({
-  routeId: route.routeId,
-  title: route.title,
-  href: sitePath(route.path),
-  issues: sortedIssues.filter((issue) =>
-    issue.affectedRoutes.includes(route.routeId),
-  ),
-})).filter((group) => group.issues.length > 0);
-
 const publicationBlockedCount = sortedIssues.filter(
   (issue) => issue.publicationBlocked,
 ).length;
@@ -690,14 +684,13 @@ function dispositionFor(issue: DataIssue): string {
   </section>
 
   <section aria-labelledby="review-browse">
-    <h2 id="review-browse">Browse the register</h2>
+    <h2 id="review-browse">Browse the complete register</h2>
     <p>
       The complete list below is always present in the HTML without
-      JavaScript. These indexes only navigate to it: pick a domain, a status,
-      or a route, then jump to an issue entry.
+      JavaScript. Domain links are the only indexes kept here; status and
+      affected-route details are shown once on each authoritative issue
+      entry instead of being repeated in full above the list.
     </p>
-
-    <h3>By domain</h3>
     <ul>
       {
         domainGroups.map((group) => (
@@ -709,50 +702,6 @@ function dispositionFor(issue: DataIssue): string {
         ))
       }
     </ul>
-
-    <h3>By status</h3>
-    {
-      statusGroups.concat(extraStatusGroups).map((group) => (
-        <details class="review-index-group">
-          <summary>
-            {group.prefix} ({group.status}) — {group.issues.length} issue(s)
-          </summary>
-          <ul>
-            {group.issues.map((issue) => (
-              <li>
-                <a href={`#${issue.id}`}>{issue.id}</a>
-              </li>
-            ))}
-          </ul>
-        </details>
-      ))
-    }
-
-    <h3>By affected route</h3>
-    <p>
-      Each preview route that an issue affects, with links to the issue
-      entries. “View route” opens that preview page itself (routes become
-      reachable as their pages are enabled in the full preview).
-    </p>
-    {
-      routeGroups.map((group) => (
-        <details class="review-index-group">
-          <summary>
-            {group.title} ({group.routeId}) — {group.issues.length} issue(s)
-          </summary>
-          <p>
-            <a href={group.href}>View route: {group.title}</a>
-          </p>
-          <ul>
-            {group.issues.map((issue) => (
-              <li>
-                <a href={`#${issue.id}`}>{issue.id}</a>
-              </li>
-            ))}
-          </ul>
-        </details>
-      ))
-    }
   </section>
 
   <section aria-labelledby="review-register-heading">
@@ -1094,7 +1043,7 @@ function dispositionFor(issue: DataIssue): string {
   </section>
 </div>
 
-<style>
+<style is:global>
   .review-register {
     display: grid;
     gap: var(--space-6);
