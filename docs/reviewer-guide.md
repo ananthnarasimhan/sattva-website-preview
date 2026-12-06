@@ -11,11 +11,12 @@ copy for verified current business information. Read this first:
 - **Bold red = a human decision is still needed.** See §2 below.
 - Nothing in the app collects, sends, or stores data. The hosting
   provider's own server logs are outside the app's control (see §4).
-- **Hosting status: local-only (user decision 2026-12-05).** There is
-  no hosted preview URL: review locally (`cd site && npm run preview`)
-  or from a clone of the private repository. GitHub Pages is not
-  enabled (free plan does not support private-repo Pages); do not
-  expect or share any `github.io` link for this preview.
+- **Hosting status: public preview deployed 2026-12-05 (owner
+  decision).** Hosted URL:
+  <https://ananthnarasimhan.github.io/sattva-website-preview/> —
+  shareable for review, still not for operational use and still
+  `noindex` (see §4). You can equally review locally
+  (`cd site && npm run preview`) or from a clone of the repository.
 
 ## 1. Guided test path
 
@@ -148,13 +149,12 @@ any rebuild rather than trusting this snapshot):
 
 - `noindex, nofollow` on every page only *requests* that search
   engines not index the preview. It is **not** access control.
-- The repository is **private**, but GitHub Pages availability for
-  private repositories depends on the account's plan. If Pages is
-  enabled on a plan that permits it, anyone with the URL and the
-  required GitHub access may be able to view the site; an obscure
-  URL is not secrecy. **Never flip this repository public** to make
-  deployment "work" without explicit owner approval of the exact
-  content/assets (CFG-04).
+- The repository was made **public by explicit owner decision on
+  2026-12-05** (CFG-04 satisfied by that instruction for this
+  gate-passed preview content) so the preview could be shared via
+  GitHub Pages. It is therefore world-readable at the hosted URL
+  above — treat everything in it as publishable, and never flip
+  visibility in either direction without explicit owner approval.
 - The application itself collects nothing (no analytics, no form
   submission, no storage APIs — audited in the ST-026 gate). The
   hosting provider (GitHub) will still see ordinary server requests

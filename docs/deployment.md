@@ -161,3 +161,12 @@ prior run's commit SHA + artifact recorded here at deploy time.
   job is now gated on the repository variable `ENABLE_PAGES`
   (unset by default → job skipped, runs stay green on validate);
   see `docs/qa/deployed-preview.md` closing note.
+- **PUBLIC DEPLOYMENT (owner decision later on 2026-12-05,
+  superseding local-only):** repo made public, `ENABLE_PAGES=true`
+  set, Pages enabled via API (`build_type=workflow`), deploy run
+  `47592686564` succeeded, real URL
+  <https://ananthnarasimhan.github.io/sattva-website-preview/>
+  (from Pages API `html_url`; curl smoke PASS — see
+  `docs/qa/deployed-preview.md`). No CNAME/custom domain, no
+  analytics/sitemap. The `ENABLE_PAGES` gate remains in place:
+  unset it to return to validate-only pushes.

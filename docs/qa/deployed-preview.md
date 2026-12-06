@@ -3,7 +3,68 @@
 Recorded 2026-12-05. This file is the deployment evidence record —
 it distinguishes what actually happened from what did not.
 
-## Outcome: deployment blocked (build complete; deployment blocked)
+## PUBLIC DEPLOYMENT (2026-12-05) — supersedes the blocked record below
+
+Owner decision 2026-12-05 ("make the repo public and create a
+GitHub Page for me to share") superseded the earlier stay-local-only
+decision. Executed in order, all results real:
+
+1. **Preflight (local):** `npm run check` 0 errors/warnings/hints
+   (93 files); `npm run build` success, 31 pages (dist with
+   brand/stock/originals images).
+2. **Push `607ec86325401816d78ddb0637f420370f3acd0a`** ("Show-as-is
+   preview: published content, photography, shell polish…";
+   62 files staged by allowlist: `git add -u` + `git add site/public`;
+   audit: **0** forbidden paths, `docs/pitch-deck/` left untracked
+   and unstaged; secret scan of staged diff: **0** token/key hits;
+   owner-directed show-as-is contact details present by design —
+   counts noted in ST-027 local record, not removed). Push run
+   `47592652639`: validate success, deploy skipped (variable unset
+   at trigger).
+3. **Visibility:** `gh repo edit … --visibility public
+   --accept-visibility-change-consequences` → verified `PUBLIC`
+   via `gh repo view`. (CFG-04 satisfied by the owner's explicit
+   public-sharing instruction for this ST-026-gate-passed preview.)
+4. **Variable:** `gh variable set ENABLE_PAGES --body true` →
+   verified in `gh variable list` (`ENABLE_PAGES true`).
+5. **Pages enable:** `POST …/pages build_type=workflow` → **success**
+   (public repo on free plan): `html_url =
+   https://ananthnarasimhan.github.io/sattva-website-preview/`,
+   `public: true`, `https_enforced: true`, build_type `workflow`.
+6. **Deploy run `47592686564`** (`workflow_dispatch`, head
+   `607ec86…`): **success** — validate job success; deploy job
+   success (Configure Pages ✓ → build with Pages base ✓ →
+   upload `site/dist` only ✓ → deploy-pages ✓).
+7. **Real URL (from Pages API GET, never constructed):**
+   `https://ananthnarasimhan.github.io/sattva-website-preview/`
+
+### Deployed-host smoke (curl, 2026-12-05) — all PASS
+
+| URL path | Status | Evidence |
+|---|---|---|
+| `/` | 200 `text/html` 31,458 B | banner ×2, `noindex` ×1 present |
+| `/locations/bengaluru/` | 200 | — |
+| `/tariffs/` | 200 | — |
+| `/review/` | 200 (1,156,477 B) | — |
+| `/request-quote/` | 200 | — |
+| `/this-path-does-not-exist-xyz` | **404** | preview 404 content present ("Page not found") |
+| `/assets/stock/hero-container-terminal.jpg` | 200 `image/jpeg` | 782,414 B |
+| `/assets/brand/logo.png` | 200 `image/png` | 51,570 B |
+
+Home HTML checks: logo `<img src="/sattva-website-preview/assets/brand/logo.png" …>`
+— base prefixed **exactly once** (double-prefix count 0; unprefixed
+`/assets/` escapes 0); bold-red markers present (`data-issue-id`
+examples on home incl. `DATA-GLOBAL-IDENTITY-LEGAL-ENTITY`);
+stylesheet/page hrefs all under `/sattva-website-preview/`.
+
+No CNAME/custom domain was configured; no analytics/sitemap was
+added. Rollback rehearsal remains not exercised (procedure in
+`docs/deployment.md`); browser testing was not performed by F
+(curl smoke only — coordinator/Q independent verification next).
+
+---
+
+## Historical record (2026-12-05 earlier): deployment blocked
 
 The preview code is pushed to the **private** repository, but **no
 GitHub Pages site exists and no preview URL is live.** Exact blocker:

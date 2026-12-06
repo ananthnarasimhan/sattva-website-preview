@@ -57,17 +57,18 @@ exactly once. Never hard-code a deployed URL in code or docs.
 
 ## Deployed status
 
-- **Status: Local-only review (user decision 2026-12-05).** Private
-  repo holds code + CI validate; GitHub Pages NOT enabled (free plan
-  does not support private-repo Pages — API 422 recorded in
-  `docs/qa/deployed-preview.md`). There is **no live preview URL**.
-  To publish later: upgrade plan or approve public visibility, set
-  `ENABLE_PAGES=true` (repo variable), push/dispatch.
-- **Preview URL:** *(none — recorded here only from real
-  workflow/Pages output once deployment is unblocked, never guessed)*
-- **Repository:** private — <https://github.com/ananthnarasimhan/sattva-website-preview>
-  (reviewers with repo access can clone and run locally with the
-  commands above in the meantime).
+- **Status: PUBLIC preview deployed 2026-12-05 (owner decision).**
+  The repository was made public and GitHub Pages enabled by the
+  workflow after the ST-026 gate + owner show-as-is conversions.
+  Every page still carries the preview banner and
+  `noindex, nofollow` — public does not mean production, indexed,
+  or approved for operational use.
+- **Preview URL:** <https://ananthnarasimhan.github.io/sattva-website-preview/>
+  (real URL from the GitHub Pages API `html_url`, verified by curl
+  smoke — see `docs/qa/deployed-preview.md`)
+- **Repository:** public — <https://github.com/ananthnarasimhan/sattva-website-preview>
+  (clone and run locally with the commands above, or just open the
+  preview URL).
 
 ## Documentation
 
