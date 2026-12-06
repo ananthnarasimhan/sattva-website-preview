@@ -421,17 +421,21 @@ a:focus-visible {
 /* Wide screens (DESIGN.md breakpoint-wide 64rem): full masthead nav is
    shown inline per EXPERIENCE.md ("On narrow screens native
    details/summary is labelled Menu"; wide permits full navigation).
-   The "Menu" summary is therefore hidden at >=64rem and the nav is
-   forced visible even though <details> is closed. Below wide the
-   native disclosure behaviour above is unchanged. */
+   A closed <details> cannot be revealed by author CSS in Chrome, so
+   at >=64rem the desktop nav (separate element) is shown and the
+   mobile disclosure is hidden entirely. Below wide only the native
+   disclosure below applies (desktop nav display:none). */
+.site-nav--desktop {
+  display: none;
+}
+
 @media (min-width: 64rem) {
-  .site-nav-summary {
+  .site-nav-details {
     display: none;
   }
 
-  .site-nav-details > .site-nav {
+  .site-nav--desktop {
     display: block;
-    padding-top: 0;
   }
 }
 
@@ -947,6 +951,10 @@ a.data-required-link:hover {
   .site-nav-details > nav {
     display: block !important;
     content-visibility: visible;
+  }
+
+  .site-nav--desktop {
+    display: block;
   }
 
   a {
