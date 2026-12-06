@@ -95,10 +95,18 @@ Browser review was approved and run against the local root-base build using the 
 
 The shared build used for these checks also contained the separate in-progress shipping-animation work. That animation was not exercised or approved by these checks; its own handoff records remaining fixes and verification.
 
+## Deployment (2026-12-06)
+
+- Commit `b44018a` (this work) was pushed to `main`; GitHub Actions run `47684613814` passed both the validate and deploy jobs.
+- Live preview: <https://ananthnarasimhan.github.io/sattva-website-preview/> (`last-modified` 2026-12-06 18:20:47 GMT at check time).
+- Live smoke checks: Home returns 200 with five base-prefixed hero renditions; shortcuts are `/locations/`, `/tariffs/`, `/contact/` under the repository base; the Home main content has exactly one Tariffs link (the shortcut). The hero selected the 480 px rendition at 320 and 390 px and 768 px at 1440 px, with `loading="eager"` and `fetchpriority="high"`.
+- Live Review at 320 px: 255 issue entries, 0 broken anchors, no page-level horizontal overflow. Live Tariffs: 7 jump links, 0 broken targets. Live deck: 200, `noindex, nofollow`, preview banner.
+- The preceding animation commit `da4583b` was already deployed. These checks cover the website-improvement changes; they are not a verification of the animation behaviour.
+
 ## Not checked (and therefore not claimed)
 
 - Browsers other than Chrome, screen-reader behaviour, and physical-device readability.
 - Real-device cold-cache transfer; the byte figures above are local resource-timing measurements, not a network benchmark.
-- Any deployment or post-deploy smoke check. No deployment was performed for this plan implementation.
+- Animation interaction, reduced-motion and cross-document transition behaviour (separate work).
 
 The current working tree also contains separate animation work (an animation spec and `site/src/components/animations/`). It was present during the final verification and was not modified by this plan.

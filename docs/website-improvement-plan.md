@@ -1,6 +1,6 @@
 # Sattva website preview — improvement plan
 
-**Status:** Implemented in source and build on 2026-12-06; browser checks completed 2026-12-06 in Chrome at 320/390/768/1024/1440 px. Deployment smoke checks remain pending. Evidence: [`docs/qa/website-improvement-evidence.md`](qa/website-improvement-evidence.md).  
+**Status:** Implemented in source and build on 2026-12-06; browser checks completed 2026-12-06 in Chrome at 320/390/768/1024/1440 px; deployed to GitHub Pages and smoke-checked 2026-12-06. Evidence: [`docs/qa/website-improvement-evidence.md`](qa/website-improvement-evidence.md).  
 **Goal:** Make the preview easier to scan, navigate, and load without changing the selected Option C design or presenting captured content as current business fact.
 
 ## Audit baseline
@@ -42,6 +42,6 @@
 
 - [x] Run `npm run verify` in `site/`. Verify the root and `/preview-fixture/` builds: 31 Astro pages plus the deck, preview metadata on every page, and base-aware internal links and assets with no broken fragments.
 - [x] Browser review was approved. Checked Home, Tariffs, Review, and the deck in Chrome at 320, 390, 768, 1024 and 1440 px, including 320px reflow, the 1024px navigation breakpoint, keyboard focus and target navigation, no-JavaScript anchor journeys, print readability, and hero image loading. All 32 built HTML pages were also checked for 320/390px horizontal overflow. Review's long field paths exposed a narrow-screen overflow, fixed with a constrained `.spec-rows` column; results and limitations are recorded in the evidence file. This was one browser engine only — not a screen-reader or cross-browser sign-off.
-- [ ] After an authorized deployment, smoke-check the changed public routes, confirm the deck metadata and preview 404, and record what actually shipped. Keep work in small batches so a regression can be reverted without undoing the other fixes.
+- [x] Deployed with authorisation and smoke-checked the changed public routes. The `Pages` workflow for commit `b44018a` passed validation and deployment; the live Home, Tariffs, Review and deck were checked, including the deck metadata, base-aware hero renditions and preview 404. Actual shipped state is recorded in the evidence file.
 
 **Out of scope:** A rebrand, shipping animation, live tracking or quote submission, new business claims, or changes to repository visibility. Keep the eight Option C colours, system typography, existing route IDs, and visible review markers.
