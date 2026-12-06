@@ -37,14 +37,14 @@ export const ROUTE_MANIFEST: readonly RouteRecord[] = [
 
   // Location explorer + eight geography-candidate detail routes (Agent P)
   { routeId: "locations", path: "/locations/", title: "Locations", stage: "full", ownerRole: "P" },
-  { routeId: "location-manali", path: "/locations/manali/", title: "Manali (candidate)", stage: "full", ownerRole: "P" },
-  { routeId: "location-vichoor", path: "/locations/vichoor/", title: "Vichoor (candidate)", stage: "full", ownerRole: "P" },
-  { routeId: "location-ambur", path: "/locations/ambur/", title: "Ambur (candidate)", stage: "full", ownerRole: "P" },
-  { routeId: "location-visakhapatnam", path: "/locations/visakhapatnam/", title: "Visakhapatnam (candidate)", stage: "full", ownerRole: "P" },
-  { routeId: "location-arakkonam", path: "/locations/arakkonam/", title: "Arakkonam (candidate)", stage: "full", ownerRole: "P" },
-  { routeId: "location-pondicherry", path: "/locations/pondicherry/", title: "Pondicherry (candidate)", stage: "full", ownerRole: "P" },
-  { routeId: "location-bengaluru", path: "/locations/bengaluru/", title: "Bengaluru (candidate)", stage: "full", ownerRole: "P" },
-  { routeId: "location-gummidipoondi", path: "/locations/gummidipoondi/", title: "Gummidipoondi (candidate)", stage: "full", ownerRole: "P" },
+  { routeId: "location-manali", path: "/locations/manali/", title: "Manali", stage: "full", ownerRole: "P" },
+  { routeId: "location-vichoor", path: "/locations/vichoor/", title: "Vichoor", stage: "full", ownerRole: "P" },
+  { routeId: "location-ambur", path: "/locations/ambur/", title: "Ambur", stage: "full", ownerRole: "P" },
+  { routeId: "location-visakhapatnam", path: "/locations/visakhapatnam/", title: "Visakhapatnam", stage: "full", ownerRole: "P" },
+  { routeId: "location-arakkonam", path: "/locations/arakkonam/", title: "Arakkonam", stage: "full", ownerRole: "P" },
+  { routeId: "location-pondicherry", path: "/locations/pondicherry/", title: "Pondicherry", stage: "full", ownerRole: "P" },
+  { routeId: "location-bengaluru", path: "/locations/bengaluru/", title: "Bengaluru", stage: "full", ownerRole: "P" },
+  { routeId: "location-gummidipoondi", path: "/locations/gummidipoondi/", title: "Gummidipoondi", stage: "full", ownerRole: "P" },
 
   // Allied hub + pages (Agent A)
   { routeId: "allied", path: "/allied/", title: "Allied Services", stage: "full", ownerRole: "A" },

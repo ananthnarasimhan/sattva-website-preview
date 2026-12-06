@@ -154,17 +154,14 @@ const stockCredit = STOCK_CREDITS[service.id];
     </section>
 
     <section aria-labelledby="service-candidates-heading">
-      <h2 id="service-candidates-heading">Location candidates</h2>
+      <h2 id="service-candidates-heading">Locations</h2>
       {
         candidates.length > 0 ? (
           <>
             <p>
-              Geography-candidate preview records named in the captured
-              source for this service. A candidate is a source-geography
-              record for this preview, not a verified terminal. Follow a
-              candidate heading to its planned candidate page; its identity
-              and specifications are shown below as markers where they are
-              unresolved.
+              Locations named in the captured source for this service, as
+              published. Follow a location heading to its page for full
+              specifications.
             </p>
             <div class="logistics-service-page__candidates">
               {candidates.map((candidate) => (
@@ -174,8 +171,8 @@ const stockCredit = STOCK_CREDITS[service.id];
           </>
         ) : (
           <p>
-            No facility candidate is listed in the captured source record
-            for this service in this preview.
+            No location is listed in the captured source record for this
+            service in this preview.
           </p>
         )
       }

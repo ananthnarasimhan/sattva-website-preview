@@ -145,7 +145,7 @@ export const issues: DataIssue[] = [
     "DATA-LOGISTICS-PARKS-COLD-STORAGE",
     "cold storage at logistics parks",
     ["logistics.parks.claims.coldStorage"],
-    "Confirm whether cold storage is currently available at the logistics parks, at which candidate(s), and its capacity scope if published. No cold-storage service may be inferred for a park whose section does not assert it.",
+    "Confirm whether cold storage is currently available at the logistics parks, at which location(s), and its capacity scope if published. No cold-storage service may be inferred for a park whose section does not assert it.",
     OPS, S9, ["logistics-parks"],
   ),
   issue(

@@ -35,14 +35,14 @@ const href = candidateHref(candidate);
 
 <article class="module logistics-candidate">
   <h3>
-    <a href={href}>{candidate.label} (candidate)</a>
+    <a href={href}>{candidate.label}</a>
   </h3>
   <p class="text-small logistics-candidate__source">
     Captured source: {sourceSectionsText(candidate.sourceRefs)}
   </p>
   <dl class="spec-rows">
     <div>
-      <dt>Candidate identity</dt>
+      <dt>Location identity</dt>
       <dd>
         <EvidenceText field={candidate.identity} />
       </dd>

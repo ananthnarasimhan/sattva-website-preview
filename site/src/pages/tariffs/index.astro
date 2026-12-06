@@ -55,7 +55,7 @@ const groups = FACILITY_CANDIDATES.flatMap((candidate) => {
     <h1>Tariffs</h1>
     <p class="lead">
       This page shows the 13 tariff documents as published on the current
-      website, grouped by geography candidate and document type, per owner
+      website, grouped by location and document type, per owner
       decision on 2026-12-05 to show existing data as-is in this preview.
       No tariff rates are transcribed here. Applicability confirmation is
       tracked in the <a href={sitePath("/review/")}>review register</a> at
@@ -74,15 +74,15 @@ const groups = FACILITY_CANDIDATES.flatMap((candidate) => {
       groups.map((group) => (
         <section class="tariff-group" aria-labelledby={`tariffs-${group.candidate.id}`}>
           <h2 id={`tariffs-${group.candidate.id}`}>
-            {group.candidate.label} geography candidate
+            {group.candidate.label}
           </h2>
           <p>
             {group.locationHref ? (
               <a href={group.locationHref}>
-                View the {group.candidate.label} candidate page
+                View the {group.candidate.label} location page
               </a>
             ) : (
-              <span>{group.candidate.label} candidate page</span>
+              <span>{group.candidate.label} location</span>
             )}
           </p>
           <div class="record-index tariff-group__rows">

@@ -48,7 +48,7 @@ const services = getServiceGridServices();
       <p class="lead">
         Choose a service to read its captured overview. Each service page
         shows where a higher-risk claim needs confirmation, links to the
-        geography-candidate records named in the captured source, and links
+        location records named in the captured source, and links
         to the tariff source records.
       </p>
     </div>
@@ -60,14 +60,13 @@ const services = getServiceGridServices();
 
     <section aria-labelledby="logistics-candidates-heading">
       <h2 id="logistics-candidates-heading">
-        Geography candidates in the captured source sections
+        Locations in the captured source sections
       </h2>
       <p>
-        These are preview candidate records from the captured
-        Container Freight Station, Inland Container Depot and Logistics Park
-        sections — not a certified count of operational terminals. Follow a
-        candidate heading to its planned candidate page, where its identity
-        and specifications are shown as markers where they are unresolved.
+        These location records are from the captured Container Freight
+        Station, Inland Container Depot and Logistics Park sections. Follow
+        a location heading to its page, where its identity and
+        specifications are shown as published.
       </p>
       <ul class="record-index">
         {
@@ -75,7 +74,7 @@ const services = getServiceGridServices();
             <li class="record-index__item">
               <h3>
                 <a href={candidateHref(candidate)}>
-                  {candidate.label} (candidate)
+                  {candidate.label}
                 </a>
               </h3>
               <p class="text-small logistics-hub__candidate-source">

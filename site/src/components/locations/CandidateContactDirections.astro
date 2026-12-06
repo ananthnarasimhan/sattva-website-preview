@@ -30,14 +30,13 @@ const directionsField = candidate.specs[DIRECTIONS_SPEC_KEY];
   <div class="locations-contact-grid">
     <div class="module">
       <h3>Contacts</h3>
-      <p>No contact details are shown for this candidate in this preview.</p>
       {contactsField && <EvidenceText field={contactsField} />}
     </div>
     <div class="module">
       <h3>Directions</h3>
       <p>
         No map, pin, coordinates, or directions destination is provided for
-        this candidate in this preview.
+        this location in this preview.
       </p>
       {directionsField && <EvidenceText field={directionsField} />}
     </div>

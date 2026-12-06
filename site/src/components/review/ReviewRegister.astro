@@ -261,7 +261,7 @@ const DOMAIN_DEFS: readonly { key: string; label: string; issues: DataIssue[] }[
   { key: "allied", label: "Allied services", issues: alliedIssues },
   { key: "assets", label: "Assets and media", issues: assetsIssues },
   { key: "company", label: "Company / About", issues: companyIssues },
-  { key: "facilities", label: "Facilities (location candidates)", issues: facilitiesIssues },
+  { key: "facilities", label: "Facilities (locations)", issues: facilitiesIssues },
   { key: "global", label: "Global / sitewide", issues: globalIssues },
   { key: "logistics", label: "Logistics services", issues: logisticsIssues },
   { key: "tariffs", label: "Tariffs", issues: tariffsIssues },
@@ -1040,13 +1040,10 @@ function dispositionFor(issue: DataIssue): string {
         remains a visible marker (DATA-ALLIED-ENGINEERING-ADDRESS).
       </li>
       <li>
-        <strong>Location candidates — shown as published, still candidates,
-        not a facility count.</strong> The eight source geographies display
-        their captured values as published (primary variants chosen by the
-        logistics domain and recorded in its ledger); grouping and
-        classification confirmation stays tracked in this register, and the
-        candidate count is never presented as a count of operational
-        terminals.
+        <strong>Locations — shown as published.</strong> The eight locations
+        display their captured values as published (primary variants chosen
+        by the logistics domain and recorded in its ledger); grouping and
+        classification confirmation stays tracked in this register.
       </li>
     </ul>
   </section>

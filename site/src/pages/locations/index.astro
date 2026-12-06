@@ -50,18 +50,16 @@ for (const record of TARIFF_RECORDS) {
 <PreviewLayout
   routeId="locations"
   title={title}
-  description="Preview candidate explorer for captured source geographies. Candidate pages are review records, not confirmed operational terminals; unresolved fields are marked at the point of use."
+  description="Our locations as published on the current website, with specifications, tariffs, photography and contact details for each place."
 >
   <div class="locations-index">
     <div class="page-intro">
       <p class="locations-kicker">
-        Preview candidate explorer — source-geography records requiring
-        confirmation
+        Our locations — as published on the current website
       </p>
       <h1>Locations</h1>
       <p class="lead">
-        Candidate records drawn from the captured source location sections.
-        These preview pages are not a certified count of operational terminals.
+        Location records drawn from the captured source location sections.
       </p>
     </div>
 
@@ -74,14 +72,10 @@ for (const record of TARIFF_RECORDS) {
         Published location-count claim:{" "}
         <EvidenceText field={LOCATION_COUNT_CLAIM} />
       </p>
-      <p>
-        Do not use the number of candidate pages listed below as a location
-        count.
-      </p>
     </section>
 
     <section aria-labelledby="candidate-records">
-      <h2 id="candidate-records">Candidate records</h2>
+      <h2 id="candidate-records">Locations</h2>
       <ul class="record-index">
         {
           FACILITY_CANDIDATES.map((candidate) => {
@@ -91,7 +85,7 @@ for (const record of TARIFF_RECORDS) {
               <li class="record-index__item locations-card">
                 <h3>
                   <a href={sitePath(candidatePath(candidate))}>
-                    {candidate.label} — preview candidate
+                    {candidate.label}
                   </a>
                 </h3>
                 <p class="text-small">
@@ -103,13 +97,13 @@ for (const record of TARIFF_RECORDS) {
                 </p>
                 {tariffCount > 0 ? (
                   <p class="text-small">
-                    Related tariff source records are listed on the candidate
+                    Related tariff source records are listed on the location
                     page.
                   </p>
                 ) : (
                   <p class="text-small">
                     No related tariff record is listed in the captured source
-                    inventory for this candidate.
+                    inventory for this location.
                   </p>
                 )}
               </li>
@@ -120,20 +114,17 @@ for (const record of TARIFF_RECORDS) {
     </section>
 
     <section class="locations-reading" aria-labelledby="how-to-read">
-      <h2 id="how-to-read">How to read these candidates</h2>
+      <h2 id="how-to-read">How to read these locations</h2>
       <p>
-        Each candidate page carries a captured source-context summary, labelled
+        Each location page carries a captured source-context summary, labelled
         specification rows, related tariff source records, a media state, and
         safe contact and directions states. Unresolved identity, capacity,
         address, service, contact, media and directions fields show bold-red
         markers at the point of use rather than blank or guessed values.
       </p>
       <p>
-        Pondicherry place contexts are kept separate and unresolved on its
-        candidate page. Bengaluru is a single candidate record whose
-        classification remains unresolved. No candidate page provides a map,
-        coordinates, directions destination, or contact details in this
-        preview.
+        Pondicherry place contexts are kept separate on its location page.
+        No location page provides a map or coordinates in this preview.
       </p>
     </section>
   </div>

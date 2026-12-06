@@ -130,7 +130,7 @@ export const issues: DataIssue[] = [
     fieldPaths: ["global.facilityOperators"],
     status: "needs-confirmation",
     requestedInfo:
-      "Parent group DATA-GLOBAL-IDENTITY: for each facility/geography candidate, supply the approved operating company so no operator is inferred from headings, navigation prefixes, or shared branding.",
+      "Parent group DATA-GLOBAL-IDENTITY: for each facility/geography location, supply the approved operating company so no operator is inferred from headings, navigation prefixes, or shared branding.",
     requestedReviewerRole: REVIEWER_ROLE,
     sourceRefs: [
       {

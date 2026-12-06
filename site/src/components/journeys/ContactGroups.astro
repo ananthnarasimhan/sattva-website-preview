@@ -112,12 +112,11 @@ const DIVISION_GROUPS: readonly string[] = [
 </section>
 
 <section class="contact-group module" aria-labelledby="contact-facilities-heading">
-  <h2 id="contact-facilities-heading">Geography candidates</h2>
+  <h2 id="contact-facilities-heading">Locations</h2>
   <p class="contact-note">
-    These are source-geography preview records, not a verified count of
-    operational terminals. Postal addresses and contacts are shown as
-    captured from the source. No directions destination or coordinates
-    have been supplied, so directions remain marked below.
+    Postal addresses and contacts are shown as captured from the source.
+    No directions destination or coordinates have been supplied, so
+    directions remain marked below.
   </p>
   {
     FACILITY_CANDIDATES.map((candidate) => {
@@ -129,12 +128,12 @@ const DIVISION_GROUPS: readonly string[] = [
       return (
         <div class="contact-candidate">
           <h3>
-            {candidate.label} (geography candidate)
+            {candidate.label}
             {detailHref && (
               <>
                 {" "}
                 <a class="contact-candidate-link" href={detailHref}>
-                  candidate details
+                  location details
                 </a>
               </>
             )}

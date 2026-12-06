@@ -60,12 +60,37 @@ const cells = ORDER.flatMap(({ serviceId, homeId }) => {
   const home = getHomeLogisticsDescriptionById(homeId);
   if (!service || !home) return [];
   const route = getRouteById(service.routeId);
+  // Sourced claim fragments that already appear verbatim inside the
+  // description sentence must not render again as a stray duplicate
+  // line (e.g. "…through road and rail." + "through road and rail").
+  // Unresolved claims still render their marker at point of use.
+  const descText =
+    home.description.status === "sourced"
+      ? home.description.value
+          .toLowerCase()
+          .replace(/\s+/g, " ")
+          .trim()
+      : "";
+  const claims = Object.values(home.claims).filter((claim) => {
+    if (claim.status !== "sourced" || !descText) return true;
+    const fragment = claim.value
+      .toLowerCase()
+      .replace(/\s+/g, " ")
+      .trim()
+      .replace(/\.$/, "");
+    return !fragment || !descText.includes(fragment);
+  });
   return [
     {
       service,
       home,
+      claims,
       href: sitePath(route?.path ?? `/logistics/${serviceId}/`),
       alt: serviceId === "icd" || serviceId === "4pl",
+      // Suppress the blue code label when it duplicates the heading
+      // verbatim (4PL Logistics / Logistics Parks).
+      showCode:
+        home.title.trim().toLowerCase() !== service.title.trim().toLowerCase(),
     },
   ];
 });
@@ -100,13 +125,13 @@ const secondary = SECONDARY_IDS.flatMap((id) => {
           class:list={["home-service-cell", cell.alt && "home-service-cell--alt"]}
           aria-labelledby={`home-service-${cell.service.id}`}
         >
-          <p class="home-service-code">{cell.home.title}</p>
+          {cell.showCode && <p class="home-service-code">{cell.home.title}</p>}
           <div>
             <h3 id={`home-service-${cell.service.id}`}>{cell.service.title}</h3>
             <p class="home-service-copy">
               <EvidenceText field={cell.home.description} />
             </p>
-            {Object.values(cell.home.claims).map((claim) => (
+            {cell.claims.map((claim) => (
               <p class="home-service-claim">
                 <EvidenceText field={claim} />
               </p>
@@ -140,9 +165,27 @@ const secondary = SECONDARY_IDS.flatMap((id) => {
             />
           </p>
           {Object.entries(record.claims)
-            .filter(
-              ([key]) => !(record.id === "transportation" && key === "fleetSize"),
-            )
+            .filter(([key, claim]) => {
+              if (record.id === "transportation" && key === "fleetSize")
+                return false;
+              const rendered =
+                record.id === "transportation"
+                  ? TRANSPORTATION_TEXT
+                  : record.description;
+              if (claim.status === "sourced" && rendered.status === "sourced") {
+                const desc = rendered.value
+                  .toLowerCase()
+                  .replace(/\s+/g, " ")
+                  .trim();
+                const fragment = claim.value
+                  .toLowerCase()
+                  .replace(/\s+/g, " ")
+                  .trim()
+                  .replace(/\.$/, "");
+                return !fragment || !desc.includes(fragment);
+              }
+              return true;
+            })
             .map(([, claim]) => (
             <p class="home-service-claim">
               <EvidenceText field={claim} />
@@ -230,7 +273,8 @@ const secondary = SECONDARY_IDS.flatMap((id) => {
   .home-service-copy {
     margin: var(--space-3) 0 0;
     color: var(--color-supporting-ink);
-    max-width: 48ch;
+    /* No narrow cap: the cell width governs line length (a 48ch cap
+       stranded the right half of each wide cell empty). */
   }
 
   .home-service-claim {

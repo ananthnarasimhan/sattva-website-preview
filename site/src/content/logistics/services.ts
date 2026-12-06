@@ -429,7 +429,7 @@ export const HOME_LOGISTICS_DESCRIPTIONS: readonly HomeLogisticsDescription[] = 
     },
     sourceRefs: [ref("§1 Home — New ICD and Warehouse at Bengaluru (announcement)", HOME_URL)],
     reuseContext:
-      "Captured Home announcement headed 'New ICD and Warehouse at Bengaluru' — a dated announcement snapshot about the single Bengaluru candidate, not a standalone service and not verified current status. Its place-name spelling is superseded for display by the §8 primary variant (placeNameSpelling claim: 'Vemgal').",
+      "Captured Home announcement headed 'New ICD and Warehouse at Bengaluru' — a dated announcement snapshot about the single Bengaluru location, not a standalone service and not verified current status. Its place-name spelling is superseded for display by the §8 primary variant (placeNameSpelling claim: 'Vemgal').",
     serviceRouteIds: ["logistics-icd", "logistics-parks"],
     facilityCandidateIds: ["facility-bengaluru"],
   },

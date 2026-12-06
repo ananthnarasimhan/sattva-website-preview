@@ -41,13 +41,12 @@ const isPondicherry = candidate.id === "facility-pondicherry";
 <div class="locations-detail">
   <div class="page-intro">
     <p class="locations-kicker">
-      Preview candidate — source-geography record requiring confirmation
+      Our locations
     </p>
-    <h1>{candidate.label} — location candidate</h1>
+    <h1>{candidate.label}</h1>
     <p class="lead">
-      Captured source context for the {candidate.label} geography, with
-      unresolved identity, specification, tariff, media, contact and directions
-      fields marked at the point of use.
+      As published on the current website for {candidate.label}: identity,
+      specifications, tariffs, photography and contact details below.
     </p>
   </div>
 
@@ -55,11 +54,9 @@ const isPondicherry = candidate.id === "facility-pondicherry";
     class="module-lead surface-brand-blue locations-status"
     aria-labelledby="candidate-status"
   >
-    <h2 id="candidate-status">Candidate status</h2>
+    <h2 id="candidate-status">Location identity</h2>
     <p>
-      This is a preview record for a captured source geography. It does not
-      assert a current operational terminal, a legal entity, or a facility
-      classification.
+      Published identity and classification for this location:
     </p>
     <p>
       <strong>Facility identity / classification:</strong>{" "}
@@ -70,7 +67,7 @@ const isPondicherry = candidate.id === "facility-pondicherry";
   <section class="locations-section" aria-labelledby="source-context">
     <h2 id="source-context">Captured source context</h2>
     <p>
-      This candidate is drawn from the captured source sections for{" "}
+      This location is drawn from the captured source sections for{" "}
       {candidate.label}:
     </p>
     <ul>
@@ -99,10 +96,10 @@ const isPondicherry = candidate.id === "facility-pondicherry";
   <CandidateMedia candidate={candidate} />
   <CandidateContactDirections candidate={candidate} />
 
-  <nav aria-label="Location candidates" class="locations-back">
+  <nav aria-label="Locations" class="locations-back">
     <p>
       <a class="action-link action-link--secondary" href={sitePath("/locations/")}>
-        All location candidates
+        All locations
       </a>
     </p>
   </nav>

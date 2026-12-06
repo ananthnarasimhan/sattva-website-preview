@@ -147,25 +147,24 @@ import MissingData from "../foundation/MissingData.astro";
     </div>
 
     <div class="demo-field">
-      <label for="demo-candidate">Geography candidate (optional)</label>
+      <label for="demo-candidate">Location (optional)</label>
       <select
         id="demo-candidate"
         name="candidate"
         aria-describedby="demo-candidate-hint demo-candidate-error"
         disabled
       >
-        <option value="">No candidate selected</option>
+        <option value="">No location selected</option>
         {
           FACILITY_CANDIDATES.map((candidate) => (
             <option value={candidate.id}>
-              {candidate.label} (geography candidate)
+              {candidate.label}
             </option>
           ))
         }
       </select>
       <p id="demo-candidate-hint" class="demo-hint">
-        A candidate here is a source-geography preview record, not a
-        verified operational site.
+        Locations are as published on the current website.
       </p>
       <p id="demo-candidate-error" class="demo-field-error" hidden></p>
     </div>
@@ -240,7 +239,7 @@ import MissingData from "../foundation/MissingData.astro";
       "demo-email": "Email",
       "demo-phone": "Phone",
       "demo-service": "Service",
-      "demo-candidate": "Geography candidate",
+      "demo-candidate": "Location",
       "demo-message": "Message",
     };
     var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -343,7 +342,7 @@ import MissingData from "../foundation/MissingData.astro";
         if (!known) {
           errors.push({
             fieldId: "demo-candidate",
-            message: "Select a listed candidate, or leave it blank.",
+            message: "Select a listed location, or leave it blank.",
           });
         }
       }
