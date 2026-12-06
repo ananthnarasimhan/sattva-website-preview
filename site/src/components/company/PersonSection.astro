@@ -79,7 +79,14 @@ const biographyParagraphs =
       </div>
     </section>
   ) : (
-    <section class="person-section" id={`person-${person.id}`} tabindex="-1">
+    <section
+      class:list={[
+        "person-section",
+        portraitAssetId && "person-section--with-portrait",
+      ]}
+      id={`person-${person.id}`}
+      tabindex="-1"
+    >
       {headingLevel === "h2" ? (
         <h2>
           <EvidenceText field={person.displayName} />
@@ -201,5 +208,38 @@ const biographyParagraphs =
 
   .reference-note p:last-child {
     margin-bottom: 0;
+  }
+
+  /* Founder-style layout at wide widths: portrait column beside the
+     spec rows instead of a tall portrait stacked over a narrow text
+     column (which stranded half the page empty). */
+  @media (min-width: 64rem) {
+    .person-section--with-portrait {
+      display: grid;
+      grid-template-columns: minmax(15rem, 20rem) minmax(0, 1fr);
+      gap: var(--space-6);
+      align-items: start;
+    }
+
+    .person-section--with-portrait > h2,
+    .person-section--with-portrait > h3 {
+      grid-column: 1 / -1;
+      margin: 0;
+    }
+
+    .person-section--with-portrait .person-portrait {
+      margin-block: 0;
+      max-width: none;
+    }
+
+    .person-section--with-portrait .person-portrait .responsive-asset {
+      width: 100%;
+      height: auto;
+    }
+
+    .person-section--with-portrait > dl {
+      margin: 0;
+      min-width: 0;
+    }
   }
 </style>
