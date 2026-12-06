@@ -30,6 +30,7 @@
 import { LOGISTICS_SERVICES } from "../../content/logistics/services";
 import { FACILITY_CANDIDATES } from "../../content/facilities/candidates";
 import MissingData from "../foundation/MissingData.astro";
+import ContainerShippingAnimation from "../animations/ContainerShippingAnimation.astro";
 ---
 
 <div class="demo-panel module">
@@ -205,14 +206,23 @@ import MissingData from "../foundation/MissingData.astro";
       </button>
     </div>
 
-    <p
-      id="demo-status"
-      class="demo-status"
-      role="status"
-      aria-live="polite"
-      hidden
-    >
-    </p>
+    <div class="demo-feedback">
+      <div class="demo-feedback__status">
+        <p
+          id="demo-status"
+          class="demo-status"
+          role="status"
+          aria-live="polite"
+          hidden
+        >
+        </p>
+      </div>
+      <ContainerShippingAnimation
+        instanceId="demo-shipping-feedback"
+        context="demo-form"
+        variant="inline"
+      />
+    </div>
   </form>
 </div>
 
@@ -400,6 +410,7 @@ import MissingData from "../foundation/MissingData.astro";
     function onCheck() {
       var errors = validate();
       if (errors.length > 0) {
+        demoForm.dispatchEvent(new Event("sattva:shipping-cancel"));
         var status = byId("demo-status");
         if (status) {
           status.hidden = true;
@@ -417,10 +428,12 @@ import MissingData from "../foundation/MissingData.astro";
       if (ok) {
         ok.textContent = "Demo inputs valid. Nothing was sent, stored, or quoted.";
         ok.hidden = false;
+        demoForm.dispatchEvent(new Event("sattva:shipping-play"));
       }
     }
 
     function onReset() {
+      demoForm.dispatchEvent(new Event("sattva:shipping-cancel"));
       demoForm.reset();
       clearAllErrors();
       hideSummaryAndStatus();
@@ -599,5 +612,28 @@ import MissingData from "../foundation/MissingData.astro";
     border-radius: var(--radius-sm);
     padding: var(--space-3) var(--space-4);
     overflow-wrap: anywhere;
+  }
+
+  .demo-feedback {
+    display: grid;
+    gap: var(--space-3);
+    align-items: start;
+    min-width: 0;
+  }
+
+  .demo-feedback__status {
+    min-block-size: 7em;
+  }
+
+  @media (min-width: 48rem) {
+    .demo-feedback {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+
+  @media print {
+    .demo-feedback__status {
+      min-block-size: 0;
+    }
   }
 </style>

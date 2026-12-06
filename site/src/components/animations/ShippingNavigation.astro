@@ -1,0 +1,158 @@
+<!--
+  Must execute synchronously in <head>: pagereveal can precede module startup.
+  Native transitions are only a cross-document handshake, not the SVG timeline.
+-->
+<script is:inline>
+  (() => {
+    if (window.__sattvaShippingNavigation) return;
+    const bridge = { pending: false };
+    window.__sattvaShippingNavigation = bridge;
+    const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    let eligible = null;
+    let generation = 0;
+    let incoming = null;
+    let revealed = false;
+    let restored = false;
+
+    function reset() {
+      eligible = null;
+      bridge.pending = false;
+      generation += 1;
+      if (incoming) incoming.skipTransition();
+      incoming = null;
+    }
+
+    // Capture, then re-check defaultPrevented at pageswap (after propagation).
+    // Nothing here intercepts or delays the anchor's default navigation.
+    window.addEventListener("click", (event) => {
+      eligible = null;
+      if (
+        !event.isTrusted || event.defaultPrevented || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.altKey || event.shiftKey ||
+        motion?.matches || document.hidden || !(event.target instanceof Element)
+      ) return;
+      const anchor = event.target.closest("header a[data-shipping-route]");
+      if (
+        !(anchor instanceof HTMLAnchorElement) ||
+        !["logistics", "allied", "tariffs"].includes(anchor.dataset.shippingRoute) ||
+        anchor.hasAttribute("download") ||
+        (anchor.target && anchor.target.toLowerCase() !== "_self")
+      ) return;
+      try {
+        const target = new URL(anchor.href, document.baseURI);
+        if (
+          target.origin !== location.origin ||
+          target.pathname === location.pathname ||
+          !["http:", "https:"].includes(target.protocol)
+        ) return;
+        eligible = { href: target.href, anchor, click: event };
+      } catch {
+        // Malformed or unsupported URLs retain ordinary browser behaviour.
+      }
+    }, true);
+
+    // Observe only: a later programmatic/history navigation must not inherit a
+    // stale click after an aborted request. No interception or router is used.
+    window.navigation?.addEventListener("navigate", (event) => {
+      if (eligible && (
+        !event.userInitiated || event.navigationType !== "push" ||
+        event.destination.url !== eligible.href ||
+        ("sourceElement" in event && event.sourceElement !== eligible.anchor)
+      )) eligible = null;
+    });
+    window.navigation?.addEventListener("navigateerror", reset);
+
+    window.addEventListener("pageswap", (event) => {
+      const candidate = eligible;
+      const activation = event.activation;
+      reset();
+      const transition = event.viewTransition;
+      if (!transition) return;
+      // The outgoing ready promise may reject when skipped; always handle it.
+      transition.ready.catch(() => {});
+      if (
+        !candidate || candidate.click.defaultPrevented || motion?.matches ||
+        document.hidden || activation?.navigationType !== "push" ||
+        activation.entry?.url !== candidate.href
+      ) transition.skipTransition();
+    });
+
+    window.addEventListener("pagereveal", (event) => {
+      const transition = event.viewTransition;
+      const wasRevealed = revealed;
+      revealed = true;
+      reset();
+      if (!transition) return;
+      // Never animate initial/repeated reveal, reload or history traversal.
+      const activation = window.navigation?.activation;
+      const timing = performance.getEntriesByType("navigation")[0];
+      if (
+        wasRevealed || restored || motion?.matches || document.hidden ||
+        (activation ? activation.navigationType !== "push" || !activation.from
+          : timing?.type !== "navigate")
+      ) {
+        transition.ready.catch(() => {});
+        transition.skipTransition();
+        return;
+      }
+      incoming = transition;
+      const run = generation;
+      transition.ready.then(() => {
+        if (run !== generation || motion?.matches || document.hidden) return;
+        incoming = null;
+        bridge.pending = true;
+        window.dispatchEvent(new Event("sattva:shipping-navigation-ready"));
+      }).catch(() => {
+        // Outgoing skip/cancellation must not produce incoming SVG playback.
+        if (run === generation) {
+          incoming = null;
+          bridge.pending = false;
+        }
+      });
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) reset();
+    });
+    motion?.addEventListener?.("change", () => {
+      if (motion.matches) reset();
+    });
+    window.addEventListener("pagehide", reset);
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) {
+        restored = true;
+        revealed = true;
+        reset();
+      }
+    });
+    // Keep these native handlers through BFCache; only transient state resets.
+  })();
+</script>
+
+<style is:global>
+  @view-transition {
+    navigation: auto;
+  }
+
+  /* No page fade, frozen content overlay or delayed interaction. */
+  ::view-transition,
+  ::view-transition-group(root),
+  ::view-transition-image-pair(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+    animation-duration: 0s;
+    pointer-events: none;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    @view-transition {
+      navigation: none;
+    }
+  }
+</style>

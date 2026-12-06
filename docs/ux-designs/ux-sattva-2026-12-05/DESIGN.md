@@ -181,6 +181,12 @@ components:
     background: '{colors.canvas}'
     heading: '{typography.page-title.fontSize}'
     padding: '{spacing.6}'
+  ContainerShippingAnimation:
+    background: '{colors.canvas}'
+    foreground: '{colors.brand-blue}'
+    outline: '{colors.ink}'
+    target: '{layout.target-preferred}'
+    padding: '{spacing.4}'
 ---
 
 # Sattva — Design Contract
@@ -188,6 +194,8 @@ components:
 ## Brand & Style
 
 **Selected Option C:** a white masthead, blue lead module beside a white missing-photography module, structured unequal service cells, and explicit specification/tariff bands. Transportation character comes from straight modular divisions and restrained container-like rhythm—not imaginary infrastructure, a map, dashboard, vessel, or operational claim.
+
+**User-requested interaction exception (6 December 2026):** a small unbranded boxes → container → schematic-vessel illustration may respond to valid enquiry-demo input and ordinary primary-header Logistics/Allied/Tariffs navigation. It is explicitly illustrative, not fleet imagery, delivery confirmation or live tracking. This exception does not authorise ambient motion, a standalone Home section, extra colours, a router or browser storage.
 
 This document owns appearance; [EXPERIENCE.md](EXPERIENCE.md) owns behavior. **Both spines win over mockups/imports; source/story safety, privacy and no-invention rules win over appearance.** Frozen interfaces in `site/src/contracts/components.ts` govern APIs; this contract does not rename them or authorise a schema change. Treat `stories.md` as scope, not live completion status.
 
@@ -253,7 +261,7 @@ Approved informative assets keep true proportions and known dimensions; avoid cr
 
 ## Components
 
-**Paired inventory: 19 entries.** Names below match EXPERIENCE.md exactly. Only the first five have frozen shared prop interfaces. Other names deliberately identify presentational patterns, not new exported APIs or permission to edit another lane's files.
+**Paired inventory: 20 entries.** Names below match EXPERIENCE.md exactly. Only the first five have frozen shared prop interfaces. Other names deliberately identify presentational patterns, not new exported APIs or permission to edit another lane's files.
 
 ### PreviewLayout
 
@@ -317,7 +325,7 @@ Approved informative assets keep true proportions and known dimensions; avoid cr
 
 ### LocalEnquiryDemo
 
-**J presentational pattern and minimal local script.** White form area with always-visible demo warning; one-column labels/inputs by default, optional paired short fields when readable. Inputs body-sized, 1px supporting-ink border, `{components.LocalEnquiryDemo.inputRadius}`, labels above, errors bold red on white adjacent to fields. Local validation action and reset use the ActionLink visual grammar but real native buttons; no send icon, price, delivery animation or success-green exception.
+**J presentational pattern and minimal local script.** White form area with always-visible demo warning; one-column labels/inputs by default, optional paired short fields when readable. Inputs body-sized, 1px supporting-ink border, `{components.LocalEnquiryDemo.inputRadius}`, labels above, errors bold red on white adjacent to fields. Local validation action and reset use the ActionLink visual grammar but real native buttons; no price, genuine delivery state or success-green exception. The scoped ContainerShippingAnimation below may illustrate a valid demo result without replacing the exact unsent wording.
 
 ### TrackingNotice
 
@@ -330,6 +338,12 @@ Approved informative assets keep true proportions and known dimensions; avoid cr
 ### NotFoundPanel
 
 **U presentational pattern, inside PreviewLayout.** Straightforward “Page not found” H1, short explanation and genuine base-aware Home link, plus available navigation. No search box, invented redirect countdown or simulated application error. Same banner, noindex, focus and spacing as all other pages.
+
+### ContainerShippingAnimation
+
+**Shared motion pattern, consumed by J and U/F.** Flat local SVG, white `{components.ContainerShippingAnimation.background}` panel, blue container, ink outlines and a clearly unbranded vessel silhouette. Three schematic cartons and approximately 1.4-second choreography are illustration parameters, not capacity/operating data. Caption explicitly separates the illustration from shipment activity. Inline form presentation reserves useful scene space; a compact nonmodal navigation presentation never blocks the page or replaces its heading.
+
+Keep SVG decorative/nonfocusable; real status and controls live in HTML. Provide a preferred `{components.ContainerShippingAnimation.target}` Skip/Dismiss target without stealing focus. No overlay backdrop, spinner, progress percentage, loops, sound, flash, gradients or extra palette. Reduced motion, failed support and print retain meaningful original content without movement. Header animation is progressive native cross-document enhancement only; unsupported navigation remains ordinary and immediate. See [animation plan](../../specs/spec-container-shipping-animation/animation-plan.md) for exact allowlist and lifecycle rules.
 
 ## Do's and Don'ts
 

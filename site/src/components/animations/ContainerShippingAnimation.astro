@@ -1,0 +1,106 @@
+---
+import ContainerScene from "./ContainerScene.astro";
+
+interface Props {
+  instanceId: string;
+  context: "demo-form" | "header-navigation";
+  variant: "inline" | "floating";
+}
+
+const { instanceId, context, variant } = Astro.props;
+---
+
+<shipping-feedback
+  id={instanceId}
+  class:list={["shipping-feedback", `shipping-feedback--${variant}`]}
+  data-context={context}
+  data-state="idle"
+  hidden={variant === "floating" ? true : undefined}
+>
+  <ContainerScene instanceId={instanceId} />
+  <div class="shipping-feedback__copy">
+    <p>Illustrative interaction animation — not live shipment activity.</p>
+    <div class="shipping-feedback__controls">
+      <button type="button" data-shipping-skip hidden>Skip animation</button>
+    </div>
+  </div>
+</shipping-feedback>
+
+<script>
+  import { defineShippingFeedback } from "./container-shipping.controller";
+  defineShippingFeedback();
+</script>
+
+<style>
+  .shipping-feedback {
+    display: block;
+    min-width: 0;
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    border: 1px solid var(--color-divider);
+    padding: var(--space-4);
+  }
+
+  .shipping-feedback[hidden],
+  .shipping-feedback button[hidden] {
+    display: none;
+  }
+
+  .shipping-feedback :global(.shipping-scene) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 9 / 4;
+    overflow: hidden;
+  }
+
+  .shipping-feedback__copy p {
+    margin: 0;
+    color: var(--color-supporting-ink);
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
+
+  /* A useful still poster and reserved control row prevent inline shifts. */
+  .shipping-feedback__controls {
+    min-height: var(--target-preferred);
+    margin-top: var(--space-2);
+  }
+
+  .shipping-feedback button {
+    min-height: var(--target-preferred);
+    max-width: 100%;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-brand-blue);
+    border-radius: var(--radius-sm);
+    background: var(--color-canvas);
+    color: var(--color-brand-blue);
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .shipping-feedback--floating {
+    position: fixed;
+    z-index: 10;
+    inset-block-end: var(--space-4);
+    inset-inline-end: var(--space-4);
+    width: min(18rem, calc(100% - 2rem));
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    border-color: var(--color-supporting-ink);
+    /* The small nonmodal panel never intercepts page actions except Skip. */
+    pointer-events: none;
+  }
+
+  .shipping-feedback--floating button {
+    pointer-events: auto;
+  }
+
+  @media print {
+    .shipping-feedback {
+      display: none;
+    }
+  }
+</style>

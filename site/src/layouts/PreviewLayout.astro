@@ -81,6 +81,8 @@ import { assertNoValidationErrors } from "../lib/validation";
 import "../styles/global.css";
 import EvidenceText from "../components/foundation/EvidenceText.astro";
 import ResponsiveAsset from "../components/media/ResponsiveAsset.astro";
+import ContainerShippingAnimation from "../components/animations/ContainerShippingAnimation.astro";
+import ShippingNavigation from "../components/animations/ShippingNavigation.astro";
 import {
   getPreviewEnabledRoutes,
   isPreviewRouteEnabled,
@@ -135,6 +137,7 @@ function enabledNavItems(
 
 const navItems = enabledNavItems(NAV_PRIMARY_ITEMS);
 const secondaryNavItems = enabledNavItems(NAV_SECONDARY_ITEMS);
+const shippingRouteIds = new Set(["logistics", "allied", "tariffs"]);
 
 // --- breadcrumbs (derived from the manifest path; see header note) -----
 interface Crumb {
@@ -233,6 +236,7 @@ const socialLinks =
     <meta name="robots" content={PREVIEW_ROBOTS_CONTENT} />
     {metaDescription && <meta name="description" content={metaDescription} />}
     <title>{title}</title>
+    <ShippingNavigation />
   </head>
   <body>
     <a class="skip-link" href={sitePath("#main-content")}>
@@ -261,6 +265,7 @@ const socialLinks =
                     <a
                       class="site-nav__link"
                       href={item.href}
+                      data-shipping-route={shippingRouteIds.has(item.routeId) ? item.routeId : undefined}
                       aria-current={item.routeId === routeId ? "page" : undefined}
                     >
                       {item.label}
@@ -280,6 +285,7 @@ const socialLinks =
                   <a
                     class="site-nav__link"
                     href={item.href}
+                    data-shipping-route={shippingRouteIds.has(item.routeId) ? item.routeId : undefined}
                     aria-current={item.routeId === routeId ? "page" : undefined}
                   >
                     {item.label}
@@ -321,6 +327,12 @@ const socialLinks =
         <slot />
       </div>
     </main>
+
+    <ContainerShippingAnimation
+      instanceId="header-shipping-feedback"
+      context="header-navigation"
+      variant="floating"
+    />
 
     <footer class="site-footer surface-header">
       <div class="shell-container site-footer__inner">

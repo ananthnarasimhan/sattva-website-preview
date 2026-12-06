@@ -1,0 +1,68 @@
+---
+interface Props {
+  instanceId: string;
+}
+
+const { instanceId } = Astro.props;
+const cargoClipId = `${instanceId}-cargo-clip`;
+---
+
+<!-- Local, unbranded schematic. The caption and controls live outside SVG. -->
+<svg
+  class="shipping-scene"
+  viewBox="0 0 360 160"
+  width="360"
+  height="160"
+  aria-hidden="true"
+  focusable="false"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <defs>
+    <clipPath id={cargoClipId}>
+      <path d="M0 60H146V37H260V101H146V108H0Z" />
+    </clipPath>
+  </defs>
+
+  <g fill="none" stroke="var(--color-divider)" stroke-width="2">
+    <path d="M18 139H342M34 147H114M246 147H326" />
+    <path data-shipping-quay d="M18 111H133" stroke="var(--color-supporting-ink)" />
+  </g>
+
+  <g data-shipping-departure>
+    <g data-shipping-vessel opacity="0">
+      <path d="M65 112V79H93V112" fill="var(--color-canvas)" stroke="var(--color-ink)" stroke-width="2" />
+      <path d="M70 86H87V94H70Z" fill="var(--color-brand-blue)" />
+      <path d="M71 79V69H79V79" fill="none" stroke="var(--color-ink)" stroke-width="2" />
+      <path d="M38 112H295L275 135H65Z" fill="var(--color-ink)" />
+      <path d="M58 119H280" fill="none" stroke="var(--color-canvas)" stroke-width="2" />
+    </g>
+
+    <g data-shipping-container>
+      <rect x="145" y="34" width="118" height="70" fill="var(--color-brand-blue)" />
+      <rect x="149" y="38" width="110" height="62" fill="var(--color-panel)" />
+      <path d="M155 42V96M257 42V96" fill="none" stroke="var(--color-divider)" stroke-width="2" />
+
+      <g clip-path={`url(#${cargoClipId})`}>
+        {
+          [26, 64, 102].map((x) => (
+            <g data-shipping-box>
+              <rect x={x} y="82" width="26" height="24" fill="var(--color-canvas)" stroke="var(--color-ink)" stroke-width="2" />
+              <path d={`M${x + 10} 83V91H${x + 16}V83M${x + 5} 100H${x + 12}`} fill="none" stroke="var(--color-brand-blue)" stroke-width="2" />
+            </g>
+          ))
+        }
+      </g>
+
+      <g data-shipping-door="left" style="transform: scaleX(0.06); transform-origin: 146px 0">
+        <rect x="146" y="35" width="58" height="68" fill="var(--color-brand-blue)" stroke="var(--color-ink)" stroke-width="1.5" />
+        <path d="M154 42V96M164 42V96M174 42V96M184 42V96M196 43V95" fill="none" stroke="var(--color-canvas)" stroke-width="1.5" />
+        <path d="M192 68H200" stroke="var(--color-canvas)" stroke-width="2" />
+      </g>
+      <g data-shipping-door="right" style="transform: scaleX(0.06); transform-origin: 262px 0">
+        <rect x="204" y="35" width="58" height="68" fill="var(--color-brand-blue)" stroke="var(--color-ink)" stroke-width="1.5" />
+        <path d="M212 43V95M224 42V96M234 42V96M244 42V96M254 42V96" fill="none" stroke="var(--color-canvas)" stroke-width="1.5" />
+        <path d="M208 68H216" stroke="var(--color-canvas)" stroke-width="2" />
+      </g>
+    </g>
+  </g>
+</svg>

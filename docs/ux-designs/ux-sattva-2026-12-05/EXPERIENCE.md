@@ -89,7 +89,7 @@ External link wording says “Original source — leaves preview” or names the
 
 ## Component Patterns
 
-**Paired inventory: the same 19 DESIGN.md entries.** Appearance belongs to DESIGN.md; references below resolve to its YAML. No component API extensions are implied by the additional presentational pattern names.
+**Paired inventory: the same 20 DESIGN.md entries.** Appearance belongs to DESIGN.md; references below resolve to its YAML. No component API extensions are implied by the additional presentational pattern names.
 
 ### PreviewLayout
 
@@ -173,6 +173,14 @@ Validate synchronously in memory; no genuine pending request/loading spinner. In
 
 **U.** Static `404.html` content with genuine Home/navigation recovery, no SPA rewrite or automatic redirect. Base-aware link works at root/repository subpath. `{components.NotFoundPanel.heading}` and preview shell remain consistent. Hosting determines actual response handling; do not claim the document alone configures server redirects/status rules.
 
+### ContainerShippingAnimation
+
+**User-requested addition, 6 December 2026; J form adapter and U/F shared navigation adapter.** One reusable local illustration shows cartons entering a container, doors closing and the schematic load departing. The current form triggers it only after valid local demo input and after the exact unsent result is rendered. Invalid input/reset cancels decoration. No value, request, storage, actual success or field validation depends on the animation.
+
+Only ordinary same-window primary-header links to route IDs `logistics`, `allied`, `tariffs` qualify, in both menus. Do not intercept navigation or add a delay/router/storage. The native cross-document transition handshake may start the illustration on the revealed destination only if the source authorised an eligible click and readiness succeeds. Initial load, reload/history, current URL, footer/body links, modifiers, downloads, new tabs and external links do not trigger it. Unsupported/skipped transitions navigate without the illustration.
+
+Use one cancellable approximately 1.4-second run, no loop or extra Play click. New events supersede old runs; Skip, invalid/reset, visibility loss, reduced-motion change and disposal cancel safely. Keep original focus/status; do not remove a focused dismiss control on a timer. Static/reduced-motion fallback remains usable; no extra live “shipment” announcement. Styling comes from `{components.ContainerShippingAnimation.background}` and paired DESIGN rules. The [animation plan](../../specs/spec-container-shipping-animation/animation-plan.md) adds no live backend or public-data approval.
+
 ## State Patterns
 
 - **Static initial/cold load — all families:** essential HTML is immediately readable; no remote business-data loading, skeleton, fabricated “sync” or app-level cache state. Native navigation may fail offline if the browser lacks a page; no PWA/offline guarantee. Already loaded static content remains readable; do not fake a connection indicator.
@@ -186,6 +194,7 @@ Validate synchronously in memory; no genuine pending request/loading spinner. In
 - **Publication/permission unresolved — company/allied/candidates/contact/assets/documents:** explicit withheld/confirmation marker, no public raw evidence or “sign in to reveal” UI. Business approval is not a user account permission flow.
 - **Issue missing, invalid route/data or unsafe URL — implementation fault:** do not substitute guessed facts, `#`, green success or silently omit the gap. Surface to F/U/domain owner; stop affected output/build via existing validation as appropriate. An empty issue registry must not certify complete content.
 - **Recovery — 404:** readable not-found text and base-aware Home link. **Review anchors:** visible targeted issue, all field backlinks; disabled Review stage leaves a meaningful unlinked marker rather than dead navigation.
+- **Scoped shipping feedback:** idle/static → eligible demo/header event → one optional run → completed/dismissed; hidden/reduced-motion/unsupported/cancelled cases do not replay or change the original interaction. This is decorative feedback, never a sending/delivery/tracking state.
 
 ## Interaction Primitives
 
@@ -208,7 +217,7 @@ Target applicable WCAG 2.2 AA; this is a specification, not a compliance result.
 - Visual contrast uses DESIGN.md's approved pairings, not legacy low-contrast grey or extra tints. Forced-colors/no-CSS/monochrome still communicates labels/IDs and selected state without color alone.
 - Forms have visible labels/required indication, sensible input types, character bounds, linked errors/summary and polite local result announcements. Do not announce all static gap markers as alerts on load.
 - Informative approved images have accurate alt; true decoration empty alt/hidden. Unknown image identity is a data issue, not a guessed alt. Logo link has useful Home name; no visual-only map/award/client meaning.
-- No autoplay/counters/parallax; respect reduced motion, with no motion required to understand or use any flow.
+- No ambient autoplay/counters/parallax; the explicitly requested demo/three-header-link illustration is the only scoped motion exception. Respect reduced motion, with no motion required to understand or use any flow.
 - Print shows all essential narrative/specs/issue labels and IDs, with bold/bordered gap distinction in monochrome, repeating table headings where needed. Avoid splitting short records but allow long ones to paginate; no fixed heights or essential content hidden in closed disclosures.
 
 ## Responsive & Platform
@@ -223,7 +232,7 @@ Browser review matrix pending: representative Home, long service, candidate conf
 
 Only confirmed inspiration is the user's shipping/transport feel, retained source palette and selected [Option C](.working/directions.html#option-c). The [Home mock](mockups/home-option-c.html) is visual guidance, not research, a live implementation or business evidence. Other families are deliberately spine-only until requested; this does not promise unseen mocks.
 
-Keep modular grids/container-like straight divisions as clearly non-factual decoration. Reject invented route maps, ship/fleet imagery, dashboards, live dots, big operational counters, autoplay, inaccessible tiny annotations, fake enquiry/tracking success, client-wall proof and dark/blue-on-charcoal navigation. No competitor inspiration, customer interview, named persona or user study was supplied.
+Keep modular grids/container-like straight divisions as clearly non-factual decoration. Reject invented route maps, real/claimed ship-fleet imagery, dashboards, live dots, big operational counters, ambient autoplay, inaccessible tiny annotations, fake enquiry/tracking success, client-wall proof and dark/blue-on-charcoal navigation. The separately requested unbranded shipping-feedback schematic is not real fleet imagery. No competitor inspiration, customer interview, named persona or user study was supplied.
 
 ## Key Flows
 
