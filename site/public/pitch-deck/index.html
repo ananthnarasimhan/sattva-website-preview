@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sattva — Website Preview Pitch</title>
+<style>
+  :root{
+    --blue:#275AA9;
+    --ink:#272627;
+    --charcoal:#383847;
+    --support:#4C4C58;
+    --white:#FFFFFF;
+    --panel:#FBFBFB;
+    --divider:#EEEEEE;
+    --red:#B91C1C;
+    --radius-sm:2px;
+    --radius-md:4px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    color:var(--ink);
+    background:var(--charcoal);
+    line-height:1.55;
+    font-size:16px;
+  }
+  a{color:var(--blue)}
+  :focus-visible{outline:3px solid var(--blue); outline-offset:3px}
+  .skip{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+  .skip:focus{position:static;width:auto;height:auto;display:inline-block;padding:.6rem 1rem;background:var(--white);color:var(--blue);font-weight:700}
+
+  /* ---------- top / bottom chrome (screen only) ---------- */
+  .topbar{
+    max-width:1240px;margin:0 auto;padding:.85rem 1rem .35rem;
+    display:flex;justify-content:space-between;align-items:baseline;gap:1rem;color:#fff;
+  }
+  .topbar .wordmark{font-weight:800;font-size:1.35rem;letter-spacing:-.02em}
+  .topbar .wordmark span{color:#BFD0EC;font-weight:400;font-size:.95rem;margin-left:.6rem}
+  .topbar .counter{font-size:.9rem;color:#D8D8DE;white-space:nowrap}
+  .controls{
+    max-width:1240px;margin:0 auto;padding:.6rem 1rem 1.1rem;
+    display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between;color:#D8D8DE;
+  }
+  .controls .btns{display:flex;gap:.5rem}
+  button.navbtn{
+    appearance:none;border:2px solid #fff;background:var(--blue);color:#fff;font:inherit;font-weight:700;
+    padding:.55rem 1.1rem;border-radius:var(--radius-sm);cursor:pointer;min-height:44px;
+  }
+  button.navbtn.secondary{background:transparent}
+  button.navbtn:hover{text-decoration:underline;text-underline-offset:3px}
+  button.navbtn:disabled{opacity:.45;cursor:default;text-decoration:none}
+  .hint{font-size:.85rem}
+
+  /* ---------- deck / slides ---------- */
+  .deck{max-width:1240px;margin:0 auto;padding:.35rem 1rem 0}
+  .slide{
+    display:none;
+    background:var(--white);
+    width:100%;
+    aspect-ratio:16/9;
+    flex-direction:column;
+    padding:clamp(18px,3vw,36px);
+    overflow:visible;
+    position:relative;
+  }
+  .slide.active{display:flex}
+  .slide-foot{
+    margin-top:auto;padding-top:.7rem;border-top:1px solid var(--divider);
+    display:flex;justify-content:space-between;gap:1rem;
+    font-size:.78rem;color:var(--support);
+  }
+  .eyebrow{color:var(--blue);font-weight:700;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;margin:0 0 .45rem}
+  h1{font-size:clamp(1.9rem,4.2vw,3.4rem);line-height:1.08;letter-spacing:-.03em;margin:0 0 .8rem;font-weight:800}
+  h2{font-size:clamp(1.55rem,3vw,2.2rem);line-height:1.16;letter-spacing:-.02em;margin:0 0 .55rem;font-weight:800}
+  h3{font-size:1.05rem;line-height:1.3;margin:0 0 .35rem}
+  p{margin:0 0 .8rem}
+  .lead{font-size:1.08rem;color:var(--support);max-width:65ch}
+  .small{font-size:.85rem;color:var(--support)}
+  .src{font-size:.72rem;color:var(--support);margin-top:.35rem}
+  ul{margin:.2rem 0 .6rem;padding-left:1.15rem}
+  li{margin:.28rem 0}
+  strong.em{color:var(--ink)}
+
+  /* title slide */
+  .title-grid{display:grid;grid-template-columns:1.12fr .88fr;height:100%;min-height:0}
+  .title-blue{background:var(--blue);color:#fff;padding:clamp(20px,3vw,38px);display:flex;flex-direction:column}
+  .title-blue .eyebrow{color:#fff}
+  .title-blue .lead{color:#EAF0FA}
+  .title-badge{margin-top:auto;display:inline-block;background:#fff;color:var(--blue);font-weight:700;padding:.5rem .85rem;border-radius:var(--radius-sm);align-self:flex-start}
+  .title-photo{border-left:1px solid var(--divider);display:flex;flex-direction:column;min-height:0;background:#fff}
+  .title-photo img{width:100%;height:100%;max-height:calc(100% - 3.2rem);object-fit:cover;display:block}
+  .caption{padding:.55rem .8rem;font-size:.74rem;color:var(--support);border-top:1px solid var(--divider)}
+
+  /* generic grids / cards */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem}
+  .grid4{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+  .card{background:var(--panel);border:1px solid var(--divider);padding:1rem 1.1rem}
+  .card.white{background:#fff}
+  .card.blue{background:var(--blue);color:#fff;border-color:var(--blue)}
+  .card.blue .small,.card.blue p{color:#EAF0FA}
+  .card h3{color:var(--blue)}
+  .card.blue h3{color:#fff}
+  .num{font-size:2.6rem;font-weight:800;line-height:1;color:var(--blue);letter-spacing:-.03em}
+  .num.white{color:#fff}
+  .pill{display:inline-block;background:var(--blue);color:#fff;font-weight:700;padding:.35rem .75rem;border-radius:var(--radius-sm)}
+  .pill.light{background:#fff;color:var(--blue);border:2px solid var(--blue)}
+
+  /* spelling-fix chips (slide 2) */
+  .typo-row{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.55rem}
+  .typo-chip{background:#fff;border:1px solid var(--divider);padding:.3rem .6rem;font-size:.84rem;white-space:nowrap}
+  .typo-chip s{color:var(--support)}
+  .typo-chip .arr{color:var(--blue);font-weight:700;padding:0 .15rem}
+  .typo-chip strong{color:var(--blue)}
+
+  /* spec rows */
+  dl.spec{margin:0;border-top:1px solid var(--divider)}
+  dl.spec div{display:grid;grid-template-columns:11rem 1fr;gap:1rem;padding:.55rem 0;border-bottom:1px solid var(--divider)}
+  dt{color:var(--support);font-weight:700}
+  dd{margin:0}
+
+  /* data-required marker (matches preview concept) */
+  .data-required{
+    display:inline-block;background:#fff;color:var(--red);font-weight:700;
+    border:2px solid var(--red);padding:.45rem .7rem;border-radius:var(--radius-sm);
+    overflow-wrap:anywhere;max-width:100%;
+  }
+  .marker-note{font-size:.78rem;color:var(--support);margin-top:.4rem}
+
+  /* before/after table */
+  .tablewrap{overflow-x:auto;border:1px solid var(--divider)}
+  table{border-collapse:collapse;width:100%;min-width:640px;font-size:clamp(.72rem,1.3vw,.88rem);line-height:1.38}
+  caption{text-align:left;font-weight:700;padding:.5rem .75rem;background:var(--panel)}
+  th,td{padding:.38rem .65rem;border-top:1px solid var(--divider);vertical-align:top;text-align:left}
+  thead th{background:var(--blue);color:#fff;border-top:none}
+  tbody th{background:var(--panel);font-weight:700;white-space:nowrap}
+  td.after{background:#fff}
+
+  /* image strips */
+  .imgstrip{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;margin-top:.9rem}
+  .imgstrip figure{margin:0;border:1px solid var(--divider)}
+  .imgstrip img{width:100%;height:104px;object-fit:cover;display:block}
+  .imgstrip figcaption{font-size:.72rem;color:var(--support);padding:.4rem .6rem;border-top:1px solid var(--divider)}
+  .sideimg{border:1px solid var(--divider)}
+  .sideimg img{width:100%;height:100%;min-height:180px;object-fit:cover;display:block}
+  .sideimg figcaption{font-size:.72rem;color:var(--support);padding:.45rem .65rem;border-top:1px solid var(--divider);background:#fff}
+
+  .steps{counter-reset:step;margin:0;padding:0;list-style:none}
+  .steps li{counter-increment:step;display:grid;grid-template-columns:2.6rem 1fr;gap:.8rem;padding:.75rem 0;border-bottom:1px solid var(--divider)}
+  .steps li:last-child{border-bottom:none}
+  .steps li::before{content:counter(step);background:var(--blue);color:#fff;font-weight:800;width:2.2rem;height:2.2rem;display:grid;place-items:center;border-radius:var(--radius-sm)}
+  .urltext{overflow-wrap:anywhere;font-size:.8rem;color:var(--support)}
+
+  @media (max-width:1100px) and (min-width:861px){
+    .slide{padding:24px}
+    .lead{font-size:1rem}
+    .card{padding:.8rem .9rem}
+  }
+
+  /* responsive: stack rather than squeeze */
+  @media (max-width:860px){
+    .slide{aspect-ratio:auto;max-height:none;min-height:62vh;overflow:visible}
+    .title-grid{grid-template-columns:1fr}
+    .title-photo{border-left:none;border-top:1px solid var(--divider)}
+    .title-photo img{max-height:260px}
+    .grid2,.grid3,.grid4,.imgstrip{grid-template-columns:1fr}
+    dl.spec div{grid-template-columns:1fr;gap:.1rem}
+    .slide-foot{flex-wrap:wrap}
+  }
+
+  /* print: one slide per page */
+  @page{size:A4 landscape;margin:10mm}
+  @media print{
+    body{background:#fff}
+    .topbar,.controls,.skip{display:none !important}
+    .deck{max-width:none;padding:0}
+    .slide{
+      display:flex !important;aspect-ratio:auto;max-height:none;overflow:visible;
+      width:100%;min-height:172mm;
+      page-break-after:always;break-after:page;
+      border:none;padding:6mm 4mm;
+    }
+    .slide:last-child{page-break-after:auto;break-after:auto}
+    .data-required{border-width:2px}
+  }
+</style>
+<noscript><style>
+  .slide{display:flex !important;aspect-ratio:auto;max-height:none;margin-bottom:1rem}
+  .controls{display:none}
+</style></noscript>
+</head>
+<body>
+<a class="skip" href="#deck">Skip to presentation</a>
+
+<header class="topbar">
+  <div class="wordmark">Sattva <span>Website preview pitch</span></div>
+  <div class="counter" id="counter" aria-live="polite">Slide 1 of 11</div>
+</header>
+
+<main class="deck" id="deck" aria-label="Sattva website preview pitch presentation">
+
+  <!-- 1 TITLE -->
+  <section class="slide" data-title="Title" aria-label="Slide 1: Title">
+    <div class="title-grid">
+      <div class="title-blue">
+        <p class="eyebrow">Sattva · Website preview pitch</p>
+        <h1>Sattva — a clearer, more trustworthy web experience</h1>
+        <p class="lead">Website preview pitch · December 2026</p>
+        <p>A complete static preview built around the selected Option C direction — clearer to explore, honest about what still needs business confirmation, and safe to review before anything goes live.</p>
+        <span class="title-badge">Preview complete · Live deployment decision pending</span>
+      </div>
+      <figure class="title-photo" style="margin:0">
+        <img src="assets/hero-container-terminal.jpg" alt="Aerial view of a large container terminal with rows of shipping containers and cranes. Illustrative stock photograph, not a Sattva facility.">
+        <figcaption class="caption">Illustrative stock only — not a Sattva facility. Bremerhaven container terminal aerial, Carsten Steger, CC BY-SA 4.0. Full credits on slide 11.</figcaption>
+      </figure>
+    </div>
+    <div class="slide-foot"><span>Sattva · Website preview pitch · December 2026</span><span>01 / 11</span></div>
+  </section>
+
+  <!-- 2 WHERE WE STARTED -->
+  <section class="slide" data-title="Where we started" aria-label="Slide 2: Where we started">
+    <p class="eyebrow">Where we started</p>
+    <h2>The old site asked visitors to trust things that were not yet proven</h2>
+    <p class="lead">The final audit of the captured old site found problems visitors could feel — even where the facts underneath were not yet settled.</p>
+    <div class="grid4">
+      <div class="card">
+        <h3>A fake testimonial presented as proof</h3>
+        <p>The old “Customers Say” section showed a Lorem ipsum placeholder testimonial under a stock persona name — template filler dressed up as customer proof. An internal editing instruction was also still published.</p>
+      </div>
+      <div class="card">
+        <h3>Tracking pointed somewhere unsafe</h3>
+        <p>The tracking journey relied on an insecure, non-HTTPS IP-based system — not an approved secure portal.</p>
+      </div>
+      <div class="card">
+        <h3>Dead ends and empty sections</h3>
+        <p>Links that went nowhere, cards visitors could not open, empty contact panels, and a Bengaluru location pane with no way to reach it.</p>
+      </div>
+      <div class="card">
+        <h3>Hard to read, hard to use on mobile</h3>
+        <p>Inconsistent legacy layouts, restricted zoom and weak focus and tap-to-contact handling made pages harder to read and act on.</p>
+      </div>
+    </div>
+    <div class="card" style="margin-top:.9rem">
+      <h3>Information that looked certain, but was not verified</h3>
+      <p style="margin:0">Conflicting areas, capacities and addresses, and undated claims were presented as settled facts. The audit also corrected its own overstated diagnoses — so this pitch sticks to confirmed problems, not scare numbers.</p>
+      <p style="margin:.7rem 0 0"><strong style="color:var(--blue)">Published typos, quietly fixed:</strong> <span class="small">definite spelling &amp; spacing corrected — meaning and names unchanged.</span></p>
+      <div class="typo-row" aria-label="Examples of spelling corrections applied in this build">
+        <span class="typo-chip"><s>Trailors</s><span class="arr">→</span><strong>Trailers</strong></span>
+        <span class="typo-chip"><s>ManaIi</s><span class="arr">→</span><strong>Manali</strong></span>
+        <span class="typo-chip"><s>VISHAKAPATNAM</s><span class="arr">→</span><strong>VISAKHAPATNAM</strong></span>
+        <span class="typo-chip"><s>Grouphas</s><span class="arr">→</span><strong>Group has</strong></span>
+        <span class="typo-chip"><s>Lenova</s><span class="arr">→</span><strong>Lenovo</strong></span>
+        <span class="typo-chip"><s>Hespecialized</s><span class="arr">→</span><strong>He specialized</strong></span>
+      </div>
+    </div>
+    <p class="src">Evidence: final audit executive verdict and baseline (§§1–2) and actions ACT-003, ACT-028, ACT-004, ACT-007, ACT-008, ACT-005, ACT-017, ACT-018 and ACT-024. No personal contact details are reproduced in this deck.</p>
+    <div class="slide-foot"><span>Sattva · Website preview pitch</span><span>02 / 11</span></div>
+  </section>
+
+  <!-- 3 WHAT WE BUILT -->
+  <section class="slide" data-title="What we built" aria-label="Slide 3: What we built">
+    <p class="eyebrow">What we built</p>
+    <h2>A complete static preview — 31 pages, one consistent design</h2>
+    <div class="grid2" style="align-items:start">
+      <div>
+        <p class="lead">Built in the selected <strong class="em">Option C</strong> blue / charcoal / white modular direction: a white masthead, a strong blue lead module, and structured service, specification and tariff bands.</p>
+        <dl class="spec">
+          <div><dt>Core pages</dt><dd>Home · Services · About · Allied · Tariffs · Contact</dd></div>
+          <div><dt>Locations</dt><dd>8 location candidate pages — labelled as candidates, with no invented terminal count</dd></div>
+          <div><dt>Journeys</dt><dd>Enquiry Demo (local only) · Tracking (honest notice) · Review register · 404</dd></div>
+          <div><dt>On every page</dt><dd>“Website preview — content requires review; not for operational use.”</dd></div>
+        </dl>
+        <p style="margin-top:.8rem"><span class="pill">31 pages</span> <span class="pill light">Static preview — review locally</span></p>
+      </div>
+      <figure class="sideimg" style="margin:0">
+        <img src="assets/cfs-container-ship.jpg" alt="A large container ship under way. Illustrative stock photograph, not a Sattva vessel or facility.">
+        <figcaption>Illustrative stock only — not a Sattva facility. NYK Themis, Downtowngal, CC BY-SA 4.0.</figcaption>
+      </figure>
+    </div>
+    <p class="src">Evidence: release gate counted 31 pages in the built preview, including the 404 and 8 location candidates; Option C tokens and composition from the selected design contract.</p>
+    <div class="slide-foot"><span>Sattva · Website preview pitch</span><span>03 / 11</span></div>
+  </section>
+
+  <!-- 4 BEFORE -> AFTER -->
+  <section class="slide" data-title="Before and after" aria-label="Slide 4: Before and after comparison">
+    <p class="eyebrow">Before → After</p>
+    <h2>Same business content — presented so it can be checked</h2>
+    <div class="tablewrap">
+      <table>
+        <caption>Old captured site compared with this preview. “After” describes the preview only — live systems are separate follow-on releases.</caption>
+        <thead><tr><th scope="col">Area</th><th scope="col">Before</th><th scope="col">After — this preview</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Visual</th><td>Inconsistent legacy templates and dense layouts</td><td class="after">Option C modular blue/white grid, consistent across pages</td></tr>
+          <tr><th scope="row">Spelling</th><td>Published spelling &amp; spacing slips — e.g. <s>Trailors</s>, <s>Grouphas</s>, <s>Lenova</s> (more on slide 2)</td><td class="after">Definite spelling &amp; spacing corrected; meaning and names unchanged</td></tr>
+          <tr><th scope="row">Navigation</th><td>Dead actions, hidden or unreachable location content</td><td class="after">Every advertised destination is reachable; the full menu collapses only on small screens</td></tr>
+          <tr><th scope="row">Locations</th><td>Buried in tabs; conflicting specs shown as fact</td><td class="after">8 candidate pages; specs as scannable rows, or honest markers where facts conflict</td></tr>
+          <tr><th scope="row">Tariffs</th><td>PDFs scattered through service tabs; currency unclear</td><td class="after">One library of 13 inventoried source documents with honest status — no invented “current rates”</td></tr>
+          <tr><th scope="row">Contact</th><td>Empty panels; details hard to act on</td><td class="after">Grouped directory with safe states — no value shown until approved</td></tr>
+          <tr><th scope="row">Forms</th><td>No working enquiry channel in the captures</td><td class="after">Local-only demo: nothing sent, stored or quoted (slide 7)</td></tr>
+          <tr><th scope="row">Tracking</th><td>Insecure IP-based link in an image slot</td><td class="after">No insecure portal; an honest requirement notice instead (slide 8)</td></tr>
+          <tr><th scope="row">Trust</th><td>Lorem ipsum placeholder testimonial (“Customers Say”) presented as customer proof; undated claims presented as settled</td><td class="after"><strong>Optimisation — removed, not repaired:</strong> that fake testimonial section is deleted entirely from the new Home page. Trust now comes from verifiable content and honest /review/ markers — no invented endorsements. Genuine permissioned testimonials can be added later only when real proof exists.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="slide-foot"><span>Sattva · Website preview pitch</span><span>04 / 11</span></div>
+  </section>
+
+  <!-- 5 EXPERIENCE HIGHLIGHTS -->
+  <section class="slide" data-title="Experience highlights" aria-label="Slide 5: Experience highlights">
+    <p class="eyebrow">Experience highlights</p>
+    <h2>Designed to be scanned, searched and checked</h2>
+    <div class="grid4">
+      <div class="card">
+        <h3>Find-in-page specifications</h3>
+        <p>Service and location specification rows use clear labels and values — scannable and findable in the page, with no hidden tabs.</p>
+      </div>
+      <div class="card">
+        <h3>Location explorer</h3>
+        <p>8 candidate location pages to explore. Each stays labelled “candidate” until its entity and operator are confirmed — no fake terminal count.</p>
+      </div>
+      <div class="card">
+        <h3>Tariff library</h3>
+        <p>13 source documents inventoried with an honest status for each document. An inventory entry is not presented as a current approved rate.</p>
+      </div>
+      <div class="card">
+        <h3>Contact directory, safely</h3>
+        <p>Grouped directory with safe states: where a value is not yet approved, the slot shows a marker instead of a guessed number or address.</p>
+      </div>
+    </div>
+    <div class="imgstrip">
+      <figure>
+        <img src="assets/icd-container-terminal.jpg" alt="Rows of shipping containers at a terminal. Illustrative stock photograph, not a Sattva facility.">
+        <figcaption>Illustrative stock only — not a Sattva facility. Container-Terminal Bremerhaven, Olga Ernst, CC BY-SA 4.0.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/parks-warehouse-forklift.jpg" alt="A forklift moving pallets inside a warehouse. Illustrative stock photograph, not a Sattva facility.">
+        <figcaption>Illustrative stock only — not a Sattva facility. Warehouse forklift, Thailand, Goterrestrial, CC BY 4.0.</figcaption>
+      </figure>
+    </div>
+    <div class="slide-foot"><span>Sattva · Website preview pitch</span><span>05 / 11</span></div>
+  </section>
+
+  <!-- 6 RADICAL TRANSPARENCY -->
+  <section class="slide" data-title="Radical transparency" aria-label="Slide 6: Radical transparency">
+    <p class="eyebrow">Radical transparency</p>
+    <h2>Nothing is quietly invented — every gap is visible and assignable</h2>
+    <div class="grid2">
+      <div>
+        <p>Where a fact is missing, conflicting, unconfirmed or withheld, the preview shows a bold-red marker <strong>at the exact place the value belongs</strong> — never faint placeholder text, and never a tooltip-only warning.</p>
+        <p><strong class="data-required">DATA REQUIRED — approved secure tracking portal URL</strong></p>
+        <p class="marker-note">Example marker style. Text, not colour alone, carries the meaning.</p>
+        <p class="small">Each marker links to its item in the review register, where the missing evidence and the responsible reviewer role are stated.</p>
+      </div>
+      <div class="grid2" style="align-content:start">
+        <div class="card blue"><div class="num white">255</div><p style="margin:.3rem 0 0"><strong>tracked items</strong> in the /review/ register, awaiting owner evidence</p></div>
+        <div class="card"><div class="num">246</div><p style="margin:.3rem 0 0"><strong>unique markers</strong> appear on preview pages — every one traced to the register</p></div>
+        <div class="card white" style="grid-column:1 / -1">
+          <h3>How to read it</h3>
+          <ul style="margin-bottom:0">
+            <li><strong>Missing / conflicting / needs confirmation / withheld</strong> — each state is labelled in words.</li>
+            <li><strong>Optimisation example — removed, not repaired:</strong> the old placeholder testimonial section is deleted entirely from the new Home page, not rewritten to look real. It is recorded as an exclusion in /review/, and real testimonials can return only later, with genuine attribution and permission. Every other unverified slot keeps its visible marker until evidence arrives — only this section is deleted outright.</li>
+            <li>A marked gap is <strong>not</strong> a verified fact, and nothing marked is presented as verified.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <p class="src">Evidence: release gate — 255 registered issues and review anchors; 246 unique page markers, all registered; 7 recorded exclusions, including the deleted placeholder-testimonial section.</p>
+    <div class="slide-foot"><span>Sattva · Website preview pitch</span><span>06 / 11</span></div>
+  </section>
+
+  <!-- 7 SAFE ENQUIRY DEMO -->
+  <section class="slide" data-title="Safe enquiry demo" aria-label="Slide 7: Safe enquiry demo">
+    <p class="eyebrow">Safe enquiry demo</p>
+    <h2>A demo that cannot accidentally become a promise</h2>
+    <div class="grid2">
+      <div class="card">
+        <span class="pill">In this preview — today</span>
+        <h3 style="margin-top:.8rem">Local-only demo</h3>
+        <ul>
+          <li>The form validates entries <strong>in your browser only</strong>.</li>
+          <li><strong>Nothing is sent, stored or quoted.</strong> Submitting cannot create a lead, a price or a delivery promise.</li>
+          <li>The demo warning stays visible, so no visitor can mistake it for a live enquiry channel.</li>
+        </ul>
+      </div>
+      <div class="card white">
+        <span class="pill light">At live launch — later, separately</span>
+        <h3 style="margin-top:.8rem">A real enquiry channel</h3>
+        <ul>
+          <li>An approved backend with routing to the responsible team.</li>
+          <li>Server-side validation, anti-abuse controls, and a privacy notice with retention rules.</li>
+          <li>A verified end-to-end receipt test before launch — using a synthetic enquiry, not a real customer’s.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card blue" style="margin-top:1rem">
+      <p style="margin:0;font-size:1.05rem"><strong>The line is deliberate:</strong> today’s demo proves the layout and questions. A live service is a separate, approved release — never implied by this preview.</p>
+    </div>
+    <p class="src">Evidence: release-gate inspection of the built demo script (local handling only, no sending/storing); live requirements follow the final audit’s enquiry-channel actions.</p>
+    <div class="slide-foot"><span>Sattva · Website preview pitch</span><span>07 / 11</span></div>
+  </section>
+
+  <!-- 8 TRACKING -->
+  <section class="slide" data-title="Tracking handled safely" aria-label="Slide 8: Tracking handled safely">
+    <p class="eyebrow">Tracking handled safely</p>
+    <h2>No insecure portal. No fake “live” tracking.</h2>
+    <div class="grid2">
+      <div>
+        <div class="card">
+          <h3>What the preview refuses to show</h3>
+          <ul style="margin-bottom:0">
+            <li>No insecure IP-based portal link, and nothing auto-loads.</li>
+            <li>No shipment-number input, status dot, timeline or invented result.</li>
+          </ul>
+        </div>
+        <div class="card white" style="margin-top:.9rem">
+          <h3>What it shows instead</h3>
+          <p style="margin-bottom:.5rem">An honest requirement notice on the Tracking page:</p>
+          <p style="margin:0"><strong class="data-required">DATA REQUIRED — approved secure tracking portal URL</strong></p>
+          <p class="marker-note">Tracked in the register as DATA-TRACKING-PORTAL, with internal routes to Contact and Review for help while the portal is confirmed.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Path to a secure live integration</h3>
+        <ol class="steps">
+          <li><span><strong>Confirm the portal.</strong> Operations validates a secure HTTPS portal and the identifiers it supports.</span></li>
+          <li><span><strong>Agree the handoff.</strong> Decide a deliberate link-out versus any embed, under the portal’s own security policy.</span></li>
+          <li><span><strong>Test the fallback.</strong> Check mobile use and failure states — without querying real shipments.</span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Sattva · Website preview pitch</span><span>08 / 11</span></div>
+  </section>
+
+  <!-- 9 BUILT TO LAST -->
+  <section class="slide" data-title="Built to last" aria-label="Slide 9: Built to last">
+    <p class="eyebrow">Built to last</p>
+    <h2>Simple engineering, fewer moving parts</h2>
+    <div class="grid4">
+      <div class="card">
+        <h3>Static by design</h3>
+        <p>Plain HTML and CSS with minimal JavaScript. No database, server rendering or app runtime is needed just to read a page.</p>
+      </div>
+      <div class="card">
+        <h3>No third-party baggage</h3>
+        <p>No analytics, maps, video or font embeds auto-load in the preview. Nothing phones home while a reviewer is reading.</p>
+      </div>
+      <div class="card">
+        <h3>Accessible shell</h3>
+        <p>Skip link, keyboard-operable navigation, visible focus, a mobile menu that collapses only on small screens, and print styles that preserve every label.</p>
+      </div>
+      <div class="card">
+        <h3>Reproducible build</h3>
+        <p>Clean-install checks passed at the release gate. The code is held in a private repository with a passing CI validate job.</p>
+      </div>
+    </div>
+    <p class="small" style="margin-top:.9rem">Honest note: those accessibility features are built in; independent browser and assistive-technology validation is recorded as not yet run, and remains a follow-on check before any live launch.</p>
+    <p class="src">Evidence: release gate (clean install, typecheck and 31-page build) and private-repository CI record; design contract for skip link, focus and responsive behaviour.</p>
+    <div class="slide-foot"><span>Sattva · Website preview pitch</span><span>09 / 11</span></div>
+  </section>
+
+  <!-- 10 HONEST STATUS -->
+  <section class="slide" data-title="Honest status" aria-label="Slide 10: Honest status">
+    <p class="eyebrow">Honest status</p>
+    <h2>Preview complete · Deployment decision pending</h2>
+    <div class="grid3">
+      <div class="card blue">
+        <h3>Done now</h3>
+        <ul>
+          <li>The 31-page preview passes its release gate.</li>
+          <li>Code is in a private repository; CI validate passes and the deploy job is intentionally skipped while local-only.</li>
+          <li>Reviewers can explore everything locally, today.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Not live yet — and why</h3>
+        <ul>
+          <li>Publishing for a private repository is blocked by the current plan, and the recorded decision is to stay local-only for now.</li>
+          <li>Going live needs an explicit plan / visibility decision — the repository was never flipped public.</li>
+        </ul>
+      </div>
+      <div class="card white">
+        <h3>Awaiting business confirmation</h3>
+        <ul>
+          <li>255 register items need owner evidence before values can be published as facts.</li>
+          <li>Live enquiry backend and secure tracking are follow-on releases — not claimed today.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card" style="margin-top:1rem">
+      <p style="margin:0"><strong>No customer logos, testimonials, statistics or awards are claimed in this preview</strong> while their evidence is unconfirmed. That restraint is the point: when something appears on the future live site, it will have been checked.</p>
+    </div>
+    <p class="src">Evidence: release gate (ST-026) and deployment record (ST-027): private repository pushed, Pages blocked by plan, local-only review.</p>
+    <div class="slide-foot"><span>Sattva · Website preview pitch</span><span>10 / 11</span></div>
+  </section>
+
+  <!-- 11 CREDITS & NEXT STEPS -->
+  <section class="slide" data-title="Credits and next steps" aria-label="Slide 11: Credits and next steps">
+    <p class="eyebrow">Credits &amp; next steps</p>
+    <h2>Stock credits, and three clear next steps</h2>
+    <div class="grid2">
+      <div class="card white">
+        <h3>Photo credits — illustrative stock only</h3>
+        <p class="small">None of these photographs is a Sattva facility, vessel or site. They illustrate the preview’s layout only.</p>
+        <ul class="small" style="line-height:1.5">
+          <li><strong>hero-container-terminal.jpg</strong> — Aerial image of the Bremerhaven container terminal (view from the southeast), Carsten Steger, Wikimedia Commons, CC BY-SA 4.0<br><span class="urltext">https://creativecommons.org/licenses/by-sa/4.0/</span></li>
+          <li><strong>icd-container-terminal.jpg</strong> — Container-Terminal Bremerhaven, Olga Ernst, Wikimedia Commons, CC BY-SA 4.0<br><span class="urltext">https://creativecommons.org/licenses/by-sa/4.0/</span></li>
+          <li><strong>cfs-container-ship.jpg</strong> — NYK Themis, Downtowngal, Wikimedia Commons, CC BY-SA 4.0<br><span class="urltext">https://creativecommons.org/licenses/by-sa/4.0/</span></li>
+          <li><strong>parks-warehouse-forklift.jpg</strong> — Warehouse forklift, Thailand, Goterrestrial, Wikimedia Commons, CC BY 4.0<br><span class="urltext">https://creativecommons.org/licenses/by/4.0/</span></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Next steps</h3>
+        <ol class="steps">
+          <li><span><strong>Review the preview locally.</strong> Explore all 31 pages, the markers and the demo — nothing to install beyond opening the files.</span></li>
+          <li><span><strong>Confirm business facts via /review/.</strong> Owners supply evidence item by item; markers are replaced only with approved values.</span></li>
+          <li><span><strong>Choose the go-live hosting path.</strong> Make the plan / visibility decision, then release the live backend and tracking as separate, tested steps.</span></li>
+        </ol>
+        <p style="margin:.8rem 0 0"><span class="pill">Thank you — questions &amp; discussion</span></p>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Sattva · Website preview pitch · December 2026</span><span>11 / 11</span></div>
+  </section>
+
+</main>
+
+<nav class="controls" aria-label="Presentation controls">
+  <div class="btns">
+    <button class="navbtn secondary" id="prevBtn" type="button">← Previous</button>
+    <button class="navbtn" id="nextBtn" type="button">Next →</button>
+    <button class="navbtn secondary" id="printBtn" type="button">Print / PDF</button>
+  </div>
+  <div class="hint">Keyboard: ← → · Space · Home / End &nbsp;|&nbsp; Click the right side for next, left side for previous</div>
+</nav>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var counter = document.getElementById('counter');
+  var prev = document.getElementById('prevBtn');
+  var next = document.getElementById('nextBtn');
+  var printBtn = document.getElementById('printBtn');
+  var idx = 0;
+
+  function show(n){
+    idx = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function(s, i){
+      var on = i === idx;
+      s.classList.toggle('active', on);
+      if(on){ s.removeAttribute('aria-hidden'); } else { s.setAttribute('aria-hidden','true'); }
+    });
+    counter.textContent = 'Slide ' + (idx + 1) + ' of ' + slides.length + ' — ' + (slides[idx].getAttribute('data-title') || '');
+    document.title = 'Sattva — Website Preview Pitch · ' + (idx + 1) + '/' + slides.length + ' ' + (slides[idx].getAttribute('data-title') || '');
+    prev.disabled = idx === 0;
+    next.disabled = idx === slides.length - 1;
+    window.scrollTo(0, 0);
+    if(window.history && history.replaceState){ history.replaceState(null, '', '#' + (idx + 1)); }
+  }
+  function step(d){ show(idx + d); }
+
+  prev.addEventListener('click', function(){ step(-1); });
+  next.addEventListener('click', function(){ step(1); });
+  printBtn.addEventListener('click', function(){ window.print(); });
+
+  document.addEventListener('keydown', function(e){
+    if(e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if(e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' '){ e.preventDefault(); step(1); }
+    else if(e.key === 'ArrowLeft' || e.key === 'PageUp'){ e.preventDefault(); step(-1); }
+    else if(e.key === 'Home'){ e.preventDefault(); show(0); }
+    else if(e.key === 'End'){ e.preventDefault(); show(slides.length - 1); }
+  });
+
+  document.getElementById('deck').addEventListener('click', function(e){
+    if(e.target.closest('button') || e.target.closest('a')) return;
+    var r = this.getBoundingClientRect();
+    if((e.clientX - r.left) < r.width / 3){ step(-1); } else { step(1); }
+  });
+
+  var start = parseInt((location.hash || '').replace('#',''), 10);
+  show(isNaN(start) ? 0 : start - 1);
+})();
+</script>
+</body>
+</html>
