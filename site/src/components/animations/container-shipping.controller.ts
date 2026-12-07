@@ -27,8 +27,6 @@ function createController(root: HTMLElement) {
   let handles: Animation[] = [];
   let previousFocus: HTMLElement | null = null;
   let listeners: AbortController | null = null;
-  let observer: IntersectionObserver | null = null;
-  let isIntersecting: boolean | null = null;
   let disposed = false;
 
   function setState(next: State) {
@@ -48,22 +46,9 @@ function createController(root: HTMLElement) {
     handles = [];
   }
 
-  // Inline feedback must never play unseen. The retained observer state
-  // covers clipping; the synchronous bounds check covers playback before
-  // the first asynchronous observer callback. Floating feedback starts
-  // hidden (zero bounds), so it is exempt from both checks.
-  function isInlineVisible() {
-    if (floating) return true;
-    if (isIntersecting === false) return false;
-    const rect = root.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) return false;
-    const viewportWidth = window.innerWidth || document.documentElement.clientWidth;
-    const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
-    return (
-      rect.bottom > 0 && rect.right > 0 &&
-      rect.top < viewportHeight && rect.left < viewportWidth
-    );
-  }
+  // Playback renders as a centred fixed overlay (see the component CSS:
+  // floating always, inline while playing), so it is on screen wherever
+  // the inline poster sits; no viewport-bounds gating is needed.
 
   // Natural completion/cancellation must not remove a focused timed control.
   // Keep it until blur; only a deliberate Skip may restore focus elsewhere.
@@ -120,11 +105,6 @@ function createController(root: HTMLElement) {
       !vessel || !departure || !quay || typeof container.animate !== "function"
     ) {
       cancel("unavailable");
-      return;
-    }
-
-    if (!isInlineVisible()) {
-      cancel("idle");
       return;
     }
 
@@ -218,12 +198,6 @@ function createController(root: HTMLElement) {
     if (floating) {
       window.addEventListener("sattva:shipping-navigation-ready", consumeNavigation, options);
       consumeNavigation();
-    } else if ("IntersectionObserver" in window) {
-      observer = new IntersectionObserver((entries) => {
-        isIntersecting = entries.some((entry) => entry.isIntersecting);
-        if (!isIntersecting && state === "playing") cancel();
-      });
-      observer.observe(root);
     }
   }
 
@@ -231,9 +205,6 @@ function createController(root: HTMLElement) {
     cancel();
     listeners?.abort();
     listeners = null;
-    observer?.disconnect();
-    observer = null;
-    isIntersecting = null;
   }
 
   function onPageShow(event: PageTransitionEvent) {

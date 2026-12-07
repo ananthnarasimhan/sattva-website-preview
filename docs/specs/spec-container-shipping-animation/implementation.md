@@ -52,7 +52,7 @@ context:
 - [x] Hook valid demo feedback and cancel on invalid/reset; retain disabled-until-ready non-submit form safety.
 - [x] Update feature/UX documentation with exact scope, implementation evidence and browser support limitations.
 - [x] Apply review fixes (offscreen guard, completion-API cleanup, `--space-4` padding, body-sized Skip label) and verify feature-only: isolated HEAD export plus the six application files passed `npm run check` (97 files, 0 errors/warnings/hints) and root, `ASTRO_BASE=/preview-fixture/`, and restored-root builds (31 pages each); root output inspected (six valued header markers, unique clip IDs, hidden floating/inline states, exact unsent message, no storage APIs).
-- [ ] Commit only this feature to `main`, push, verify the `Pages` run for that SHA and fetch live HTML/assets.
+- [x] Commit only this feature to `main`, push, verify the `Pages` run for that SHA and fetch live HTML/assets. (Completed: `da4583b`; Pages run `47684472388` success including deployment; live home/request-quote/logistics pages and assets fetched.)
 
 **Acceptance Criteria:**
 - Given valid local inputs, when checked, then the unchanged unsent result appears immediately and one optional illustration plays without any data transport.
@@ -64,6 +64,8 @@ context:
 ## Spec Change Log
 
 Implementation approval came from the user's explicit implement/push request and clarification to update the default branch without a PR and update the deployed site. No additional business data was supplied.
+
+2026-12-06 (follow-up): the user asked for the animation to appear in the middle of the screen as an overlay rather than at the bottom. Playback now renders as a centred fixed nonmodal overlay in both contexts (floating navigation presentation whenever visible; inline form presentation while playing, with the inline poster otherwise retained in the form). The previous inline viewport-bounds gating/IntersectionObserver are removed because the centred overlay is on screen regardless of poster position; hidden-document and reduced-motion guards remain.
 
 ## Design Notes
 
@@ -82,9 +84,9 @@ Continuation verification (2026-12-06): feature-only export = committed HEAD (`0
 
 The user requested a written progress/remaining-work handoff before completion. See [ANIMATION_HANDOFF.md](../../../ANIMATION_HANDOFF.md) for current state, exact feature paths, concurrent edits to exclude, verification evidence and authorised push/deployment steps.
 
-- **Resolved, medium:** inline feedback could start while already offscreen because idle IntersectionObserver state was discarded. The controller now retains intersection state (reset on suspend) and synchronously checks inline viewport bounds in `play()` before unhiding; floating feedback is exempt because it starts hidden. Form status text is set before the presentation event, so it renders whether or not the illustration plays.
+- **Superseded by centred overlay (user request, 2026-12-06):** the earlier offscreen-playback fix (retained IntersectionObserver state plus synchronous inline bounds check in `play()`) was removed when playback became a centred fixed overlay — the animation is on screen regardless of inline poster position. Form status text is still set before the presentation event, so it renders whether or not the illustration plays.
 - **Resolved, conditional medium:** each `Element.animate()` handle is registered in `handles` immediately after creation and before `Animation.finished` is read; a missing completion promise throws into the outer catch, which cancels every created handle (`clearHandles()` also isolates per-handle cancel failures).
 - **Resolved, small design alignment:** panel padding is now `var(--space-4)` and the Skip button uses `1rem`; caption/provenance text remains `0.875rem`.
 - **Unverified browser hypothesis:** root transition snapshots hidden by CSS could produce a blank frame in some implementations; no browser evidence establishes this. Do not claim a defect or a pass without verification. Treatment left unchanged.
 - Blind, acceptance and edge-case static reviews are complete; the fixes above were applied 2026-12-06 and verified feature-only in an isolated export (see Verification). Shared-workspace builds were not used to certify this feature. No browser, visual, keyboard, screen-reader, print or runtime cross-document-transition verification has been performed.
-- Commit, push and Pages/live-artifact verification remain at the time of writing. Only explicit feature paths are staged; the UX contracts are staged hunk-filtered to the animation changes only, because concurrent preview-media documentation hunks in the same files belong to other work and remain unstaged.
+- Completed for `da4583b`: committed and pushed directly to `main` without a PR; Pages run `47684472388` for that exact SHA succeeded (validate + deploy jobs); live home, enquiry and logistics pages and generated assets were fetched and inspected. Only explicit feature paths were staged in that commit; the UX contracts were staged hunk-filtered to animation changes only (the concurrent preview-media hunks were subsequently committed by their owner in `b44018a`). The centred-overlay follow-up above is included with this note.
