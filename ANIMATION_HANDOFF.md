@@ -1,9 +1,9 @@
 # Shipping Animation — Progress and Remaining Work
 
 **Updated:** 6 December 2026
-**Status:** implemented locally; review fixes applied and feature-only isolated verification passed. Commit, push and Pages/deployment verification are the final step.
+**Status:** Implemented, committed, deployed and browser-verified. Final feature commit `2ccd15a`; Pages run `47723511617` succeeded (validate + deploy). Chrome animation checks 17/17; Firefox/WebKit cross-browser checks 14/14; axe-core 0 violations on five key routes at 390/1440 px. Remaining limits: no screen-reader or manual accessibility audit, and native transition frames were not inspected frame-by-frame.
 
-**Continuation (2026-12-06):** the §5 offscreen guard (retained IntersectionObserver state plus a synchronous inline viewport-bounds check in `play()`, floating feedback exempt), conditional completion-API cleanup (handle registered before `Animation.finished` is read), `--space-4` panel padding and `1rem` Skip label are applied. Verification used an isolated export (committed HEAD plus only the six application files): `npm run check` 97 files / 0 errors, root and `ASTRO_BASE=/preview-fixture/` builds 31 pages each, restored root build, and root-output inspection (six valued header markers, unique clip IDs, hidden floating vs visible inline, exact unsent message, no storage APIs). See `implementation.md` Verification. Note: `DESIGN.md`/`EXPERIENCE.md` also contain concurrent preview-media documentation hunks from other work, so they are staged hunk-filtered to the animation changes only and the media hunks remain unstaged. No browser verification has been performed.
+**Continuation (2026-12-06):** the §5 offscreen guard (retained IntersectionObserver state plus a synchronous inline viewport-bounds check in `play()`, floating feedback exempt), conditional completion-API cleanup (handle registered before `Animation.finished` is read), `--space-4` panel padding and `1rem` Skip label were applied. That offscreen guard was later superseded by the user-requested centred overlay (`2ccd15a`), which removes viewport gating because playback is always on screen. Verification used an isolated export (committed HEAD plus only the six application files): `npm run check` 97 files / 0 errors, root and `ASTRO_BASE=/preview-fixture/` builds 31 pages each, restored root build, and root-output inspection (six valued header markers, unique clip IDs, hidden floating vs visible inline, exact unsent message, no storage APIs). See `implementation.md` Verification for the final browser results.
 
 ## 1. Task and user authorisation
 
@@ -27,9 +27,9 @@ Do not create a new PR, backend, router, browser storage mechanism, package depe
 - Working repository: `/Users/ananthnarasimhan/Desktop/dev/satva website`.
 - Actual Git root is now this website folder, **not** the broad Desktop repository mentioned in older planning documents.
 - Current branch: `main`, tracking `origin/main`.
-- Baseline/current local HEAD at this handoff:
-  `0123dd40030ac039015f35ecf5801512a444bd1c`
-  — `Fix claim.value typing in service grid dedupe (CI typecheck)`.
+- Final feature commit at this handoff:
+  `2ccd15a4b5a38ed900da149dda65d960eceff7c8`
+  — `Show shipping animation as centred screen overlay`.
 - Remote: `https://github.com/ananthnarasimhan/sattva-website-preview.git`.
 - Deployed URL verified through the Pages API:
   **https://ananthnarasimhan.github.io/sattva-website-preview/**
@@ -37,7 +37,7 @@ Do not create a new PR, backend, router, browser storage mechanism, package depe
 - Repository variable `ENABLE_PAGES` was verified as `true`.
 - Push to `main` should run validation and deployment. Do not change visibility, domain or permissions merely to publish this feature.
 - No open PRs were found; no PR needs updating.
-- Git index was empty at handoff. **No animation files have been staged or committed.**
+- Git index was empty at the original handoff. The feature is now committed and pushed.
 
 Recheck Git/remote/Actions state before continuing; other agents are working concurrently.
 
@@ -56,7 +56,7 @@ Recheck Git/remote/Actions state before continuing; other agents are working con
 - `site/src/components/animations/container-shipping.controller.ts`
   - Approximately 1400ms Web Animations sequence.
   - Cancellation/generation guards, Skip/focus handling, reduced motion, visibility and BFCache lifecycle.
-  - **Has the offscreen-state issue listed in §5; fix before push.**
+  - The original offscreen-state issue in §5 was superseded by the centred overlay (`2ccd15a`); no viewport gating remains.
 - `site/src/components/animations/ShippingNavigation.astro`
   - Synchronous inline head script: `pageswap` / `pagereveal` eligibility handshake.
   - Native cross-document transition opt-in; no router/storage/navigation interception.
@@ -88,21 +88,23 @@ Recheck Git/remote/Actions state before continuing; other agents are working con
 - `docs/specs/spec-container-shipping-animation/SPEC.md`
   - Six stable capability contracts; implementation authorised/in progress.
 - `docs/specs/spec-container-shipping-animation/implementation.md`
-  - Compact implementation/acceptance tracker, `status: in-review`, baseline SHA.
-  - Five implementation/documentation tasks checked off; verification/review/commit/push/deployment task remains unchecked.
+  - Compact implementation/acceptance tracker, `status: complete`, baseline SHA.
+  - Implementation, documentation, review-fix, commit/push/deployment and final browser-verification tasks are checked off.
 - `docs/specs/spec-container-shipping-animation/.decision-log.md`
   - Planning evolution, narrowed trigger scope and direct-main/deployment authorisation.
 - `docs/ux-designs/ux-sattva-2026-12-05/DESIGN.md`
 - `docs/ux-designs/ux-sattva-2026-12-05/EXPERIENCE.md`
   - Added the narrow user-requested motion exception and paired `ContainerShippingAnimation` pattern.
-  - Both inventories now have **20 matching patterns**; token-reference mechanical checks passed.
+  - Both inventories now have **19 matching patterns**; token-reference mechanical checks passed.
   - Did not change the documents to claim browser/accessibility validation.
 
-The animation plan documents were untracked before implementation and are still untracked. The original source/audit files remain ignored/read-only and must not be force-added.
+The animation plan documents are now committed with the feature. The original source/audit files remain ignored/read-only and must not be force-added.
 
 ## 5. Review findings and work still left
 
-### Fix before release — confirmed review finding
+**Final state:** the offscreen finding below was superseded by the centred-overlay change (`2ccd15a`); the completion-API and padding fixes are applied. No release-blocking finding remains.
+
+### Superseded — offscreen inline scene
 
 **Medium: initially offscreen inline scene can animate.**
 
@@ -140,7 +142,7 @@ The animation plan documents were untracked before implementation and are still 
 - **Blind diff review:** completed; no high-confidence bugs found. Static review only.
 - **Acceptance audit:** completed; reported the offscreen issue and padding mismatch above.
 - **Edge-case review:** completed; independently confirmed the offscreen issue, identified the conditional completion-API cleanup issue, and raised the unverified snapshot-rendering question above.
-- No browser, visual, keyboard, screen-reader, print or runtime cross-document-transition verification has been performed.
+- No screen-reader or manual accessibility audit has been performed. Browser, keyboard, reduced-motion, cross-browser and automated axe checks are recorded in §6 and `implementation.md`; native transition frames were not inspected frame-by-frame.
 
 Do not treat “no high-confidence bugs found” as browser verification.
 
@@ -156,6 +158,13 @@ The implementation agent reported:
 - Generated HTML inspection: six header markers, unique SVG IDs, synchronous head script, visible inline poster, hidden floating panel, disabled demo fields and non-submit actions.
 
 **Important limitation:** other agents changed unrelated working-tree files while this was running. Those checks used the shared workspace. Verify the **feature-only committed/staged tree** independently before publishing; do not claim that a shared-tree build certifies the exact commit.
+
+### Final browser verification (2026-12-06)
+
+- Chrome (system, headless): **17/17** animation checks. Valid demo shows the exact unsent message and runs one `playing → completed` sequence; no non-GET request or storage; invalid/reset cancels; reduced motion is static; offscreen poster plays as a fixed centred overlay; initial load and non-eligible links stay idle; eligible desktop/mobile header links land and play; Skip restores focus.
+- Firefox 1572 and WebKit 2388: **14/14** cross-browser checks at 320/1440 px. Both land eligible navigation with ordinary fallback (`idle` feedback) in this headless run, run the valid demo, reflow Review, load the deck and raise no page errors.
+- Axe-core 4.11.0: **0 violations** on Home, Tariffs, Review, Request quote and the deck at 390/1440 px. The only initial finding was the preview banner sitting outside a landmark; it now sits inside the header landmark (deck: labelled `<aside>`).
+- Not covered: screen-reader/manual accessibility audit and frame-by-frame transition rendering.
 
 ### Prepared isolated export — not built yet
 
@@ -175,9 +184,9 @@ Read-only diff snapshots from before review fixes:
 - `code.diff`: animation application changes only.
 - `full.diff`: those files plus feature/UX documents.
 
-## 7. Concurrent changes — preserve and do not include accidentally
+## 7. Concurrent changes — historical (now committed)
 
-The following edits were observed but **were not made for this animation task**. Do not revert, reset, overwrite, stage or publish them as part of this feature without coordinating with their owner:
+These edits were concurrent with the animation work and have since been committed by their owners. Do not revert them; use them as context if reading this handoff retrospectively.
 
 - `docs/asset-register.md`
 - `docs/pitch-deck/index.html`
@@ -196,7 +205,7 @@ The following edits were observed but **were not made for this animation task**.
 
 This list can change. Run a fresh `git status` and inspect the exact diff before staging. If another agent edits one of the animation/shared integration paths, coordinate rather than replacing its contents.
 
-## 8. Recommended continuation order
+## 8. Recommended continuation order (historical)
 
 1. Read this handoff, `implementation.md`, and the actual current code.
 2. Read the completed review findings in §5; distinguish grounded defects from the unverified browser hypothesis.
@@ -243,6 +252,6 @@ Existing architecture records **no added test suites/frameworks**. Do not add ex
 - The demo remains a demo; user approval to implement animation did not authorise enquiry delivery or shipment tracking.
 - Retain current source colours and existing content/asset permissions. Do not replace the hero or hide outstanding business-data markers.
 
-## 10. Suggested next-agent prompt
+## 10. Suggested next-agent prompt (historical)
 
 > Read `ANIMATION_HANDOFF.md` and `docs/specs/spec-container-shipping-animation/implementation.md`. Finish the scoped shipping animation, fix the offscreen and conditional completion-API cleanup issues plus design mismatches, complete a feature-only review/build, commit only this feature, push directly to `main` without a PR, and verify the resulting GitHub Pages deployment. The user has authorised those remote actions. Preserve all unrelated concurrent edits; do not add a backend, dependencies, router, storage, test suite, or fake submission/tracking success. Report actual evidence and any remaining browser limitation.

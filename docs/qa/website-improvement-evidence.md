@@ -13,7 +13,7 @@ This record separates **source/build evidence** from browser, accessibility and 
 - The Bengaluru announcement’s repeated paragraph renders once. The duplicate opening-status claim is suppressed only because it is identical sourced text; the distinct place-spelling claim and the Bengaluru identity field still render. The multi-modal road-rail claim is also the final sentence of its description, so that sentence now renders once (the claim is shown only when it is not already contained in the description).
 - The Bengaluru image slot now shows a truthful “as published on the current website” caption because `asset-new-icd-01` is available. The “No image is shown…” caption remains only for genuinely unavailable media.
 - Footprint wording now says the names are “locations listed in the captured source”, not a claim that every site is currently operating.
-- The pitch deck (`site/public/pitch-deck/index.html`) and its source copy (`docs/pitch-deck/index.html`) now both carry `<meta name="robots" content="noindex, nofollow">` and the exact 63-character preview banner text. The two files are byte-identical (SHA-256 `48cf7dc6eabbbae488c9f2fcbf924302e9f22ebeef62df09a890f6f795c58770`).
+- The pitch deck (`site/public/pitch-deck/index.html`) and its source copy (`docs/pitch-deck/index.html`) now both carry `<meta name="robots" content="noindex, nofollow">` and the exact 63-character preview banner text. The two files are byte-identical (SHA-256 `36fdc67ffa77349969118503553e0ebf843e1004ecf230300e1e1793f7f70741`).
 - Every built HTML page (31 Astro pages + deck = 32 files) was scanned: all have the robots directive and banner text.
 
 ## Phase 2 — Tariffs and Review
@@ -76,7 +76,7 @@ These are arithmetic selections from the markup, not cold-cache browser measurem
 
 ## Browser checks (2026-12-06)
 
-Browser review was approved and run against the local root-base build using the system Google Chrome (headless, Playwright) with a local static server. This is one engine only.
+Browser review was approved and run against the local root-base build using the system Google Chrome (headless, Playwright) with a local static server. This section is Chrome only; the cross-browser and axe runs follow.
 
 | Check | Result |
 | --- | --- |
@@ -93,20 +93,45 @@ Browser review was approved and run against the local root-base build using the 
 
 **Issue found and fixed.** Review’s long field-path values (for example `logistics.homeDescriptions.cfs.claims.bondedWarehousingOnPremises`) forced the single-column `.spec-rows` grid track to their full unbroken width, producing a 700 px document at a 320 px viewport. Adding `grid-template-columns: minmax(0, 1fr)` to the shared `.spec-rows > div` base rule keeps the track at container width so `overflow-wrap` can break the paths. After the fix, all 32 built pages pass 320/390 px reflow.
 
-The shared build used for these checks also contained the separate in-progress shipping-animation work. That animation was not exercised or approved by these checks; its own handoff records remaining fixes and verification.
+The shared build used for these checks also contained the separate shipping-animation work. That animation is verified separately in its own handoff and spec; these checks cover the website improvements.
+
+## Cross-browser and automated accessibility (2026-12-06)
+
+Firefox 1572 and WebKit 2388 (Playwright builds) were run against the same local build at 320 and 1440 px.
+
+| Check | Firefox | WebKit |
+| --- | --- | --- |
+| Home renders at 320 px, one H1, 3 shortcuts, hero loaded, no overflow | pass | pass |
+| Home renders at 1440 px with desktop nav and loaded hero | pass | pass |
+| Allowlisted header navigation lands normally | pass | pass |
+| Review reflows at 320 px with 255 entries | pass | pass |
+| Valid demo keeps the exact unsent message and starts the illustration | pass (`playing`) | pass (`playing`) |
+| Deck loads with `noindex` and banner | pass | pass |
+| No uncaught page errors | pass | pass |
+
+Result: **14/14** cross-browser checks passed. In Firefox and WebKit the header navigation still landed at `/logistics/` with feedback state `idle`; those engines did not expose a running native cross-document transition in this headless run, so ordinary navigation was used as intended.
+
+Axe-core 4.11.0 was run on Home, Tariffs, Review, Request quote and the deck at 390 and 1440 px, with the WCAG 2.0/2.1/2.2 A/AA and best-practice rule sets.
+
+- First run: **one moderate `region` finding on all 10 runs** — the preview banner sat outside any landmark.
+- Fix: the banner now sits inside the existing `<header class="site-header">` banner landmark; the deck’s banner is wrapped in a labelled `<aside>` so its full-bleed layout is unchanged.
+- Re-run: **0 violations across 10 page/width runs.**
+
+This is automated rule checking, not a screen-reader or manual accessibility audit.
 
 ## Deployment (2026-12-06)
 
 - Commit `b44018a` (this work) was pushed to `main`; GitHub Actions run `47684613814` passed both the validate and deploy jobs.
-- Live preview: <https://ananthnarasimhan.github.io/sattva-website-preview/> (`last-modified` 2026-12-06 18:20:47 GMT at check time).
+- The animation owner’s centred-overlay follow-up `2ccd15a` was then pushed; Pages run `47723511617` passed validation and deployment.
+- Live preview: <https://ananthnarasimhan.github.io/sattva-website-preview/> (`last-modified` 2026-12-06 18:20:47 GMT at the earlier check).
 - Live smoke checks: Home returns 200 with five base-prefixed hero renditions; shortcuts are `/locations/`, `/tariffs/`, `/contact/` under the repository base; the Home main content has exactly one Tariffs link (the shortcut). The hero selected the 480 px rendition at 320 and 390 px and 768 px at 1440 px, with `loading="eager"` and `fetchpriority="high"`.
 - Live Review at 320 px: 255 issue entries, 0 broken anchors, no page-level horizontal overflow. Live Tariffs: 7 jump links, 0 broken targets. Live deck: 200, `noindex, nofollow`, preview banner.
-- The preceding animation commit `da4583b` was already deployed. These checks cover the website-improvement changes; they are not a verification of the animation behaviour.
+- The preceding animation commits `da4583b` and `2ccd15a` were already deployed. The interaction results for that feature are recorded in [`ANIMATION_HANDOFF.md`](../../ANIMATION_HANDOFF.md) and its implementation spec.
 
 ## Not checked (and therefore not claimed)
 
-- Browsers other than Chrome, screen-reader behaviour, and physical-device readability.
+- Screen-reader behaviour and physical-device readability. Axe is automated rule checking only.
 - Real-device cold-cache transfer; the byte figures above are local resource-timing measurements, not a network benchmark.
-- Animation interaction, reduced-motion and cross-document transition behaviour (separate work).
+- Frame-by-frame rendering of native cross-document transitions. The checks confirm that eligible navigation lands and the feedback state runs; they do not certify every transition frame in every engine.
 
-The current working tree also contains separate animation work (an animation spec and `site/src/components/animations/`). It was present during the final verification and was not modified by this plan.
+The separate animation work is now committed; it was not modified by the website-improvement implementation, and its own records cover its verification.

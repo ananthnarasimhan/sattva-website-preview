@@ -2,7 +2,7 @@
 title: Scoped shipping interaction feedback
 type: feature
 created: 2026-12-06
-status: in-review
+status: complete
 baseline_commit: 0123dd40030ac039015f35ecf5801512a444bd1c
 context:
   - site/src/styles/global.css
@@ -51,8 +51,9 @@ context:
 - [x] Mark exactly the three header destinations in both menus and mount feedback; do not mark footer/body links.
 - [x] Hook valid demo feedback and cancel on invalid/reset; retain disabled-until-ready non-submit form safety.
 - [x] Update feature/UX documentation with exact scope, implementation evidence and browser support limitations.
-- [x] Apply review fixes (offscreen guard, completion-API cleanup, `--space-4` padding, body-sized Skip label) and verify feature-only: isolated HEAD export plus the six application files passed `npm run check` (97 files, 0 errors/warnings/hints) and root, `ASTRO_BASE=/preview-fixture/`, and restored-root builds (31 pages each); root output inspected (six valued header markers, unique clip IDs, hidden floating/inline states, exact unsent message, no storage APIs).
+- [x] Apply review fixes (completion-API cleanup, `--space-4` padding, body-sized Skip label; the earlier offscreen guard was later replaced by the centred overlay) and verify feature-only: isolated HEAD export plus the six application files passed `npm run check` (97 files, 0 errors/warnings/hints) and root, `ASTRO_BASE=/preview-fixture/`, and restored-root builds (31 pages each); root output inspected (six valued header markers, unique clip IDs, hidden floating/inline states, exact unsent message, no storage APIs).
 - [x] Commit only this feature to `main`, push, verify the `Pages` run for that SHA and fetch live HTML/assets. (Completed: `da4583b`; Pages run `47684472388` success including deployment; live home/request-quote/logistics pages and assets fetched.)
+- [x] Browser verification of the final centred-overlay behaviour in Chrome, Firefox and WebKit; keyboard Skip path, reduced motion, eligible/non-eligible navigation and automated axe checks. Results below.
 
 **Acceptance Criteria:**
 - Given valid local inputs, when checked, then the unchanged unsent result appears immediately and one optional illustration plays without any data transport.
@@ -80,6 +81,8 @@ The small navigation bridge must register in the head before pagereveal, remain 
 
 Continuation verification (2026-12-06): feature-only export = committed HEAD (`0123dd4`) plus only the six application files, built in a temporary directory outside the shared workspace. `npm run check`: 97 files, zero errors/warnings/hints. `npm run build`: 31 pages. `ASTRO_BASE=/preview-fixture/ npm run build`: 31 pages with `/preview-fixture/` links. Restored root build: 31 pages. Root output inspected: exactly six valued `data-shipping-route` anchors (logistics/allied/tariffs ×2) and no footer markers; synchronous `pageswap` head script present; floating header instance starts hidden and inline demo instance visible; per-instance clip IDs unique; exact string "Demo inputs valid. Nothing was sent, stored, or quoted." present; no `localStorage`/`sessionStorage` in checked pages. This is static/typecheck/build evidence only — not a browser pass.
 
+Browser verification (2026-12-06, final centred-overlay build): Chrome (system, headless via Playwright) passed **17/17** scripted checks: exact unsent message; one inline run then `completed`; no non-GET requests; no browser storage; decorative SVG and named Skip; invalid/reset cancellation; reduced motion; offscreen poster now plays as a fixed, centred, in-viewport overlay; initial load and non-eligible links stay `idle`; eligible desktop and mobile header links land normally and play; Skip restores focus without a hidden focus stop. Firefox 1572 and WebKit 2388 passed **14/14** cross-browser checks at 320/1440 px (Home, header navigation, Review reflow, valid demo, deck, no page errors). In those headless engines the header link landed with feedback `idle` (ordinary navigation), which is the documented fallback. Axe-core 4.11.0 found **0 violations** on Home, Tariffs, Review, Request quote and the deck at 390/1440 px after the preview banner was moved into a landmark. No screen-reader or manual accessibility audit was performed, and transition frames were not inspected frame-by-frame.
+
 ## Review Findings / Handoff
 
 The user requested a written progress/remaining-work handoff before completion. See [ANIMATION_HANDOFF.md](../../../ANIMATION_HANDOFF.md) for current state, exact feature paths, concurrent edits to exclude, verification evidence and authorised push/deployment steps.
@@ -88,5 +91,6 @@ The user requested a written progress/remaining-work handoff before completion. 
 - **Resolved, conditional medium:** each `Element.animate()` handle is registered in `handles` immediately after creation and before `Animation.finished` is read; a missing completion promise throws into the outer catch, which cancels every created handle (`clearHandles()` also isolates per-handle cancel failures).
 - **Resolved, small design alignment:** panel padding is now `var(--space-4)` and the Skip button uses `1rem`; caption/provenance text remains `0.875rem`.
 - **Unverified browser hypothesis:** root transition snapshots hidden by CSS could produce a blank frame in some implementations; no browser evidence establishes this. Do not claim a defect or a pass without verification. Treatment left unchanged.
-- Blind, acceptance and edge-case static reviews are complete; the fixes above were applied 2026-12-06 and verified feature-only in an isolated export (see Verification). Shared-workspace builds were not used to certify this feature. No browser, visual, keyboard, screen-reader, print or runtime cross-document-transition verification has been performed.
+- Blind, acceptance and edge-case static reviews are complete; the fixes above were applied 2026-12-06 and verified feature-only in an isolated export (see Verification). Shared-workspace builds were not used to certify this feature. Browser verification of the final overlay build is recorded above; it is not a screen-reader or manual accessibility sign-off.
 - Completed for `da4583b`: committed and pushed directly to `main` without a PR; Pages run `47684472388` for that exact SHA succeeded (validate + deploy jobs); live home, enquiry and logistics pages and generated assets were fetched and inspected. Only explicit feature paths were staged in that commit; the UX contracts were staged hunk-filtered to animation changes only (the concurrent preview-media hunks were subsequently committed by their owner in `b44018a`). The centred-overlay follow-up above is included with this note.
+- Completed for `2ccd15a` (centred overlay): pushed to `main`; Pages run `47723511617` succeeded including deployment. The overlay, reduced-motion, Skip-focus, eligible/non-eligible navigation and cross-browser fallback results above apply to this build.
