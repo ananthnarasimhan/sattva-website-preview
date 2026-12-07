@@ -123,9 +123,11 @@ This is automated rule checking, not a screen-reader or manual accessibility aud
 
 - Commit `b44018a` (this work) was pushed to `main`; GitHub Actions run `47684613814` passed both the validate and deploy jobs.
 - The animation owner’s centred-overlay follow-up `2ccd15a` was then pushed; Pages run `47723511617` passed validation and deployment.
+- The landmark fix and this verification record were committed as `aa3e45b`; Pages run `47724185900` passed validation and deployment.
 - Live preview: <https://ananthnarasimhan.github.io/sattva-website-preview/> (`last-modified` 2026-12-06 18:20:47 GMT at the earlier check).
 - Live smoke checks: Home returns 200 with five base-prefixed hero renditions; shortcuts are `/locations/`, `/tariffs/`, `/contact/` under the repository base; the Home main content has exactly one Tariffs link (the shortcut). The hero selected the 480 px rendition at 320 and 390 px and 768 px at 1440 px, with `loading="eager"` and `fetchpriority="high"`.
 - Live Review at 320 px: 255 issue entries, 0 broken anchors, no page-level horizontal overflow. Live Tariffs: 7 jump links, 0 broken targets. Live deck: 200, `noindex, nofollow`, preview banner.
+- Live after `aa3e45b`: the banner is inside `header.site-header`; the deck banner is inside `aside[aria-label="Preview notice"]`; axe-core reports 0 violations on the same five routes at 390/1440 px; the valid demo shows the exact message, plays a fixed centred overlay and reaches `completed`; an eligible mobile header link lands on `/logistics/` and plays the feedback.
 - The preceding animation commits `da4583b` and `2ccd15a` were already deployed. The interaction results for that feature are recorded in [`ANIMATION_HANDOFF.md`](../../ANIMATION_HANDOFF.md) and its implementation spec.
 
 ## Not checked (and therefore not claimed)

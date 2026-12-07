@@ -164,6 +164,7 @@ The implementation agent reported:
 - Chrome (system, headless): **17/17** animation checks. Valid demo shows the exact unsent message and runs one `playing → completed` sequence; no non-GET request or storage; invalid/reset cancels; reduced motion is static; offscreen poster plays as a fixed centred overlay; initial load and non-eligible links stay idle; eligible desktop/mobile header links land and play; Skip restores focus.
 - Firefox 1572 and WebKit 2388: **14/14** cross-browser checks at 320/1440 px. Both land eligible navigation with ordinary fallback (`idle` feedback) in this headless run, run the valid demo, reflow Review, load the deck and raise no page errors.
 - Axe-core 4.11.0: **0 violations** on Home, Tariffs, Review, Request quote and the deck at 390/1440 px. The only initial finding was the preview banner sitting outside a landmark; it now sits inside the header landmark (deck: labelled `<aside>`).
+- Live after `aa3e45b` (Pages run `47724185900`): the demo shows the exact message, plays a fixed centred overlay and reaches `completed`; an eligible mobile header link lands on `/logistics/` and plays; live axe reports 0 violations on the same five routes.
 - Not covered: screen-reader/manual accessibility audit and frame-by-frame transition rendering.
 
 ### Prepared isolated export — not built yet
