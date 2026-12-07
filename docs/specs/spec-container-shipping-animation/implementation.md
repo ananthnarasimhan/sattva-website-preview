@@ -66,7 +66,7 @@ context:
 
 Implementation approval came from the user's explicit implement/push request and clarification to update the default branch without a PR and update the deployed site. No additional business data was supplied.
 
-2026-12-06 (follow-up): the user asked for the animation to appear in the middle of the screen as an overlay rather than at the bottom. Playback now renders as a centred fixed nonmodal overlay in both contexts (floating navigation presentation whenever visible; inline form presentation while playing, with the inline poster otherwise retained in the form). The previous inline viewport-bounds gating/IntersectionObserver are removed because the centred overlay is on screen regardless of poster position; hidden-document and reduced-motion guards remain.
+2026-12-06 (follow-up): the user asked for the animation to appear in the middle of the screen as an overlay rather than at the bottom. Playback now renders as a centred fixed nonmodal overlay in both contexts (floating navigation presentation whenever visible; inline form presentation while playing, with the inline poster otherwise retained in the form). The previous inline viewport-bounds gating/IntersectionObserver are removed because the centred overlay is on screen regardless of poster position; hidden-document and reduced-motion guards remain. Presentation follows a loading-spinner pattern (full-viewport dim backdrop with the animation centred, dismissible by Skip/Escape) per user clarification after the first centred-panel version still read as bottom placement.
 
 ## Design Notes
 

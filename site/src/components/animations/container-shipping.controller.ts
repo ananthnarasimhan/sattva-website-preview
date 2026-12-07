@@ -81,6 +81,11 @@ function createController(root: HTMLElement) {
     settleControl();
   }
 
+  // The spinner-style overlay is dismissible by Escape as well as Skip.
+  function onEscape(event: KeyboardEvent) {
+    if (event.key === "Escape" && state === "playing") onSkip();
+  }
+
   function play() {
     if (disposed || !listeners || document.hidden || !root.isConnected) return;
     clearHandles();
@@ -192,6 +197,7 @@ function createController(root: HTMLElement) {
     skip?.addEventListener("click", onSkip, options);
     skip?.addEventListener("blur", onBlur, options);
     document.addEventListener("visibilitychange", onVisibility, options);
+    window.addEventListener("keydown", onEscape, options);
     motion?.addEventListener?.("change", onMotion, options);
     host?.addEventListener("sattva:shipping-play", play, options);
     host?.addEventListener("sattva:shipping-cancel", () => cancel(), options);

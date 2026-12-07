@@ -82,36 +82,50 @@ const { instanceId, context, variant } = Astro.props;
   }
 
   /*
-   * Centred screen overlay: floating navigation feedback whenever it is
-   * visible, and inline form playback while it is playing (the inline
-   * poster otherwise stays in the form). `left` is physical so the
-   * translate centring is correct in RTL too. The small nonmodal panel
-   * never intercepts page actions except Skip.
+   * Loading-spinner style overlay: full-viewport dim backdrop with the
+   * animation centred on screen. Applies to floating navigation feedback
+   * whenever it is visible, and to inline form playback while playing
+   * (the inline poster otherwise stays in the form). The run is ~1.4s
+   * and dismissible via Skip/Escape; the backdrop blocks page clicks
+   * only for that run.
    */
   .shipping-feedback--floating,
   .shipping-feedback--inline[data-state="playing"] {
     position: fixed;
-    z-index: 10;
-    inset-block-start: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: min(18rem, calc(100% - 2rem));
-    max-height: calc(100dvh - 2rem);
+    inset: 0;
+    z-index: 60;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: var(--space-3);
+    padding: var(--space-4);
     overflow-y: auto;
-    pointer-events: none;
+    border: 0;
+    /* --color-ink (#272627) at 55%, with a token-derived upgrade. */
+    background: rgb(39 38 39 / 0.55);
+    background: color-mix(in srgb, var(--color-ink) 55%, transparent);
   }
 
-  .shipping-feedback--floating {
-    border-color: var(--color-supporting-ink);
+  .shipping-feedback--floating :global(.shipping-scene),
+  .shipping-feedback--inline[data-state="playing"] :global(.shipping-scene) {
+    width: min(20rem, calc(100vw - 2rem));
   }
 
-  .shipping-feedback--floating button,
-  .shipping-feedback--inline[data-state="playing"] button {
-    pointer-events: auto;
+  .shipping-feedback--floating .shipping-feedback__copy,
+  .shipping-feedback--inline[data-state="playing"] .shipping-feedback__copy {
+    text-align: center;
+  }
+
+  .shipping-feedback--floating .shipping-feedback__copy p,
+  .shipping-feedback--inline[data-state="playing"] .shipping-feedback__copy p {
+    max-width: 20rem;
+    color: var(--color-canvas);
   }
 
   @media print {
-    .shipping-feedback {
+    .shipping-feedback,
+    .shipping-feedback--floating,
+    .shipping-feedback--inline[data-state="playing"] {
       display: none;
     }
   }
