@@ -2,7 +2,7 @@
 name: Sattva Logistics Preview Experience
 description: Behavioral peer contract for the selected Option C static review preview.
 status: review-ready
-updated: 2026-12-05
+updated: 2026-12-09
 visual_direction: selected-option-c
 user_selection: option-c
 validation_status: not-run
@@ -214,15 +214,15 @@ Target applicable WCAG 2.2 AA; this is a specification, not a compliance result.
 - Preserve logical DOM/focus order when modules stack; no focus trap or positive tabindex. Native disclosure exposes name/open state. Focus remains visible/unobscured, including fragments/error links and local scroll areas.
 - Preferred controls `{layout.target-preferred}` (44px at default size); applicable AA target criterion is 24×24 CSS px with exceptions, not a blanket 44px minimum. Adjacent inline links retain adequate spacing/readability.
 - Body `{typography.body.fontSize}`, controls/gaps `{typography.label.fontSize}`, provenance no smaller than `{typography.small.fontSize}`. Support 200% text zoom, 400% reflow and 320px viewport without page-level horizontal scroll; never clip long strong labels or shrink them to fit.
-- Visual contrast uses DESIGN.md's approved pairings, not legacy low-contrast grey or extra tints. Forced-colors/no-CSS/monochrome still communicates labels/IDs and selected state without color alone.
+- Visual contrast uses DESIGN.md's approved pairings (§Colors token table, including the Route B pairings adopted 9 December 2026: white on `brand-blue-deep` ≈11.4:1, `photo-ink` ≈16.1:1, `brand-blue-bright` ≈4.9:1, `sustain-green` ≈5.3:1, `sustain-green-deep` ≈9.1:1, ink on `sand` ≈13.4:1; `accent-amber` ≈3.5:1 is large-text/graphics only, never body copy) — not legacy low-contrast grey or unlisted tints. Over-photo text must meet its target against the scrim at the worst image region used. Forced-colors/no-CSS/monochrome still communicates labels/IDs and selected state without color alone.
 - Forms have visible labels/required indication, sensible input types, character bounds, linked errors/summary and polite local result announcements. Do not announce all static gap markers as alerts on load.
 - Informative approved images have accurate alt; true decoration empty alt/hidden. Unknown image identity is a data issue, not a guessed alt. Logo link has useful Home name; no visual-only map/award/client meaning.
-- No ambient autoplay/counters/parallax; the explicitly requested demo/three-header-link illustration is the only scoped motion exception. Respect reduced motion, with no motion required to understand or use any flow.
+- No ambient autoplay/counters/parallax. Two scoped motion exceptions only: (a) the explicitly requested demo/three-header-link shipping illustration, whose limits are unchanged; and (b) the **Route B scroll-reveal exception (owner-selected, 9 December 2026)** — one-shot reveal/stagger, SVG line-draw and photo image-settle on **Home** sections only (other pages only after Home review). Route B guardrails: the hidden pre-reveal state is applied only after JS adds a class to `<html>`; no-JS, print and `prefers-reduced-motion: reduce` users always see the final state immediately, and content is never gated on animation completion; motion is transform/opacity only (SVG `stroke-dashoffset` line-draw excepted), fired once via a single observer/controller with no per-section scroll listeners; no parallax, autoplay/ken-burns loops, carousels or animated counters by default (statistics numerals stay static). Respect reduced motion — including a mid-page OS setting change cancelling pending work — with no motion required to understand or use any flow, and the sticky header/scroll-padding must not obscure revealed or focused targets.
 - Print shows all essential narrative/specs/issue labels and IDs, with bold/bordered gap distinction in monochrome, repeating table headings where needed. Avoid splitting short records but allow long ones to paginate; no fixed heights or essential content hidden in closed disclosures.
 
 ## Responsive & Platform
 
-Engineering dimensions, not approved brand facts: below `{layout.breakpoint-compact}` one column/stacked actions; medium `{layout.breakpoint-medium}` enables Home's asymmetric lead/photo and 7/5 then 5/7 service layout; wide `{layout.breakpoint-wide}` permits full masthead navigation and three-part record band. Margins `{spacing.margin-mobile}` → `{spacing.margin-medium}` → `{spacing.margin-wide}`, max `{layout.content-max}`. If content/zoom needs more space, collapse earlier rather than force the breakpoint.
+Engineering dimensions, not approved brand facts: below `{layout.breakpoint-compact}` one column/stacked actions; medium `{layout.breakpoint-medium}` enables Home's asymmetric lead/photo and the equal 2×2 service grid (owner symmetric request, 9 December 2026 — supersedes the earlier 7/5 then 5/7 layout); wide `{layout.breakpoint-wide}` permits full masthead navigation and three-part record band. Margins `{spacing.margin-mobile}` → `{spacing.margin-medium}` → `{spacing.margin-wide}`, max `{layout.content-max}`. If content/zoom needs more space, collapse earlier rather than force the breakpoint.
 
 Small screens retain every candidate, marker, source qualifier and tariff state. Label/value facts stack; essential comparison content is not removed. No mandatory hover, landscape orientation, installed app or camera/location permission. Link/document behavior remains native browser behavior; no guarantee an external PDF viewer exists.
 

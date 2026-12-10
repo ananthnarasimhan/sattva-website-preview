@@ -12,9 +12,15 @@
  * browser-verified and neither is this stylesheet beyond build inspection.
  *
  * Imported once by PreviewLayout.astro. System fonts only — no remote
- * requests. No tints, gradients, alpha variants, or extra palette colours:
- * exactly the eight DESIGN colours below, plus black/white print and
- * forced-colours system values in those media queries only.
+ * requests. Colours are the DESIGN.md token set as amended by the Route B
+ * Home-differentiation exception (owner-selected 2026-12-09): the eight
+ * original tokens plus the seven Route B tokens below. The only gradients
+ * are linear photo scrims in photo-ink/brand-blue-deep (alpha allowed
+ * solely for scrims and the stock caption chip on photo bands) and the
+ * specified solid-token band gradients (e.g. sustain-green →
+ * sustain-green-deep); no other tints, gradients or alpha surfaces, and
+ * data-required red stays markers/errors only. Black/white print and
+ * forced-colours system values appear in those media queries only.
  */
 
 /* ------------------------------------------------------------------ */
@@ -22,7 +28,7 @@
 /* ------------------------------------------------------------------ */
 
 :root {
-  /* Colours — DESIGN.md `colors:` (use exactly these eight) */
+  /* Colours — DESIGN.md `colors:` (eight originals + Route B tokens) */
   --color-brand-blue: #275AA9;
   --color-ink: #272627;
   --color-header: #383847;
@@ -31,6 +37,15 @@
   --color-divider: #EEEEEE;
   --color-supporting-ink: #4C4C58;
   --color-data-required: #B91C1C;
+  /* Route B tokens (DESIGN.md §Colors, owner-selected 2026-12-09;
+     Home first). accent-amber is large-text/graphics only. */
+  --color-brand-blue-deep: #1B3A66;
+  --color-photo-ink: #14213A;
+  --color-brand-blue-bright: #2F6FD0;
+  --color-sustain-green: #1E7A4C;
+  --color-sustain-green-deep: #14532D;
+  --color-accent-amber: #C77400;
+  --color-sand: #F5F1E8;
 
   /* Semantic aliases for shell/primitive rules (same values, no new hex) */
   --color-text: var(--color-ink);
@@ -75,6 +90,10 @@
   --radius-sm: 2px;
   --radius-md: 4px;
   --radius: var(--radius-sm);
+  /* Large radius for the screenshot-style stat/feature cards (owner
+     request 2026-12-09): rounded white cards on the light panel ground. */
+  --radius-lg: 1rem;
+  --card-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 0.5rem 1.5rem rgb(0 0 0 / 0.05);
 
   color-scheme: light;
 }
@@ -91,6 +110,9 @@
 
 html {
   text-size-adjust: 100%;
+  /* Room for the sticky header (below) so anchored targets and the
+     skip-link destination are not obscured when scrolled to. */
+  scroll-padding-top: 9rem;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -107,6 +129,11 @@ body {
   font-size: 1rem;
   line-height: 1.6;
   overflow-wrap: break-word;
+  /* `clip`, not `hidden`: prevents page-level horizontal scroll from the
+     Route B 100vw band breakout (100vw includes the classic scrollbar)
+     without creating a scroll container that would break the sticky
+     header. Browsers without `clip` simply ignore it. */
+  overflow-x: clip;
 }
 
 /* DESIGN type roles: H1 = page-title (interior) / display (Home only,
@@ -199,6 +226,10 @@ pre {
 
 .surface-brand-blue :focus-visible,
 .surface-header :focus-visible,
+.band--deep :focus-visible,
+.band--ink :focus-visible,
+.band--green :focus-visible,
+.photo-band :focus-visible,
 .site-footer :focus-visible {
   outline-color: var(--color-canvas);
   box-shadow: 0 0 0 var(--focus-offset) var(--color-ink);
@@ -257,8 +288,144 @@ a:focus-visible {
    EvidenceLink/SiteNavigation). Supporting-ink is never used on blue. */
 .surface-brand-blue a,
 .surface-header a,
+.band--deep a,
+.band--ink a,
+.band--green a,
+.photo-band a,
 .site-footer a {
   color: var(--color-canvas);
+}
+
+/* ------------------------------------------------------------------ */
+/* Route B bands + photo bands + scroll reveal (DESIGN.md §Colors/    */
+/* §Elevation as amended 2026-12-09; Home first). `.band` breaks out  */
+/* of the centred `.shell-container` column (`.site-main` itself has  */
+/* no max-width): 100vw includes the classic scrollbar width, so the  */
+/* body `overflow-x: clip` above absorbs the excess — there is no     */
+/* page-level horizontal scroll. Inner constraint mirrors            */
+/* `.shell-container` gutters (1rem → 1.5rem at 48rem → 2rem wide).   */
+/* ------------------------------------------------------------------ */
+
+.band {
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  padding-block: var(--space-8);
+  min-width: 0;
+}
+
+.band__inner {
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding-inline: var(--space-4);
+  min-width: 0;
+}
+
+@media (min-width: 48rem) {
+  .band__inner {
+    padding-inline: var(--space-5);
+  }
+}
+
+@media (min-width: 64rem) {
+  .band__inner {
+    padding-inline: var(--space-6);
+  }
+}
+
+.band--sand {
+  background: var(--color-sand);
+}
+
+.band--deep {
+  background: var(--color-brand-blue-deep);
+  color: var(--color-canvas);
+}
+
+.band--ink {
+  background: var(--color-photo-ink);
+  color: var(--color-canvas);
+}
+
+.band--green {
+  background: linear-gradient(135deg, var(--color-sustain-green), var(--color-sustain-green-deep));
+  color: var(--color-canvas);
+}
+
+.band--canvas {
+  background: var(--color-canvas);
+}
+
+/* Photo band: absolutely-positioned media under a linear photo-ink
+   scrim; text never sits directly on the photograph (DESIGN §Colors).
+   `.photo-band__scrim--bottom` (alias `.photo-band--video-scrim`) is
+   the bottom-up variant for caption-led bands. */
+.photo-band {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.photo-band__media {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+
+.photo-band__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.photo-band__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgb(20 33 58 / 0.92), rgb(20 33 58 / 0.62) 55%, rgb(20 33 58 / 0.30));
+}
+
+.photo-band__scrim--bottom,
+.photo-band--video-scrim .photo-band__scrim {
+  background: linear-gradient(0deg, rgb(20 33 58 / 0.88), rgb(20 33 58 / 0.35));
+}
+
+.photo-band__content {
+  position: relative;
+  z-index: 1;
+}
+
+.photo-band__caption {
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 1;
+  background: rgb(20 33 58 / 0.78);
+  color: var(--color-canvas);
+  padding: var(--space-2) var(--space-3);
+  font-size: 0.875rem;
+}
+
+/* One-shot scroll reveal: the hidden pre-reveal state exists only once
+   JS adds `.route-b-reveal` (to <html>); no-JS users never see it, and
+   reduced-motion/print rules below always restore the final state. */
+.route-b-reveal [data-reveal] {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.3s ease var(--reveal-delay, 0ms), transform 0.3s ease var(--reveal-delay, 0ms);
+}
+
+.route-b-reveal [data-reveal].is-revealed {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -301,7 +468,14 @@ a:focus-visible {
 /* White masthead: logo (home link) + primary navigation               */
 /* ------------------------------------------------------------------ */
 
+/* Sticky masthead: stays pinned to the top of the viewport while
+   scrolling (banner included, since it lives inside the header).
+   z-index 50 sits below the shipping-feedback overlay (60) and the
+   skip link (100) so neither is covered by the header. */
 .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
   background-color: var(--color-canvas);
   border-bottom: 1px solid var(--color-divider);
 }
@@ -739,6 +913,102 @@ a.site-footer__wordmark {
   min-width: 0;
 }
 
+/* Stat-band recipe (screenshot-style numbers section): centred heading
+   and qualifier on the light panel ground, then white rounded cards
+   each carrying one large value over a small label. Page lanes own the
+   values (always via EvidenceText); this recipe owns only the layout.
+   The <dl> keeps dt (label) before dd (value) in DOM order for assistive
+   tech; flex order presents the value first, as in the reference design. */
+.stat-band {
+  background-color: var(--color-panel);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6) var(--space-4);
+  min-width: 0;
+}
+
+@media (min-width: 48rem) {
+  .stat-band {
+    padding: var(--space-8) var(--space-6);
+  }
+}
+
+.stat-band__head {
+  text-align: center;
+  max-width: 52rem;
+  margin: 0 auto var(--space-7);
+  min-width: 0;
+}
+
+.stat-band__title {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.stat-band__subtitle {
+  margin: var(--space-4) auto 0;
+  max-width: 65ch;
+  color: var(--color-supporting-ink);
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 30rem) {
+  .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+}
+
+@media (min-width: 64rem) {
+  .stat-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-2);
+  align-items: center;
+  text-align: center;
+  background-color: var(--color-canvas);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--card-shadow);
+  padding: var(--space-6) var(--space-4);
+  min-width: 0;
+}
+
+.stat-card dt {
+  order: 2;
+  margin: 0;
+  color: var(--color-supporting-ink);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.stat-card dd {
+  order: 1;
+  margin: 0;
+  color: var(--color-ink);
+  font-size: clamp(1.875rem, 3.5vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
 /* SpecificationRows recipe (<dl> label/value; page lanes own markup).
    Supporting-ink labels, ink values, divider rules, spacing-4 padding;
    stacks label-over-value by default, side-by-side from 30rem only
@@ -953,10 +1223,54 @@ a.data-required-link:hover {
   .surface-brand-blue,
   .surface-header,
   .surface-panel,
-  .module-lead {
+  .module-lead,
+  .stat-band,
+  .stat-card,
+  .band--sand {
     background-color: #ffffff;
     color: #000000;
     border-color: #000000;
+  }
+
+  /* Route B dark/green bands + photo bands print as plain white with
+     ink text and a border; photographs and scrims are dropped. */
+  .band--deep,
+  .band--ink,
+  .band--green {
+    background: #ffffff;
+    background-image: none;
+    color: #000000;
+    border: 1px solid #000000;
+  }
+
+  .band--deep a,
+  .band--ink a,
+  .band--green a,
+  .photo-band a {
+    color: #000000;
+  }
+
+  .photo-band__media,
+  .photo-band__scrim {
+    display: none;
+  }
+
+  .photo-band__caption {
+    background: #ffffff;
+    color: #000000;
+    border: 1px solid #000000;
+  }
+
+  /* Revealed-or-not, print always shows the final state. */
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  /* A sticky header would repeat/overlay across printed pages. */
+  .site-header {
+    position: static;
   }
 
   /* Expand the disclosure in print so navigation is not lost when the

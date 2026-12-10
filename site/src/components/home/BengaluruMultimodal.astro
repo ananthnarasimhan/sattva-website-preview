@@ -12,6 +12,14 @@
  * ResponsiveAsset; the Bengaluru image is available and carries a
  * truthful as-published caption, while the multi-modal slot keeps
  * the unavailable-media wording.
+ *
+ * Route B (docs/home-section-route-b-plan.md §6 rows 5a/5b): the
+ * Bengaluru section is a photo band (asset-new-icd-01 decorative
+ * background, as-published caption chip kept) with its text in a
+ * solid white card in normal flow; the multi-modal section is a
+ * photo-ink band with a decorative schematic SVG route diagram
+ * (line-draw on reveal) and its asset-multimodal-01 gap slot kept.
+ * All EvidenceText/claim-preservation logic below is unchanged.
  */
 import type { EvidenceField } from "../../contracts/evidence-field";
 import { getHomeLogisticsDescriptionById } from "../../content/logistics/services";
@@ -73,76 +81,118 @@ const bengaluruImageAvailable = bengaluruImage?.status === "available";
 
 {
   bengaluruAnnouncement && (
-    <section class="home-narrative" aria-labelledby="home-bengaluru-title">
-      <h2 id="home-bengaluru-title">Bengaluru announcement</h2>
-      <p class="home-narrative-framing">
-        Captured Home announcement about Bengaluru, shown as a
-        dated-announcement snapshot — not as
-        verified current operating status.
-      </p>
-      <div class="home-narrative-grid">
-        <div class="home-narrative-text">
-          <p class="home-captured-heading">
-            Captured heading: {bengaluruAnnouncement.title}
-          </p>
-          <p>
-            <EvidenceText field={bengaluruAnnouncement.description} />
-          </p>
-          {showOpeningStatus && (
-            <p>
-              <EvidenceText field={bengaluruAnnouncement.claims.openingStatusAndDate} />
+    <section
+      class="photo-band home-bengaluru-band home-narrative"
+      aria-labelledby="home-bengaluru-title"
+    >
+      <div class="photo-band__media" aria-hidden="true">
+        <ResponsiveAsset assetId="asset-new-icd-01" decorative />
+      </div>
+      <div class="photo-band__scrim" aria-hidden="true" />
+      <div class="photo-band__content">
+        <div class="home-narrative-grid">
+          <div
+            class="home-bengaluru-card home-narrative-text"
+            data-reveal
+            data-reveal-delay="0"
+          >
+            <h2 id="home-bengaluru-title">Bengaluru announcement</h2>
+            <p class="home-narrative-framing">
+              Captured Home announcement about Bengaluru, shown as a
+              dated-announcement snapshot — not as
+              verified current operating status.
             </p>
-          )}
-          <p>
-            <EvidenceText field={bengaluruAnnouncement.claims.placeNameSpelling} />
-          </p>
-          {bengaluruCandidate && (
-            <p>
-              Bengaluru identity and classification:{" "}
-              <EvidenceText field={bengaluruCandidate.identity} />
+            <p class="home-captured-heading">
+              Captured heading: {bengaluruAnnouncement.title}
             </p>
-          )}
-        </div>
-        <div class="home-narrative-media">
-          <p class="home-media-label">Announcement image slot</p>
-          <ResponsiveAsset assetId="asset-new-icd-01" />
-          <p class="text-small home-media-caption">
-            {bengaluruImageAvailable
-              ? "Photograph as published on the current website for this announcement. Its subject and current depiction are not independently verified in this preview."
-              : "No image is shown until an authorised local copy with a confirmed subject and reuse rights is supplied."}
-          </p>
+            <p>
+              <EvidenceText field={bengaluruAnnouncement.description} />
+            </p>
+            {showOpeningStatus && (
+              <p>
+                <EvidenceText field={bengaluruAnnouncement.claims.openingStatusAndDate} />
+              </p>
+            )}
+            <p>
+              <EvidenceText field={bengaluruAnnouncement.claims.placeNameSpelling} />
+            </p>
+            {bengaluruCandidate && (
+              <p>
+                Bengaluru identity and classification:{" "}
+                <EvidenceText field={bengaluruCandidate.identity} />
+              </p>
+            )}
+          </div>
+          <div class="home-bengaluru-spacer" aria-hidden="true" />
         </div>
       </div>
+      <p class="photo-band__caption text-small home-bengaluru-caption">
+        <span class="home-media-label">Announcement image slot</span>{" "}
+        {bengaluruImageAvailable
+          ? "Photograph as published on the current website for this announcement. Its subject and current depiction are not independently verified in this preview."
+          : "No image is shown until an authorised local copy with a confirmed subject and reuse rights is supplied."}
+      </p>
     </section>
   )
 }
 
 {
   multimodal && (
-    <section class="home-narrative" aria-labelledby="home-multimodal-title">
-      <h2 id="home-multimodal-title">Multi-modal logistics</h2>
-      <p class="home-narrative-framing">
-        Captured Home multi-modal block (snapshot wording), with its
-        project/benefit claim marked beside the copy.
-      </p>
-      <div class="home-narrative-grid">
-        <div class="home-narrative-text">
-          <p>
-            <EvidenceText field={multimodal.description} />
-          </p>
-          {showRoadRailClaim && (
+    <section
+      class="band band--ink home-multimodal-band home-narrative"
+      aria-labelledby="home-multimodal-title"
+      data-reveal
+      data-reveal-delay="0"
+    >
+      <div class="band__inner">
+        <h2 id="home-multimodal-title">Multi-modal logistics</h2>
+        <p class="home-narrative-framing">
+          Captured Home multi-modal block (snapshot wording), with its
+          project/benefit claim marked beside the copy.
+        </p>
+        <div class="home-narrative-grid">
+          <div class="home-narrative-text">
             <p>
-              <EvidenceText field={multimodal.claims.roadRailProject} />
+              <EvidenceText field={multimodal.description} />
             </p>
-          )}
-        </div>
-        <div class="home-narrative-media">
-          <p class="home-media-label">Multi-modal section image slot</p>
-          <ResponsiveAsset assetId="asset-multimodal-01" />
-          <p class="text-small home-media-caption">
-            No image is shown until an authorised local copy with a
-            confirmed subject and reuse rights is supplied.
-          </p>
+            {showRoadRailClaim && (
+              <p>
+                <EvidenceText field={multimodal.claims.roadRailProject} />
+              </p>
+            )}
+            <figure class="home-multimodal-diagram">
+              <svg
+                class="home-route-diagram"
+                viewBox="0 0 320 96"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  class="route-line"
+                  d="M48 44 H272"
+                  fill="none"
+                  stroke-width="3"
+                />
+                <circle class="route-node" cx="48" cy="44" r="20" />
+                <circle class="route-node" cx="160" cy="44" r="20" />
+                <circle class="route-node" cx="272" cy="44" r="20" />
+                <text class="route-label" x="48" y="84" text-anchor="middle">Port</text>
+                <text class="route-label" x="160" y="84" text-anchor="middle">Rail</text>
+                <text class="route-label" x="272" y="84" text-anchor="middle">Road</text>
+              </svg>
+              <figcaption class="text-small home-route-caption">
+                Schematic diagram — illustrative only, not a map.
+              </figcaption>
+            </figure>
+          </div>
+          <div class="home-narrative-media">
+            <p class="home-media-label">Multi-modal section image slot</p>
+            <ResponsiveAsset assetId="asset-multimodal-01" />
+            <p class="text-small home-media-caption">
+              No image is shown until an authorised local copy with a
+              confirmed subject and reuse rights is supplied.
+            </p>
+          </div>
         </div>
       </div>
     </section>
@@ -207,5 +257,147 @@ const bengaluruImageAvailable = bengaluruImage?.status === "available";
   .home-media-caption {
     margin: 0;
     color: var(--color-supporting-ink);
+  }
+
+  /* --- Route B 5a: Bengaluru photo band + solid white text card --- */
+  .home-bengaluru-band {
+    position: relative;
+  }
+
+  /* Shared .photo-band__media/__scrim rules live in global.css; only
+     the content block padding is local. */
+  .home-bengaluru-band .photo-band__content {
+    padding-block: var(--space-8);
+  }
+
+  .home-bengaluru-band .photo-band__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .home-bengaluru-card {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    padding: var(--space-6);
+    border-radius: var(--radius-lg, 0);
+    min-width: 0;
+  }
+
+  .home-bengaluru-spacer {
+    display: none;
+  }
+
+  @media (min-width: 64rem) {
+    .home-bengaluru-spacer {
+      display: block;
+    }
+  }
+
+  .home-bengaluru-caption {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    margin: var(--space-4) 0 0;
+    padding: var(--space-2) var(--space-3);
+    max-width: var(--reading-max);
+  }
+
+  /* --- Route B 5b: multi-modal ink band + schematic route diagram --- */
+  .home-multimodal-band {
+    background-color: var(--color-photo-ink, #14213a);
+    color: var(--color-canvas);
+  }
+
+  .home-multimodal-band h2,
+  .home-multimodal-band .home-narrative-framing,
+  .home-multimodal-band .home-media-label,
+  .home-multimodal-band .home-media-caption {
+    color: var(--color-canvas);
+  }
+
+  .home-multimodal-diagram {
+    margin: var(--space-6) 0 0;
+    max-width: 28rem;
+    min-width: 0;
+  }
+
+  .home-route-diagram {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .route-node {
+    fill: var(--color-photo-ink, #14213a);
+    stroke: var(--color-brand-blue-bright, #2f6fd0);
+    stroke-width: 3;
+  }
+
+  .route-label {
+    fill: var(--color-canvas);
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+
+  .route-line {
+    stroke: var(--color-brand-blue-bright, #2f6fd0);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .route-line {
+      stroke-dasharray: 240;
+      stroke-dashoffset: 240;
+      transition: stroke-dashoffset 900ms ease 0.2s;
+    }
+
+    .is-revealed .route-line {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .route-line {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  .home-route-caption {
+    margin: var(--space-3) 0 0;
+    color: var(--color-canvas);
+  }
+
+  /* --- Print: dark/photo bands fall back to ink on white --- */
+  @media print {
+    .home-bengaluru-band,
+    .home-multimodal-band {
+      background-color: #ffffff;
+      color: #000000;
+    }
+
+    .home-bengaluru-band .photo-band__media,
+    .home-bengaluru-band .photo-band__scrim {
+      display: none;
+    }
+
+    .home-bengaluru-card {
+      color: #000000;
+      border: 1px solid #000000;
+    }
+
+    .home-multimodal-band h2,
+    .home-multimodal-band .home-narrative-framing,
+    .home-multimodal-band .home-media-label,
+    .home-multimodal-band .home-media-caption,
+    .home-multimodal-band .home-route-caption,
+    .route-label {
+      color: #000000;
+      fill: #000000;
+    }
+
+    .home-bengaluru-caption {
+      color: #000000;
+      background-color: #ffffff;
+      border: 1px solid #000000;
+    }
   }
 </style>

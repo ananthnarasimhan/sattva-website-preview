@@ -20,6 +20,15 @@
  * - Client logos: DATA-ASSETS-PERMISSION-CLIENT-LOGOS marker stays
  *   (trademark scope: logos are not downloaded for this preview);
  *   no logo wall is rendered and no client identity is guessed.
+ * Route B (§6 row 7): the stat-band is re-grounded on a deep-blue
+ * gradient (brand-blue-deep -> photo-ink, scoped below; the global
+ * .stat-band rounded-card recipe and every EvidenceText value are
+ * unchanged, cards stay white with ink values, no count-up per §5.3).
+ * Head/cards reveal once on scroll (data-reveal + data-reveal-delay).
+ * The Clients proof section below is a sibling OUTSIDE the band on
+ * the page canvas ground, so its framing keeps supporting-ink
+ * (canvas-white there would be unreadable) and its marker card
+ * stays white.
  * - Customer-quote section: REMOVED entirely (owner refinement
  *   2026-12-05) — no section, marker, or exclusion paragraph for it
  *   is rendered on the page. The captured source material for it is
@@ -61,35 +70,37 @@ const STORAGE_SPACE_TEXT: EvidenceField<string> = {
 };
 ---
 
-<section class="home-stats" aria-labelledby="home-stats-title">
-  <h2 id="home-stats-title">Statistics</h2>
-  <p class="home-stats-framing">
-    As published on the current website: the values below are the
-    captured Home statistics shown as a snapshot of the source page.
-    They are not independently verified as current figures in this
-    preview, and no total is derived from the number of preview
-    records on this site.
-  </p>
-  <dl class="spec-rows">
-    <div>
+<section class="stat-band band--deep-route-b-stats home-stats" aria-labelledby="home-stats-title">
+  <div class="stat-band__head" data-reveal data-reveal-delay="0">
+    <h2 id="home-stats-title" class="stat-band__title">Sattva in numbers</h2>
+    <p class="stat-band__subtitle">
+      As published on the current website: the values below are the
+      captured Home statistics shown as a snapshot of the source page.
+      They are not independently verified as current figures in this
+      preview, and no total is derived from the number of preview
+      records on this site.
+    </p>
+  </div>
+  <dl class="stat-grid">
+    <div class="stat-card" data-reveal data-reveal-delay="80">
       <dt>Locations</dt>
       <dd>
         <EvidenceText field={LOCATION_COUNT_CLAIM} />
       </dd>
     </div>
-    <div>
+    <div class="stat-card" data-reveal data-reveal-delay="160">
       <dt>Clients</dt>
       <dd>
         <EvidenceText field={CLIENT_COUNT_TEXT} />
       </dd>
     </div>
-    <div>
+    <div class="stat-card" data-reveal data-reveal-delay="240">
       <dt>Awards</dt>
       <dd>
         <EvidenceText field={AWARD_COUNT_TEXT} />
       </dd>
     </div>
-    <div>
+    <div class="stat-card" data-reveal data-reveal-delay="320">
       <dt>Storage Space</dt>
       <dd>
         <EvidenceText field={STORAGE_SPACE_TEXT} />
@@ -130,7 +141,6 @@ const STORAGE_SPACE_TEXT: EvidenceField<string> = {
     }
   }
 
-  .home-stats-framing,
   .home-proof-framing {
     margin: var(--space-4) 0 var(--space-6);
     max-width: var(--reading-max);
@@ -140,6 +150,8 @@ const STORAGE_SPACE_TEXT: EvidenceField<string> = {
   .home-proof-item {
     background-color: var(--color-canvas);
     border: 1px solid var(--color-divider);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--card-shadow);
     padding: var(--space-5);
     min-width: 0;
     max-width: var(--reading-max);
@@ -156,5 +168,43 @@ const STORAGE_SPACE_TEXT: EvidenceField<string> = {
 
   .home-proof-item p:last-child {
     margin-bottom: 0;
+  }
+
+  /* Route B re-ground: deep-blue gradient band (global .stat-band
+     keeps radius/padding; white .stat-card values stay ink-on-white).
+     Title/subtitle must be canvas on this ground — never the global
+     supporting-ink subtitle. */
+  .band--deep-route-b-stats {
+    background: linear-gradient(
+      135deg,
+      var(--color-brand-blue-deep, #1b3a66),
+      var(--color-photo-ink, #14213a)
+    );
+    border-color: transparent;
+    color: var(--color-canvas);
+  }
+
+  .band--deep-route-b-stats .stat-band__title {
+    color: var(--color-canvas);
+  }
+
+  .band--deep-route-b-stats .stat-band__subtitle {
+    color: var(--color-canvas);
+  }
+
+  /* .home-proof below is outside the band on the canvas page ground:
+     its framing keeps supporting-ink (see header note). */
+
+  @media print {
+    .band--deep-route-b-stats {
+      background: #ffffff;
+      color: #000000;
+      border-color: #000000;
+    }
+
+    .band--deep-route-b-stats .stat-band__title,
+    .band--deep-route-b-stats .stat-band__subtitle {
+      color: #000000;
+    }
   }
 </style>

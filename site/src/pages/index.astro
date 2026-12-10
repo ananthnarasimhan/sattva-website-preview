@@ -6,10 +6,11 @@
  * Composed on U's PreviewLayout (banner, white masthead with brand
  * marker, breadcrumbs omitted on home, charcoal footer, noindex).
  *
- * Option C Home composition (contracts win over the mockup):
- * blue lead/hero module + white approved-media/gap module pair,
- * single meaningful H1, structured unequal service cells, then
- * compact destination shortcuts, the captured introduction, and the
+ * Option C Home composition (contracts win over the mockup), with
+ * Route B differentiation on the lead, shortcuts, and introduction:
+ * photographic hero band, single meaningful H1, structured equal (symmetric) service cells, then
+ * deep-blue destination shortcut tiles, the sand-band captured
+ * introduction, and the
  * remaining sourced narrative bands in captured §1 order: Bengaluru
  * announcement, multi-modal, sustainability/focus, statistics,
  * industries, footprint, clients/proof exclusions, allied services,
@@ -39,6 +40,7 @@ import SustainabilityFocus from "../components/home/SustainabilityFocus.astro";
 import StatsAndProof from "../components/home/StatsAndProof.astro";
 import IndustriesFootprint from "../components/home/IndustriesFootprint.astro";
 import AlliedCorporate from "../components/home/AlliedCorporate.astro";
+import Reveal from "../components/motion/Reveal.astro";
 
 function routeHref(routeId: string, fallback: string): string {
   return sitePath(getRouteById(routeId)?.path ?? fallback);
@@ -75,67 +77,102 @@ const INTRO_TEXT: EvidenceField<string> = {
 
   <ServiceGrid />
 
-  <nav class="home-shortcuts" aria-label="Key destinations">
-    <ul class="home-shortcuts-list">
-      {
-        SHORTCUTS.map((shortcut) => (
-          <li>
-            <a class="action-link action-link--secondary" href={shortcut.href}>
-              {shortcut.label}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </nav>
+  <div class="band band--deep home-shortcuts-band">
+    <div class="band__inner">
+      <nav class="home-shortcuts" aria-label="Key destinations">
+        <ul class="home-shortcuts-list">
+          {
+            SHORTCUTS.map((shortcut, index) => (
+              <li data-reveal data-reveal-delay={index * 80}>
+                <a class="home-shortcut-tile" href={shortcut.href}>
+                  {shortcut.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
+  </div>
 
-  <section class="home-intro" aria-labelledby="home-intro-title">
-    <h2 id="home-intro-title">Captured Home introduction</h2>
-    <p class="home-intro-text">
-      <EvidenceText field={INTRO_TEXT} />
-    </p>
-    <p class="home-intro-framing text-small">
-      Snapshot wording from the captured Home intro, shown for
-      review context — not a verified current claim.
-    </p>
-  </section>
+  <div class="band band--sand home-intro-band">
+    <div class="band__inner">
+      <section class="home-intro" aria-labelledby="home-intro-title" data-reveal>
+        <h2 id="home-intro-title">Captured Home introduction</h2>
+        <p class="home-intro-text">
+          <EvidenceText field={INTRO_TEXT} />
+        </p>
+        <p class="home-intro-framing text-small">
+          Snapshot wording from the captured Home intro, shown for
+          review context — not a verified current claim.
+        </p>
+      </section>
+    </div>
+  </div>
 
   <BengaluruMultimodal />
   <SustainabilityFocus />
   <StatsAndProof />
   <IndustriesFootprint />
   <AlliedCorporate />
+  <Reveal />
 </PreviewLayout>
 
 <style>
   .home-shortcuts {
-    margin-top: var(--space-6);
     min-width: 0;
   }
 
   .home-shortcuts-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
+  .home-shortcuts-list li {
+    min-width: 0;
+  }
+
+  @media (min-width: 48rem) {
+    .home-shortcuts-list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .home-shortcut-tile {
+    display: flex;
+    align-items: center;
+    min-height: var(--target-preferred);
+    height: 100%;
+    padding: var(--space-5);
+    border: 1px solid rgb(255 255 255 / 0.35);
+    border-radius: var(--radius-sm);
+    color: var(--color-canvas);
+    font-weight: 700;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .home-shortcut-tile:hover {
+    border-color: var(--color-canvas);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+
   .home-intro {
-    margin-top: var(--space-8);
     max-width: var(--reading-max);
     min-width: 0;
   }
 
-  @media (min-width: 64rem) {
-    .home-intro {
-      margin-top: var(--space-9);
-    }
-  }
-
   .home-intro-text {
     margin: var(--space-4) 0 var(--space-3);
+    font-size: 1.25rem;
+    line-height: 1.5;
+    border-left: 3px solid var(--color-accent-amber);
+    padding-left: var(--space-5);
   }
 
   .home-intro-framing {

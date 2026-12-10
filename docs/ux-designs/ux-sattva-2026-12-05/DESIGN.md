@@ -2,7 +2,7 @@
 name: Sattva Logistics Preview
 description: Option C blue-and-white modular visual contract for a static review preview.
 status: review-ready
-updated: 2026-12-05
+updated: 2026-12-09
 visual_direction: selected-option-c
 user_selection: option-c
 validation_status: not-run
@@ -32,6 +32,13 @@ colors:
   divider: '#EEEEEE'
   supporting-ink: '#4C4C58'
   data-required: '#B91C1C'
+  brand-blue-deep: '#1B3A66'
+  photo-ink: '#14213A'
+  brand-blue-bright: '#2F6FD0'
+  sustain-green: '#1E7A4C'
+  sustain-green-deep: '#14532D'
+  accent-amber: '#C77400'
+  sand: '#F5F1E8'
 typography:
   body:
     fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif'
@@ -193,9 +200,11 @@ components:
 
 ## Brand & Style
 
-**Selected Option C:** a white masthead, blue lead module beside a white missing-photography module, structured unequal service cells, and explicit specification/tariff bands. Transportation character comes from straight modular divisions and restrained container-like rhythm—not imaginary infrastructure, a map, dashboard, vessel, or operational claim.
+**Selected Option C:** a white masthead, blue lead module beside a white missing-photography module, structured equal 2×2 service cells (owner symmetric request, 9 December 2026), and explicit specification/tariff bands. Transportation character comes from straight modular divisions and restrained container-like rhythm—not imaginary infrastructure, a map, dashboard, vessel, or operational claim.
 
 **User-requested interaction exception (6 December 2026):** a small unbranded boxes → container → schematic-vessel illustration may respond to valid enquiry-demo input and ordinary primary-header Logistics/Allied/Tariffs navigation. It is explicitly illustrative, not fleet imagery, delivery confirmation or live tracking. This exception does not authorise ambient motion, a standalone Home section, extra colours, a router or browser storage.
+
+**Route B Home-differentiation exception (owner selected Route B, 9 December 2026):** Home sections may be differentiated by the new Route B colours in §Colors, photographic backgrounds behind the scrim/text-panel rules there, and one-shot scroll-reveal motion per EXPERIENCE.md §Accessibility Floor. This is scoped to Home first; other pages inherit the tokens/utilities only after Home review. The 6 December shipping-illustration limits are unchanged — that exception still does not authorise ambient motion for the illustration, and the shipping animation itself is untouched. Truthfulness rules are unchanged: sourced copy still renders via `EvidenceText`, unresolved fields still show `MissingData` markers at point of use, stock photography is still labelled “illustrative — not a Sattva facility”, and no section may invent data, a map, counters as live proof, or a fake video.
 
 **Preview media exception (owner decision, 2026-12-05; recorded 2026-12-06):** the published Sattva logo and clearly labelled illustrative stock photographs may render in this preview. Illustrative stock carries a visible “not a Sattva facility” caption and is never presented as Sattva proof. This is narrow preview use only — it is **not** blanket image/reuse/brand approval. `DATA-GLOBAL-BRAND` and the `DATA-ASSETS-PERMISSION-*` issues stay open and must be confirmed before any approved/live use. The Home hero serves responsive local renditions with `srcset`, `sizes` and reserved dimensions; below-the-fold media stays lazy. Credits, licences and the derivative notice are recorded in [asset-register.md §12](../../asset-register.md#12-preview-media-exceptions-and-responsive-derivatives-2026-12-06).
 
@@ -203,11 +212,13 @@ This document owns appearance; [EXPERIENCE.md](EXPERIENCE.md) owns behavior. **B
 
 The [selected Home reference](mockups/home-option-c.html) illustrates Home composition only; its promotion is owned separately. [Discovery Option C](.working/directions.html#option-c) records selection provenance, not full-site scope. Other route families are spine-only. Do not copy the comparison's fake browser frame, option navigation, sample-only coverage, tiny annotations, or stale “no selection” wording into the site.
 
-Native Astro/semantic HTML/plain CSS, minimal local enhancement, no extra UI library. Typography and breakpoints below are **engineering specifications refined for readability**, not user-approved brand facts. No remote fonts, automatic external assets, analytics, extra palette, dark mode, or replacement brand identity.
+Native Astro/semantic HTML/plain CSS, minimal local enhancement, no extra UI library. Typography and breakpoints below are **engineering specifications refined for readability**, not user-approved brand facts. No remote fonts, automatic external assets, analytics, palette beyond the §Colors token table (including the Route B Home tokens), dark mode, or replacement brand identity.
 
 ## Colors
 
-Use exactly the eight frontmatter values. The first seven retain observed source colors; the eighth is the existing functional exception. Provenance and calculations: [.working/palette-evidence.md](.working/palette-evidence.md).
+Use the fifteen frontmatter values — the eight original tokens plus the seven Route B tokens below (owner-selected Route B, 9 December 2026; see §Brand & Style). The first seven originals retain observed source colors; `data-required` is the existing functional exception. Provenance and calculations for the originals: [.working/palette-evidence.md](.working/palette-evidence.md). Route B ratios are calculated pairings (plan §3), not browser certification; verify each pairing actually used, including over-photo scrims at their worst region.
+
+Original tokens:
 
 - `{colors.brand-blue}`: hero fill, links, selected navigation and structural emphasis. White text on blue is approximately 6.73:1.
 - `{colors.ink}`: primary text/headings, approximately 15.08:1 on white.
@@ -216,9 +227,26 @@ Use exactly the eight frontmatter values. The first seven retain observed source
 - `{colors.panel}`: quiet alternating service cells and secondary bands.
 - `{colors.divider}`: decorative grid rules only; not the sole input boundary, focus indicator, selection indicator, or other essential affordance.
 - `{colors.supporting-ink}`: supporting text, metadata and input boundaries; approximately 8.46:1 on white.
-- `{colors.data-required}`: **only** unresolved-data labels and genuine validation/error ink, on white; approximately 6.47:1. Never marketing buttons, section decoration, or a promotional accent.
+- `{colors.data-required}`: **only** unresolved-data labels and genuine validation/error ink, on white; approximately 6.47:1. Never marketing buttons, section decoration, or a promotional accent. This reservation is unchanged by Route B.
 
-Do not create hex variants, gradients, tinted/alpha surfaces or opacity-muted text. The legacy source grey recorded in palette evidence fails normal body contrast on white; it is intentionally **not** a token or normal text option.
+Route B tokens (Home first; other pages only after Home review):
+
+- `{colors.brand-blue-deep}` `#1B3A66`: hero/intro dark band and photo-scrim base. White text on it ≈ 11.4:1.
+- `{colors.photo-ink}` `#14213A`: scrim/solid overlay colour (alpha permitted only for scrims, below). White ≈ 16.1:1.
+- `{colors.brand-blue-bright}` `#2F6FD0`: accents, eyebrow labels and chart/diagram strokes on dark. White ≈ 4.9:1 (normal-text minimum); do not drop below normal-text size/weight discipline for it.
+- `{colors.sustain-green}` `#1E7A4C`: sustainability band ground and accents. White ≈ 5.3:1.
+- `{colors.sustain-green-deep}` `#14532D`: sustainability gradient end and footer-ward bands. White ≈ 9.1:1.
+- `{colors.accent-amber}` `#C77400`: statistics numerals rules/dividers and small graphic accents only. White ≈ 3.5:1 — **large text/graphics only, never body copy**.
+- `{colors.sand}` `#F5F1E8`: warm neutral band (intro, allied) replacing stark panel white. Ink on it ≈ 13.4:1.
+
+Gradient/tint rules (the only gradients permitted):
+
+- Linear photo scrims only, in `{colors.photo-ink}`/`{colors.brand-blue-deep}`, running photo edge → text edge (e.g. `linear-gradient(90deg, rgba(20,33,58,.90), rgba(20,33,58,.55) 55%, rgba(20,33,58,.25))`). Text never sits directly on the photograph: a solid scrim panel or at least these scrims, with body text starting where scrim alpha ≥ .75, verified against the actual image region used per section.
+- Solid-token linear band gradients between Route B tokens for the sustainability/statistics bands (e.g. `sustain-green → sustain-green-deep`, `brand-blue-deep → photo-ink`).
+- Alpha is allowed solely for those scrims (and the labelled stock caption chip that sits on a photo band). No other gradients, tinted/alpha surfaces, hex variants or opacity-muted text.
+- Print/forced-colours: backgrounds drop and bands fall back to solid canvas/white with ink text (see EXPERIENCE.md); `MissingData` keeps its white backing on every ground.
+
+The legacy source grey recorded in palette evidence fails normal body contrast on white; it is intentionally **not** a token or normal text option.
 
 Normal text target ≥4.5:1, large text ≥3:1; essential UI/focus ≥3:1 against relevant adjacent colors. Verify rendered combinations, including hover/focus/print. These calculated pairs are not browser/compliance certification.
 
@@ -242,7 +270,7 @@ Engineering breakpoints, not brand facts:
 
 - Below `{layout.breakpoint-compact}`: one column, stacked actions and labelled specification/tariff values.
 - From `{layout.breakpoint-compact}`: short record/service pairs may use two equal columns only when long markers fit; media/gap content may still stack.
-- From `{layout.breakpoint-medium}`: Home lead/photo may use **1.7fr / 1fr**, with automatic content height. Service grid uses twelve tracks: CFS 7, ICD 5, 4PL 5, Parks 7. At narrower widths preserve this DOM order while stacking; never reorder with CSS.
+- From `{layout.breakpoint-medium}`: Home lead/photo may use **1.7fr / 1fr**, with automatic content height. Service grid is an equal **2×2** grid (owner symmetric request, 9 December 2026; supersedes the earlier 7/5 then 5/7 twelve-track layout, and now matches the implemented code). At narrower widths preserve this DOM order while stacking; never reorder with CSS.
 - From `{layout.breakpoint-wide}`: full navigation if it fits; wide section spacing. Secondary record band may use **0.7fr / 1fr / 1fr** (blue heading, white candidate, white tariff). Below wide, heading spans full width; below compact all stack.
 
 Use `minmax(0, 1fr)`, `min-width: 0`, wrapping labels and `overflow-wrap: anywhere` for long IDs/URLs. No page-level horizontal overflow at 320px. Do not force rows to equal heights or shrink text to protect geometry. Specification rows use label/value layout; genuine comparison tables get captions/headers and a named local scroll area only when necessary.
@@ -251,7 +279,9 @@ Interior pages use PageIntro → visible source context → primary content → 
 
 ## Elevation & Depth
 
-Flat modules; no shadows, glow, blur, parallax or floating dashboard cards. Hierarchy comes from blue/white blocks, typography, whitespace and decorative `{colors.divider}` rules. `{colors.panel}` provides quiet tonal separation, never permission/verification status.
+Flat modules; no glow, blur, parallax or floating dashboard cards. Hierarchy comes from blue/white blocks, typography, whitespace and decorative `{colors.divider}` rules. `{colors.panel}` provides quiet tonal separation, never permission/verification status.
+
+Route B exceptions (9 December 2026): (1) linear photo scrims in `{colors.photo-ink}`/`{colors.brand-blue-deep}` may sit between a photograph and its text (§Colors) — scrims are layering for legibility, not depth effects; (2) the shared `--card-shadow` token (with `--radius-lg`) may be used for the owner-requested rounded cards (2026-12-09, e.g. the stat/feature cards) — no other shadows; (3) the one-shot Route B scroll-reveal motion in EXPERIENCE.md is permitted on Home. Glow, blur and parallax remain banned.
 
 A focus outline is the exception to “no extra layers”: `{layout.focus-width}` solid blue, offset `{layout.focus-offset}`, with a white separation ring. On blue/charcoal use a white outline with ink separation. Do not clip focus in grid/overflow wrappers; forced-colors mode must retain a system-visible outline.
 
@@ -299,11 +329,11 @@ Approved informative assets keep true proportions and known dimensions; avoid cr
 
 ### HomeLead
 
-**H presentational pattern.** Blue lead with white H1/summary and two real actions (“Explore services”, “View tariffs”); white photo/gap module adjacent. Source-promise confirmations sit directly below affected copy on white. A clearly labelled local-only demo link may follow. Auto height, no background photo, carousel, counters or fixed viewport crop. Selected Home reference governs composition, not the completeness of Home content.
+**H presentational pattern.** Blue lead with white H1/summary and two real actions (“Explore services”, “View tariffs”); white photo/gap module adjacent. Source-promise confirmations sit directly below affected copy on white. A clearly labelled local-only demo link may follow. Auto height, no carousel, counters or fixed viewport crop. The Route B exception (§Brand & Style, 9 December 2026) supersedes “no background photo” for the Home hero only: a full-bleed photo band behind the §Colors scrims, with the labelled-stock caption chip retained. Selected Home reference governs composition, not the completeness of Home content.
 
 ### ServiceGrid
 
-**H/S presentational pattern in their respective owned paths.** Four unequal desktop cells in sourced CFS/ICD/4PL/Parks order; blue short label, ink title, supporting description and explicit destination. Alternate cells use `{components.ServiceGrid.alternateBackground}`. Grid rules remain decorative; section/item gap markers stay in place. Single-column mobile cells preserve order and all content.
+**H/S presentational pattern in their respective owned paths.** Four equal desktop cells in a 2×2 grid (owner symmetric request, 9 December 2026 — supersedes the earlier unequal 7/5 then 5/7 layout; see §Layout) in sourced CFS/ICD/4PL/Parks order; blue short label, ink title, supporting description and explicit destination. Alternate cells use `{components.ServiceGrid.alternateBackground}`. Grid rules remain decorative; section/item gap markers stay in place. Single-column mobile cells preserve order and all content.
 
 ### RecordIndex
 
@@ -352,7 +382,7 @@ Keep SVG decorative/nonfocusable; real status and controls live in HTML. Provide
 - **Do** retain white masthead / blue lead / white gap module and flat modular rhythm. **Don't** switch to Option A's dark hero or Option B's directory as the Home direction.
 - **Do** retain every needed bold-red point-of-use state and source qualifier. **Don't** hide warnings for a cleaner screenshot, clip markers on mobile, or turn issue counts into business statistics.
 - **Do** use source content under its approval/risk rules. **Don't** invent sites, customers, capacities, maps, staff, awards, approval dates, tariff facts or enquiry/tracking results.
-- **Do** keep system fonts and authorised local assets only. **Don't** hotlink source assets, silently import a font, add a UI kit, use stock/generated facility proof or introduce tints/extra colors.
+- **Do** keep system fonts and authorised local assets only. **Don't** hotlink source assets, silently import a font, add a UI kit, use stock/generated facility proof, or introduce tints/extra colors beyond the §Colors token table and its Route B scrim/gradient rules (Home first).
 - **Do** use shared tokens and respect F/U/domain/page ownership. **Don't** edit schemas, dependencies, route activation or another lane's global CSS to make a page match a mock.
 
 **Handoff state:** review-ready, not final. Static token/source/route/component checks are separate from browser rendering, keyboard, assistive-tech, zoom/reflow and print review, which remain pending. Specialist reviewer validation is **not run** and has not been opted into; the parent must offer that gate before dispatching reviewers.

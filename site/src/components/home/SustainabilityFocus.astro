@@ -14,6 +14,14 @@
  * not as independently verified current facts. The focus background
  * image is deliberately not slotted (no informative subject is
  * asserted for it in the capture; see ST-011 ledger).
+ *
+ * Route B (§6 row 6): sustainability sits on a solid-ish
+ * sustain-green-deep band and Our Focus on a sustain-green ->
+ * sustain-green-deep gradient band (scoped below; white cards and
+ * the white sustainability gap panel are retained, all on-band text
+ * is canvas — never supporting-ink). Focus items reveal once on
+ * scroll with data-reveal-delay stagger (motion in global.css /
+ * reveal.ts). EvidenceText values unchanged.
  */
 import type { EvidenceField } from "../../contracts/evidence-field";
 import EvidenceText from "../foundation/EvidenceText.astro";
@@ -80,7 +88,7 @@ const FOCUS_ITEMS: readonly { title: string; description: EvidenceField<string> 
 ];
 ---
 
-<section class="home-narrative" aria-labelledby="home-sustainability-title">
+<section class="home-narrative home-sustainability-band" aria-labelledby="home-sustainability-title" data-reveal data-reveal-delay="0">
   <h2 id="home-sustainability-title">Sustainability</h2>
   <p class="home-narrative-framing">
     Captured Home sustainability wording (snapshot), as published on
@@ -103,15 +111,17 @@ const FOCUS_ITEMS: readonly { title: string; description: EvidenceField<string> 
   </div>
 </section>
 
-<section class="home-narrative" aria-labelledby="home-focus-title">
-  <h2 id="home-focus-title">Our focus</h2>
-  <p class="home-narrative-framing">
-    <EvidenceText field={FOCUS_INTRO_TEXT} />
-  </p>
+<section class="home-narrative stat-band home-focus-band" aria-labelledby="home-focus-title">
+  <div class="stat-band__head" data-reveal data-reveal-delay="0">
+    <h2 id="home-focus-title" class="stat-band__title">Our focus</h2>
+    <p class="stat-band__subtitle">
+      <EvidenceText field={FOCUS_INTRO_TEXT} />
+    </p>
+  </div>
   <ul class="home-focus-list">
     {
-      FOCUS_ITEMS.map((item) => (
-        <li class="home-focus-item">
+      FOCUS_ITEMS.map((item, i) => (
+        <li class="home-focus-item" data-reveal data-reveal-delay={String(i * 80)}>
           <p class="home-focus-item-title">{item.title}</p>
           <p class="home-focus-item-description">
             <EvidenceText field={item.description} />
@@ -120,7 +130,7 @@ const FOCUS_ITEMS: readonly { title: string; description: EvidenceField<string> 
       ))
     }
   </ul>
-  <p class="home-snapshot-note">
+  <p class="home-focus-note">
     Focus descriptions above are captured Home wording as published
     on the current website (snapshot), shown for review context.
   </p>
@@ -197,28 +207,88 @@ const FOCUS_ITEMS: readonly { title: string; description: EvidenceField<string> 
   }
 
   .home-focus-item {
-    background-color: var(--color-panel);
+    background-color: var(--color-canvas);
     border: 1px solid var(--color-divider);
-    padding: var(--space-5);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--card-shadow);
+    padding: var(--space-6);
     min-width: 0;
   }
 
   .home-focus-item-title {
     margin: 0;
     font-weight: 700;
+    font-size: 1.125rem;
+    line-height: 1.4;
   }
 
   .home-focus-item-description {
     margin: var(--space-3) 0 0;
     color: var(--color-supporting-ink);
-    max-width: 48ch;
   }
 
-  .home-snapshot-note {
-    margin: var(--space-6) 0 0;
-    padding: var(--space-4) var(--space-5);
-    border-left: 3px solid var(--color-supporting-ink);
-    background-color: var(--color-panel);
-    max-width: var(--reading-max);
+  .home-focus-note {
+    margin: var(--space-6) auto 0;
+    max-width: 65ch;
+    text-align: center;
+    color: var(--color-supporting-ink);
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
+
+  /* Route B grounds. Sustainability: solid-ish sustain-green-deep.
+     Focus: sustain-green -> sustain-green-deep gradient (differentiated
+     per brief). On-band text is canvas; white cards/gap panel retain
+     ink text. Padding mirrors the global .stat-band recipe so text
+     never touches the band edge. */
+  .home-sustainability-band {
+    background-color: var(--color-sustain-green-deep, #14532d);
+    color: var(--color-canvas);
+    border-radius: var(--radius-lg);
+    padding: var(--space-6) var(--space-4);
+  }
+
+  @media (min-width: 48rem) {
+    .home-sustainability-band {
+      padding: var(--space-8) var(--space-6);
+    }
+  }
+
+  .home-sustainability-band .home-narrative-framing,
+  .home-sustainability-band .home-media-caption {
+    color: var(--color-canvas);
+  }
+
+  .home-focus-band {
+    background: linear-gradient(
+      135deg,
+      var(--color-sustain-green, #1e7a4c),
+      var(--color-sustain-green-deep, #14532d)
+    );
+    border-color: transparent;
+    color: var(--color-canvas);
+  }
+
+  .home-focus-band .stat-band__title,
+  .home-focus-band .stat-band__subtitle,
+  .home-focus-band .home-focus-note {
+    color: var(--color-canvas);
+  }
+
+  @media print {
+    .home-sustainability-band,
+    .home-focus-band {
+      background: #ffffff;
+      color: #000000;
+      border-color: #000000;
+    }
+
+    .home-sustainability-band .home-narrative-framing,
+    .home-sustainability-band .home-media-caption,
+    .home-focus-band .stat-band__title,
+    .home-focus-band .stat-band__subtitle,
+    .home-focus-band .home-focus-note {
+      color: #000000;
+    }
   }
 </style>

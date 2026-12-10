@@ -1,16 +1,17 @@
 ---
 /**
- * ST-011 (Agent H) — HomeLead presentational pattern (Option C).
+ * ST-011 (Agent H) — HomeLead presentational pattern, Route B photo band.
  *
- * Blue lead module paired with a white approved-media / gap module
- * (U classes: .module-pair, .module-lead, .module-media-gap).
- * The H1 and subheading are the captured Home hero-slider wording
- * (snapshot-preview, framed as captured wording below the copy —
- * never as a verified service promise). Media is slotted via the
- * shared ResponsiveAsset renderer; the registered record is
- * unresolved, so a white gap panel with its requirement is shown.
- * Actions link only to planned manifest routes via sitePath();
- * activation of those routes is F/U serial work (see ST-011 handoff).
+ * Route B §6 row 1 / §4: full-bleed `asset-hero-02` photographic
+ * background (existing ResponsiveAsset registry, decorative because
+ * the caption chip explains the image) under a `photo-ink` scrim,
+ * with white headline copy on the scrim. The H1 and subheading are
+ * the captured Home hero-slider wording (snapshot-preview, framed
+ * as captured wording below the copy — never as a verified service
+ * promise). Stock provenance stays honest in the caption chip:
+ * illustrative stock, not a Sattva facility, with the original
+ * credit and the still-required approved photography note.
+ * Actions link only to planned manifest routes via sitePath().
  */
 import type { EvidenceField } from "../../contracts/evidence-field";
 import { getRouteById } from "../../config/routes";
@@ -50,9 +51,13 @@ const exploreServicesHref = plannedHref("logistics", "/logistics/");
 const enquiryDemoHref = plannedHref("request-quote", "/request-quote/");
 ---
 
-<section class="module-pair home-lead" aria-labelledby="home-lead-title">
-  <div class="module-lead surface-brand-blue home-lead-main">
-    <div>
+<section class="photo-band home-lead" aria-labelledby="home-lead-title">
+  <div class="photo-band__media">
+    <ResponsiveAsset assetId="asset-hero-02" decorative />
+  </div>
+  <div class="photo-band__scrim" aria-hidden="true"></div>
+  <div class="photo-band__content home-lead-content">
+    <div data-reveal>
       <p class="home-lead-label">Captured Home headline</p>
       <h1 id="home-lead-title" class="type-display">
         <EvidenceText field={HERO_HEADLINE} />
@@ -66,47 +71,66 @@ const enquiryDemoHref = plannedHref("request-quote", "/request-quote/");
         promise in this preview.
       </p>
     </div>
-    <div class="home-lead-actions-block">
+    <div class="home-lead-actions-block" data-reveal data-reveal-delay="80">
       <nav class="home-lead-actions" aria-label="Home shortcuts">
         <a class="action-link" href={exploreServicesHref}>Explore services</a>
       </nav>
       <p class="home-lead-demo">Preview enquiry only — nothing is sent or quoted. <a href={enquiryDemoHref}>Enquiry demo — local only</a></p>
     </div>
   </div>
-  <div class="module-media-gap home-lead-media">
-    <p class="home-media-label">Illustrative photography</p>
-    <ResponsiveAsset assetId="asset-hero-02" />
-    <p class="text-small home-media-caption">
-      Illustrative stock photograph — not a Sattva facility: aerial
-      container terminal, Bremerhaven (Carsten Steger, CC BY-SA 4.0,
-      Wikimedia Commons). Approved Sattva photography is still
-      required for this slot; no stock or generated substitute is
-      presented as a Sattva site.
-    </p>
-  </div>
+  <p class="photo-band__caption" data-reveal data-reveal-delay="160">
+    Illustrative stock photograph — not a Sattva facility: aerial
+    container terminal, Bremerhaven (Carsten Steger, CC BY-SA 4.0,
+    Wikimedia Commons). Approved Sattva photography is still
+    required for this slot; no stock or generated substitute is
+    presented as a Sattva site.
+  </p>
 </section>
 
 <style>
-  .home-lead-main {
+  .home-lead {
+    min-height: auto;
+    padding-block: var(--space-8) var(--space-9);
+    background-color: var(--color-photo-ink);
+    color: var(--color-canvas);
+  }
+
+  /* ResponsiveAsset renders the <img> from a child component, so the
+     cover rules need :global; the frame chrome (border/canvas ground)
+     is dropped inside the full-bleed background. */
+  .home-lead .photo-band__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border: 0;
+    background-color: transparent;
+  }
+
+  .home-lead-content {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     gap: var(--space-7);
+    max-width: var(--reading-max);
     min-width: 0;
+    color: var(--color-canvas);
   }
 
   .home-lead-label {
     margin: 0 0 var(--space-4);
     font-weight: 700;
+    color: var(--color-canvas);
   }
 
   .home-lead-subtitle {
     margin: var(--space-5) 0 0;
+    color: var(--color-canvas);
   }
 
   .home-lead-framing {
     margin: var(--space-5) 0 0;
     max-width: var(--reading-max);
+    color: var(--color-canvas);
   }
 
   .home-lead-actions-block {
@@ -120,25 +144,75 @@ const enquiryDemoHref = plannedHref("request-quote", "/request-quote/");
     gap: var(--space-3);
   }
 
+  /* The global primary action (brand-blue on white text) sits on a
+     dark photo scrim here; invert it to a canvas button with deep
+     blue ink so the pairing keeps contrast on the photograph. */
+  .home-lead-actions .action-link {
+    background-color: var(--color-canvas);
+    color: var(--color-brand-blue-deep);
+    border-color: var(--color-canvas);
+  }
+
   .home-lead-demo {
     margin: 0;
     max-width: var(--reading-max);
+    color: var(--color-canvas);
   }
 
-  .home-lead-media {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    min-width: 0;
+  .home-lead-demo a {
+    color: var(--color-canvas);
   }
 
-  .home-media-label {
-    margin: 0;
-    font-weight: 700;
+  /* Inverse focus ring on the dark photo ground (mirrors the
+     on-blue surface pairing in global.css). */
+  .home-lead :focus-visible {
+    outline-color: var(--color-canvas);
+    box-shadow: 0 0 0 var(--focus-offset) var(--color-photo-ink);
   }
 
-  .home-media-caption {
-    margin: 0;
-    color: var(--color-supporting-ink);
+  /* Narrow screens: the horizontal scrim leaves the photo brighter
+     behind stacked text, so strengthen it to a near-solid column. */
+  @media (max-width: 47.999rem) {
+    .home-lead .photo-band__scrim {
+      background: linear-gradient(
+        180deg,
+        rgb(20 33 58 / 0.94),
+        rgb(20 33 58 / 0.86)
+      );
+    }
+
+    /* The bottom-right chip would overlap the stacked actions on
+       small screens; flow it below the content instead. */
+    .home-lead .photo-band__caption {
+      position: relative;
+      inset: auto;
+      margin: var(--space-5) 0 0;
+    }
+  }
+
+  @media print {
+    .home-lead {
+      background-color: var(--color-canvas);
+      color: var(--color-ink);
+    }
+
+    .home-lead-content,
+    .home-lead-label,
+    .home-lead-subtitle,
+    .home-lead-framing,
+    .home-lead-demo,
+    .home-lead .photo-band__caption {
+      color: var(--color-ink);
+    }
+
+    .home-lead-demo a {
+      color: var(--color-ink);
+    }
+
+    .home-lead-actions .action-link {
+      background-color: var(--color-canvas);
+      color: var(--color-ink);
+      border-color: var(--color-ink);
+    }
   }
 </style>

@@ -1,12 +1,16 @@
 ---
 /**
- * ST-011 (Agent H) — structured unequal service cells (Option C
+ * ST-011 (Agent H) — structured symmetric service cells (Option C
  * ServiceGrid pattern).
  *
- * Desktop from the medium breakpoint (48rem): twelve tracks in
- * sourced DOM order CFS 7, ICD 5, 4PL 5, Parks 7; ICD/4PL use the
- * panel alternate ground. Below medium the cells stack in the same
- * DOM order (never reordered with CSS). Descriptions come from
+ * Desktop from the medium breakpoint (48rem): two equal columns in
+ * sourced DOM order CFS|ICD / 4PL|Parks, so the centre divider lines
+ * up in both rows; ICD/4PL use the panel alternate ground (diagonal
+ * checkerboard). Every cell reserves the same code-label row, so all
+ * four headings sit the same distance below their cell top even
+ * where the label is suppressed as a duplicate. Below medium the
+ * cells stack in the same DOM order (never reordered with CSS).
+ * Descriptions come from
  * ST-007 HOME_LOGISTICS_DESCRIPTIONS via EvidenceText; titles and
  * routeIds from LOGISTICS_SERVICES. Each cell links only to its
  * planned manifest service route (activation: F/U serial work).
@@ -18,6 +22,17 @@
  * Transportation) are listed below with their Home context and
  * claim markers. Per ST-007 reuseContext they are not standalone
  * services or routes, so they carry no service link here.
+ *
+ * Route B (§6 row 2): the section sits in a sand band (.band--sand,
+ * shared primitives in global.css) and every cell gains its cleared
+ * stock photo header (asset-service-* via ResponsiveAsset, responsive
+ * renditions in media/responsive-sources.ts) above the reserved code
+ * row — illustrative stock, never a Sattva facility, framed by one
+ * sentence under the grid header. Cells reveal once on scroll
+ * (data-reveal + data-reveal-delay stagger, read by reveal.ts;
+ * global.css owns the motion,
+ * inert without JS / under reduced-motion). Structure, copy, links,
+ * claim filtering and the equal-2col checkerboard are unchanged.
  *
  * User decision 2026-12-05 ("Show all existing data as-is"): the
  * Transportation item shows the full captured sentence (§1 line
@@ -36,6 +51,16 @@ import { getRouteById } from "../../config/routes";
 import { sitePath } from "../../lib/base-path";
 import type { EvidenceField } from "../../contracts/evidence-field";
 import EvidenceText from "../foundation/EvidenceText.astro";
+import ResponsiveAsset from "../media/ResponsiveAsset.astro";
+
+/** Route B photo header per service (cleared CC stock; alt on each
+ *  record states it is illustrative stock, not a Sattva facility). */
+const SERVICE_PHOTO_ASSET_ID: Readonly<Record<string, string>> = {
+  cfs: "asset-service-cfs-01",
+  icd: "asset-service-icd-01",
+  "4pl": "asset-service-4pl-01",
+  parks: "asset-service-logistics-parks-01",
+};
 
 /** §1 line 213 — full captured Transportation sentence (fleet quantity as published). */
 const TRANSPORTATION_TEXT: EvidenceField<string> = {
@@ -108,7 +133,8 @@ const secondary = SECONDARY_IDS.flatMap((id) => {
 });
 ---
 
-<section class="home-services" aria-labelledby="home-services-title">
+<section class="home-services band band--sand" aria-labelledby="home-services-title">
+  <div class="band__inner">
   <header class="home-services-head">
     <h2 id="home-services-title">Logistics services</h2>
     <p class="home-services-framing">
@@ -117,15 +143,27 @@ const secondary = SECONDARY_IDS.flatMap((id) => {
       Follow a service link to its preview service page.
     </p>
   </header>
+  <p class="home-services-framing home-service-photo-note">
+    Service photographs are illustrative stock — not Sattva facilities.
+  </p>
 
   <div class="home-service-grid">
     {
-      cells.map((cell) => (
+      cells.map((cell, i) => (
         <section
           class:list={["home-service-cell", cell.alt && "home-service-cell--alt"]}
           aria-labelledby={`home-service-${cell.service.id}`}
+          data-reveal
+          data-reveal-delay={String(i * 80)}
         >
-          {cell.showCode && <p class="home-service-code">{cell.home.title}</p>}
+          <div class="home-service-photo">
+            <ResponsiveAsset assetId={SERVICE_PHOTO_ASSET_ID[cell.service.id]} />
+          </div>
+          {cell.showCode ? (
+            <p class="home-service-code">{cell.home.title}</p>
+          ) : (
+            <p class="home-service-code home-service-code--placeholder" aria-hidden="true">&nbsp;</p>
+          )}
           <div>
             <h3 id={`home-service-${cell.service.id}`}>{cell.service.title}</h3>
             <p class="home-service-copy">
@@ -195,6 +233,7 @@ const secondary = SECONDARY_IDS.flatMap((id) => {
       ))
     }
   </ul>
+  </div>
 </section>
 
 <style>
@@ -225,8 +264,7 @@ const secondary = SECONDARY_IDS.flatMap((id) => {
   .home-service-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    border-top: 1px solid var(--color-divider);
-    border-left: 1px solid var(--color-divider);
+    gap: var(--space-5);
   }
 
   .home-service-cell {
@@ -235,8 +273,9 @@ const secondary = SECONDARY_IDS.flatMap((id) => {
     gap: var(--space-5);
     padding: var(--space-5);
     background-color: var(--color-canvas);
-    border-bottom: 1px solid var(--color-divider);
-    border-right: 1px solid var(--color-divider);
+    border: 1px solid var(--color-divider);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--card-shadow);
     min-width: 0;
   }
 
@@ -244,19 +283,41 @@ const secondary = SECONDARY_IDS.flatMap((id) => {
     background-color: var(--color-panel);
   }
 
+  /* Route B photo header: fixed 16/7 crop (portrait Parks stock crops
+     centrally), no layout shift; hover settle only when motion is OK. */
+  .home-service-photo {
+    aspect-ratio: 16 / 7;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background-color: var(--color-panel);
+    min-width: 0;
+  }
+
+  .home-service-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border: 0;
+    border-radius: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .home-service-photo img {
+      transition: transform 150ms ease;
+    }
+
+    .home-service-cell:hover .home-service-photo img {
+      transform: scale(1.03);
+    }
+  }
+
+  .home-service-photo-note {
+    margin: 0 0 var(--space-6);
+  }
+
   @media (min-width: 48rem) {
     .home-service-grid {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-    }
-
-    .home-service-cell:nth-child(1),
-    .home-service-cell:nth-child(4) {
-      grid-column: span 7;
-    }
-
-    .home-service-cell:nth-child(2),
-    .home-service-cell:nth-child(3) {
-      grid-column: span 5;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .home-service-cell {
@@ -268,6 +329,9 @@ const secondary = SECONDARY_IDS.flatMap((id) => {
     margin: 0;
     color: var(--color-brand-blue);
     font-weight: 700;
+    /* Reserve one label line in every cell (even where the label is
+       suppressed as a heading duplicate) so headings align. */
+    min-height: 1.6em;
   }
 
   .home-service-copy {
@@ -307,6 +371,8 @@ const secondary = SECONDARY_IDS.flatMap((id) => {
   .home-secondary-item {
     background-color: var(--color-canvas);
     border: 1px solid var(--color-divider);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--card-shadow);
     padding: var(--space-5);
     min-width: 0;
   }

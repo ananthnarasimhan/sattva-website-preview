@@ -17,6 +17,14 @@
  * asset IDs are not registered, so the M records are the slots.
  * Corporate presentation: no remote video is embedded or loaded;
  * the poster slot renders its ResponsiveAsset gap panel.
+ *
+ * Route B (docs/home-section-route-b-plan.md §6 row 9): the allied
+ * section sits on the canvas band with a deep-blue top rule on its
+ * cards (all EvidenceText/markers/engineering review text and the
+ * hub link unchanged); the corporate section is a photo band using
+ * asset-bg-04 as an unidentified decorative background (honest
+ * caption chip, no depiction claimed), retaining the
+ * asset-video-poster-01 gap panel — no play button, no embed.
  */
 import {
   alliedHub,
@@ -32,81 +40,118 @@ import ResponsiveAsset from "../media/ResponsiveAsset.astro";
 const alliedHubHref = sitePath(getRouteById("allied")?.path ?? "/allied/");
 ---
 
-<section class="home-allied" aria-labelledby="home-allied-title">
-  <h2 id="home-allied-title">
-    <EvidenceText field={alliedHub.displayTitle} />
-  </h2>
-  <p class="home-section-framing">
-    Captured Home allied blurbs (snapshot wording), each paired
-    below with the marker for its current status. The allied hub
-    link targets its planned preview route.
-  </p>
-  <p class="home-allied-hub-row">
-    <a href={alliedHubHref}>Allied services hub</a>
-  </p>
+<section class="band home-allied" aria-labelledby="home-allied-title">
+  <div class="band__inner">
+    <h2 id="home-allied-title">
+      <EvidenceText field={alliedHub.displayTitle} />
+    </h2>
+    <p class="home-section-framing">
+      Captured Home allied blurbs (snapshot wording), each paired
+      below with the marker for its current status. The allied hub
+      link targets its planned preview route.
+    </p>
+    <p class="home-allied-hub-row">
+      <a href={alliedHubHref}>Allied services hub</a>
+    </p>
 
-  <div class="home-allied-grid">
-    <article class="home-allied-item" aria-labelledby="home-allied-agro-title">
-      <h3 id="home-allied-agro-title">
-        <EvidenceText field={agro.displayTitle} />
+    <div class="home-allied-grid">
+      <article
+        class="home-allied-item"
+        aria-labelledby="home-allied-agro-title"
+        data-reveal
+        data-reveal-delay="0"
+      >
+        <h3 id="home-allied-agro-title">
+          <EvidenceText field={agro.displayTitle} />
+        </h3>
+        <p>
+          <EvidenceText field={alliedHub.agroCardText} />
+        </p>
+        <p>
+          <EvidenceText field={agro.projectStage} />
+        </p>
+        <p class="home-media-label">Agro card image slot</p>
+        <ResponsiveAsset assetId="asset-allied-agro-card-01" />
+      </article>
+
+      <article
+        class="home-allied-item"
+        aria-labelledby="home-allied-it-title"
+        data-reveal
+        data-reveal-delay="80"
+      >
+        <h3 id="home-allied-it-title">
+          <EvidenceText field={itServices.displayTitle} />
+        </h3>
+        <p>
+          <EvidenceText field={alliedHub.itCardText} />
+        </p>
+        <p>
+          <EvidenceText field={itServices.currentServices} />
+        </p>
+        <p class="home-media-label">IT card image slot</p>
+        <ResponsiveAsset assetId="asset-allied-it-card-01" />
+      </article>
+    </div>
+
+    <article
+      class="home-allied-item home-allied-engineering"
+      aria-labelledby="home-allied-engineering-title"
+      data-reveal
+      data-reveal-delay="160"
+    >
+      <h3 id="home-allied-engineering-title">
+        <EvidenceText field={engineering.displayTitle} />
       </h3>
       <p>
-        <EvidenceText field={alliedHub.agroCardText} />
+        <EvidenceText field={alliedHub.engineeringCardVisibility} />
       </p>
       <p>
-        <EvidenceText field={agro.projectStage} />
-      </p>
-      <p class="home-media-label">Agro card image slot</p>
-      <ResponsiveAsset assetId="asset-allied-agro-card-01" />
-    </article>
-
-    <article class="home-allied-item" aria-labelledby="home-allied-it-title">
-      <h3 id="home-allied-it-title">
-        <EvidenceText field={itServices.displayTitle} />
-      </h3>
-      <p>
-        <EvidenceText field={alliedHub.itCardText} />
+        Publication decision:{" "}
+        <EvidenceText field={engineering.publicationDecision} />
       </p>
       <p>
-        <EvidenceText field={itServices.currentServices} />
+        Review record only: Engineering is not presented here as a
+        currently offered service, no live home card is restored for
+        it, and no Engineering card image is slotted.
       </p>
-      <p class="home-media-label">IT card image slot</p>
-      <ResponsiveAsset assetId="asset-allied-it-card-01" />
     </article>
   </div>
-
-  <article class="home-allied-item home-allied-engineering" aria-labelledby="home-allied-engineering-title">
-    <h3 id="home-allied-engineering-title">
-      <EvidenceText field={engineering.displayTitle} />
-    </h3>
-    <p>
-      <EvidenceText field={alliedHub.engineeringCardVisibility} />
-    </p>
-    <p>
-      Publication decision:{" "}
-      <EvidenceText field={engineering.publicationDecision} />
-    </p>
-    <p>
-      Review record only: Engineering is not presented here as a
-      currently offered service, no live home card is restored for
-      it, and no Engineering card image is slotted.
-    </p>
-  </article>
 </section>
 
-<section class="home-corporate" aria-labelledby="home-corporate-title">
-  <h2 id="home-corporate-title">Corporate presentation</h2>
-  <p class="home-section-framing">
-    The captured Home page uses a remote corporate-presentation
-    video embed. No video is embedded or auto-loaded in this
-    preview, and no remote video request is made.
-  </p>
-  <p class="home-media-label">Corporate presentation poster slot</p>
-  <ResponsiveAsset assetId="asset-video-poster-01" />
-  <p class="home-corporate-caption">
-    An authorised local poster/artwork file, or an agreed
-    facade/marker decision, is required before any presentation
-    media is shown here.
+<section
+  class="photo-band home-corporate-band home-corporate"
+  aria-labelledby="home-corporate-title"
+>
+  <div class="photo-band__media" aria-hidden="true">
+    <ResponsiveAsset assetId="asset-bg-04" decorative />
+  </div>
+  <div
+    class="photo-band__scrim photo-band__scrim--bottom"
+    aria-hidden="true"
+  />
+  <div
+    class="photo-band__content home-corporate-content"
+    data-reveal
+    data-reveal-delay="0"
+  >
+    <h2 id="home-corporate-title">Corporate presentation</h2>
+    <p class="home-section-framing">
+      The captured Home page uses a remote corporate-presentation
+      video embed. No video is embedded or auto-loaded in this
+      preview, and no remote video request is made.
+    </p>
+    <p class="home-media-label">Corporate presentation poster slot</p>
+    <ResponsiveAsset assetId="asset-video-poster-01" />
+    <p class="home-corporate-caption">
+      An authorised local poster/artwork file, or an agreed
+      facade/marker decision, is required before any presentation
+      media is shown here.
+    </p>
+  </div>
+  <p class="photo-band__caption text-small home-corporate-photo-caption">
+    Background photograph as published on the 4PL Logistics page of the
+    source website; subject not identified in source.
   </p>
 </section>
 
@@ -146,9 +191,18 @@ const alliedHubHref = sitePath(getRouteById("allied")?.path ?? "/allied/");
     }
   }
 
+  /* --- Route B row 9: canvas band, deep-blue top rule cards --- */
+  .home-allied {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
   .home-allied-item {
     background-color: var(--color-canvas);
     border: 1px solid var(--color-divider);
+    border-radius: var(--radius-lg);
+    border-top: 3px solid var(--color-brand-blue-deep, #1b3a66);
+    box-shadow: var(--card-shadow);
     padding: var(--space-5);
     min-width: 0;
   }
@@ -175,5 +229,75 @@ const alliedHubHref = sitePath(getRouteById("allied")?.path ?? "/allied/");
     margin: var(--space-4) 0 0;
     max-width: var(--reading-max);
     color: var(--color-supporting-ink);
+  }
+
+  /* --- Route B row 9: corporate photo band (asset-bg-04) --- */
+  .home-corporate-band {
+    position: relative;
+  }
+
+  /* Shared .photo-band__media/__scrim rules live in global.css; only
+     the content block padding is local. */
+  .home-corporate-band .photo-band__content {
+    padding-block: var(--space-8);
+  }
+
+  .home-corporate-band .photo-band__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Local bottom-scrim fallback (in addition to Agent A's
+     .photo-band__scrim--bottom if/when provided). */
+  .home-corporate-band .photo-band__scrim {
+    background: linear-gradient(
+      to top,
+      rgb(20 33 58 / 0.92),
+      rgb(20 33 58 / 0.55) 55%,
+      rgb(20 33 58 / 0.25)
+    );
+  }
+
+  .home-corporate-band h2,
+  .home-corporate-band .home-section-framing,
+  .home-corporate-band .home-media-label,
+  .home-corporate-band .home-corporate-caption {
+    color: var(--color-canvas);
+  }
+
+  .home-corporate-photo-caption {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    margin: var(--space-4) 0 0;
+    padding: var(--space-2) var(--space-3);
+    max-width: var(--reading-max);
+  }
+
+  /* --- Print: photo band falls back to ink on white --- */
+  @media print {
+    .home-allied,
+    .home-corporate-band {
+      background-color: #ffffff;
+      color: #000000;
+    }
+
+    .home-corporate-band .photo-band__media,
+    .home-corporate-band .photo-band__scrim {
+      display: none;
+    }
+
+    .home-corporate-band h2,
+    .home-corporate-band .home-section-framing,
+    .home-corporate-band .home-media-label,
+    .home-corporate-band .home-corporate-caption {
+      color: #000000;
+    }
+
+    .home-corporate-photo-caption {
+      color: #000000;
+      background-color: #ffffff;
+      border: 1px solid #000000;
+    }
   }
 </style>

@@ -1,0 +1,27 @@
+---
+/**
+ * Route B scroll-reveal bootstrap (plan §5). Renders nothing visible;
+ * bundles `reveal.ts` via a processed Astro `<script>`, matching the
+ * pattern in `ContainerShippingAnimation.astro`.
+ *
+ * Usage — import relative to the importing file and mount once per page:
+ *
+ *   import Reveal from "../components/motion/Reveal.astro"; // from src/pages/
+ *   // ...end of the page's layout content:
+ *   <Reveal />
+ *
+ * (From `src/components/home/` the path would be `../motion/Reveal.astro`.)
+ *
+ * Target elements carry `data-reveal` and optionally
+ * `data-reveal-delay="<ms>"` (0–600). The gated hidden state and the
+ * `is-revealed` transition live in `global.css` under
+ * `.route-b-reveal [data-reveal]` (owned by Agent A), consume the
+ * `--reveal-delay` custom property set by `reveal.ts`, and are inert
+ * without JS or under reduced motion.
+ */
+---
+
+<script>
+  import { initRouteBReveal } from "./reveal";
+  initRouteBReveal();
+</script>
